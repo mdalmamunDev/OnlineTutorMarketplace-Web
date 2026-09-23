@@ -24,17 +24,21 @@ src/
 │   ├── (auth)/          # Route group -> shares the auth shell, no URL segment
 │   │   ├── layout.tsx   # Centres content on the page background
 │   │   └── register/    # /register and /register/choose-role
+│   ├── (marketing)/     # Route group -> public chrome, no URL segment
+│   │   ├── layout.tsx   # SiteHeader + <main> + SiteFooter
+│   │   ├── page.tsx     # `/` - the landing page
+│   │   └── ...          # 11 placeholder routes, see "Marketing pages"
 │   ├── globals.css      # Tailwind entry + base layer
 │   ├── layout.tsx       # Root layout: fonts, metadata, providers
-│   ├── not-found.tsx    # Global 404
-│   └── page.tsx         # `/` -> temporary redirect into sign-up
+│   └── not-found.tsx    # Global 404
 ├── components/          # Reusable UI that knows nothing about the domain
 │   ├── icons/           # Inline SVG icon set
-│   ├── layout/          # Page chrome (container, header, footer)
+│   ├── layout/          # Page chrome (container, header, footer, placeholder)
 │   └── ui/              # Design-system primitives (Button, TextInput, ...)
-├── config/              # Environment, route map, app metadata
+├── config/              # Environment, route map, app metadata, navigation
 ├── features/            # Domain logic, grouped by feature
-│   └── auth/            # components/ data/ hooks/ lib/ schemas/ services/ types.ts
+│   ├── auth/            # components/ data/ hooks/ lib/ schemas/ services/ types.ts
+│   └── home/            # Landing sections + static copy (data/, types.ts)
 ├── lib/                 # Framework-agnostic utilities (cn, date, http)
 ├── providers/           # Client provider composition point
 ├── styles/              # Design tokens (theme.css)
@@ -65,8 +69,36 @@ Two files per feature are special:
 2. Create `src/app/<group>/<path>/page.tsx` that composes feature components.
 3. Export `metadata` for the title/description.
 
-Typed routes are on: `href` values that are not real routes fail
-`npm run typecheck`, so a stale link is caught in CI rather than by a user.
+Every path lives in `ROUTES` (`src/config/routes.ts`), and links reference those
+constants rather than raw strings. `typedRoutes` is **not** enabled - `Url` is
+`string | UrlObject` - so `npm run typecheck` will not catch a typo'd `href`;
+keep new links on `ROUTES`.
+
+## Marketing pages
+
+Everything under `src/app/(marketing)` is a **static Server Component**: no
+`"use client"`, no state, no data fetching, no auth. The marketing site ships no
+client JavaScript - what looks interactive is native HTML (the hero search is a
+plain `GET` form aimed at `/tutors`, the mobile menu is `<details>`).
+
+- `/` is composed from `src/features/home` sections in `(marketing)/page.tsx`.
+  The page owns the order; each section owns its own markup.
+- The other 11 routes (`tutors`, `exam-glossary`, `schools`, `test-centers`,
+  `tutor-resources`, `success-stories`, `partners`, `about`, `contact`,
+  `privacy`, `terms`) are placeholders rendered by
+  `components/layout/placeholder-page.tsx`. Their paths come from the mockup's
+  header and footer, so the URLs are settled before the screens are designed.
+- **Dead affordances.** Where the mockup shows a control whose behaviour is not
+  designed yet - the hero's popular-search chips, the Student/Tutor switcher,
+  the tutor card, the social marks - the element is non-interactive and marked
+  `aria-hidden` with a `TODO` naming what it waits for, rather than a disabled
+  button that looks broken.
+- **Static copy** lives in `src/features/home/data/*.ts` as typed constants.
+  Figures such as "4,500+ Verified Tutors" are mockup placeholders, not data.
+- The design is `docs/design/home-landing.svg`. Only the 1440 px desktop comp
+  exists, so narrow layouts are an adaptation of it, not a second design.
+- The mockup spelled the brand `eduvеrse` (Cyrillic `е`) in the partner CTA and
+  the footer; both read `OnTimeTutor` in code.
 
 ## Adding a feature
 
@@ -111,21 +143,23 @@ static `process.env.NEXT_PUBLIC_*` expressions in client bundles.
 
 ## Current state and next steps
 
-Built: `/register`, `/register/choose-role`, and the 404 page.
+Built: `/` (the landing page), the 11 placeholder marketing routes,
+`/register`, `/register/choose-role`, and the 404 page.
 
 Deliberately **not** built - rather than faked, each was left out:
 
-1. **Home page** - `/` redirects to `/register`. Replace `src/app/page.tsx`.
-2. **Login page** - the "Log in" line on the auth cards is plain text until
+1. **Login page** - the "Log in" line on the auth cards is plain text until
    `/login` exists; `ROUTES` has a commented slot for it.
-3. **Dashboard** - where sign-up should land. `/register` shows an in-place
+2. **Dashboard** - where sign-up should land. `/register` shows an in-place
    success panel instead.
-4. **Auth guard** - re-add `src/proxy.ts` (Next 16's `middleware.ts`) together
+3. **Auth guard** - re-add `src/proxy.ts` (Next 16's `middleware.ts`) together
    with a server-only env module for `AUTH_GUARD_ENABLED` and
    `SESSION_COOKIE_NAME`. Both were removed while they had no consumer.
-5. **Real auth API** - set `NEXT_PUBLIC_AUTH_MOCK=false`; `authService` then calls
+4. **Real auth API** - set `NEXT_PUBLIC_AUTH_MOCK=false`; `authService` then calls
    `POST /auth/register` through `lib/http/api-client.ts`. The mock lives in
    `features/auth/services/auth.service.ts`.
+5. **Tutor search** - `/tutors` is a placeholder. The hero search form already
+   GETs `?q=` into it, so there is a URL contract for the screen to build on.
 6. **Tests** - no runner is configured yet. `lib/utils`, `features/*/schemas` and
    `features/*/services` are written as pure functions specifically so they can
    be unit tested without a DOM.

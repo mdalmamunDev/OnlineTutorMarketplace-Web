@@ -11,14 +11,23 @@
   html {
     height: 100%;
     -webkit-text-size-adjust: 100%;
+    /* Anchor links in the marketing header scroll instead of jumping. */
+    scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-page font-sans text-ink antialiased;
+    @apply bg-page font-sans font-medium text-ink antialiased;
   }
 
   /* One consistent, keyboard-only focus ring for every interactive element. */
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+
+  /* Respect visitors who ask their system to reduce motion. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }

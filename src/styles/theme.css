@@ -1,9 +1,9 @@
 /* ---------------------------------------------------------------------------
  * Design tokens - the single source of truth for colour, typography, radii.
  *
- * Values were sampled from the product mockups stored in `docs/design`.
- * Because these live inside Tailwind v4's `@theme`, every token is also
- * available as a utility class:
+ * Colour values are taken from the vector design source
+ * (`docs/design/home-landing.svg`) and the product mockups. Because these live
+ * inside Tailwind v4 `@theme`, every token is also available as a utility:
  *   --color-brand-500  ->  bg-brand-500 / text-brand-500 / border-brand-500
  *   --radius-card      ->  rounded-card
  * Prefer the tokens over hard-coded hex values in components.
@@ -11,42 +11,58 @@
 
 @theme {
   /* Surfaces and neutrals */
-  --color-page: #f4f4f5;
+  --color-page: #f7fafa;
   --color-surface: #ffffff;
   --color-surface-muted: #fafafa;
-  --color-border: #e5e5e8;
-  --color-border-strong: #d4d4d8;
+  --color-border: #dde8e7;
+  --color-border-strong: #c3d5d4;
+  /* Warm peach wash used behind marketing sections */
+  --color-sand-50: #fdf0eb;
+  --color-sand-100: #fbf3f0;
 
   /* Text */
-  --color-ink: #2b3a4a;
-  --color-body: #3f4d5a;
-  --color-muted: #6b7280;
+  --color-ink: #17343b;
+  --color-body: #33505a;
+  --color-muted: #668087;
 
-  /* Brand (sampled from the "Create Account" button) */
-  --color-brand-50: #fdf1ec;
-  --color-brand-100: #fbe3d9;
-  --color-brand-200: #f6c3ae;
-  --color-brand-300: #f09a78;
-  --color-brand-400: #eb6f42;
-  --color-brand-500: #e8490f;
-  --color-brand-600: #cf3f0c;
-  --color-brand-700: #a83309;
-  --color-brand-800: #7f2707;
-  --color-brand-900: #5a1c05;
+  /* Brand orange - the primary action colour in the design */
+  --color-brand-50: #fdf0eb;
+  --color-brand-100: #fbdcd0;
+  --color-brand-200: #f6b79f;
+  --color-brand-300: #f08d6b;
+  --color-brand-400: #e96436;
+  --color-brand-500: #e03a00;
+  --color-brand-600: #c23200;
+  --color-brand-700: #9c2900;
+  --color-brand-800: #742000;
+  --color-brand-900: #521700;
+
+  /* Amber - the light end of the brand gradient (stats strip) */
+  --color-amber-50: #fef7e7;
+  --color-amber-100: #fdecc4;
+  --color-amber-200: #fadfa0;
+  --color-amber-300: #f8d07a;
+  --color-amber-400: #f6c33c;
+  --color-amber-500: #f2a900;
+  --color-amber-600: #cf9000;
+  --color-amber-700: #a87400;
 
   /* Feedback */
-  --color-success: #15803d;
-  --color-success-soft: #f0fdf4;
-  --color-danger: #dc2626;
-  --color-danger-soft: #fef2f2;
+  --color-success: #16a36a;
+  --color-success-soft: #e8f7f0;
+  --color-danger: #d64545;
+  --color-danger-soft: #fdecec;
 
   /* Radii */
   --radius-control: 0.5rem;
   --radius-tile: 0.75rem;
   --radius-card: 1rem;
+  --radius-feature: 1.25rem;
+  --radius-panel: 1.75rem;
 
-  /* Elevation used by the auth card */
+  /* Elevation */
   --shadow-card: 0 1px 2px 0 rgb(16 24 40 / 0.04), 0 8px 24px -12px rgb(16 24 40 / 0.12);
+  --shadow-float: 0 24px 48px -24px rgb(23 52 59 / 0.28);
 }
 
 /**
@@ -55,6 +71,6 @@
  * reference rather than a copy of the value.
  */
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-poppins), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-alegreya-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-alegreya-sans), ui-sans-serif, system-ui, sans-serif;
 }

@@ -56,7 +56,7 @@ export function RegisterForm({ initialRole }: RegisterFormProps): ReactNode {
 
       {values.role ? (
         <p className="rounded-control bg-brand-50 px-4 py-3 text-sm text-brand-800">
-          Signing up as <span className="font-semibold">{getRoleOption(values.role).title}</span>.
+          Signing up as <span className="font-medium">{getRoleOption(values.role).title}</span>.
         </p>
       ) : null}
 
@@ -165,7 +165,7 @@ function RegisterSuccess({ account }: { account: RegisteredAccount }): ReactNode
         <CheckCircleIcon className="size-6" />
       </span>
 
-      <h2 className="font-display text-xl font-semibold text-ink">Account created</h2>
+      <h2 className="font-display text-xl font-medium text-ink">Account created</h2>
 
       <p className="text-sm leading-relaxed text-muted">
         Your account for <span className="font-medium break-all text-body">{account.email}</span> is

@@ -24,7 +24,7 @@ export function RoleSelector(): ReactNode {
             <IconBadge>{option.glyph}</IconBadge>
 
             <span className="flex min-w-0 flex-col gap-1">
-              <span className="font-display text-lg font-semibold text-ink">{option.title}</span>
+              <span className="font-display text-lg font-medium text-ink">{option.title}</span>
               <span className="text-sm leading-relaxed text-muted">{option.description}</span>
             </span>
 

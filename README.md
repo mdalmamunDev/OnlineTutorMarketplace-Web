@@ -37,9 +37,10 @@ mirrored by `PORT` in `.env.local`, so it is never ambiguous.
 
 | Route                     | Description                                                  |
 | ------------------------- | ------------------------------------------------------------ |
+| `/`                       | Marketing landing page (static): hero + search, stats, how it works, categories, partner CTA. |
 | `/register`               | "Create your account" form. Accepts `?role=` to preselect a role. |
 | `/register/choose-role`   | "How do you want to use OnTimeTutor?" role chooser.          |
-| `/`                       | Temporary redirect to `/register` (home page not built yet).  |
+| `/tutors`, `/schools`, `/test-centers`, `/exam-glossary`, `/tutor-resources`, `/success-stories`, `/partners`, `/about`, `/contact`, `/privacy`, `/terms` | Marketing placeholders - the URLs are settled, the screens are not designed yet. |
 | any unmatched URL         | 404 page                                                     |
 
 The designs these screens implement are in `docs/design/`.
@@ -48,8 +49,10 @@ The designs these screens implement are in `docs/design/`.
 
 Short version:
 
-- `src/app` - routing only (route groups: `(auth)`).
+- `src/app` - routing only (route groups: `(auth)`, `(marketing)`).
 - `src/features/auth` - the sign-up domain: components, validation, API service.
+- `src/features/home` - the landing page: static sections plus their copy in
+  `data/`.
 - `src/components/ui` - design-system primitives.
 - `src/config` - routes, environment, app metadata.
 - `src/styles/theme.css` - design tokens.
@@ -59,6 +62,15 @@ is in **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
 
 ## Notes for the next developer
 
+- **The marketing site is static.** Everything under `src/app/(marketing)` is a
+  Server Component with no data fetching: the hero search is a plain `GET` form
+  aimed at `/tutors`, so the query string is the contract with the future search
+  API. No client JavaScript is shipped for these pages.
+- **Copy change:** the landing mockup spelled the brand `eduvеrse` (Cyrillic
+  `е`) in the partner CTA and the footer; both read `OnTimeTutor` here.
+- **Placeholders are deliberate.** The 11 non-landing marketing routes render
+  `PlaceholderPage` until their screens are designed. They exist because the
+  header and footer navigation is real.
 - **Auth is mocked.** `NEXT_PUBLIC_AUTH_MOCK=true` makes
   `features/auth/services/auth.service.ts` resolve in memory, including a
   duplicate-email failure. Set it to `false` to hit `NEXT_PUBLIC_API_BASE_URL`.

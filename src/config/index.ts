@@ -7,4 +7,12 @@
  */
 export { appConfig, type AppConfig } from "./app.config";
 export { publicEnv, type PublicEnv } from "./env";
+export {
+  FOOTER_COLUMNS,
+  PRIMARY_NAV,
+  SIGNUP_CTA,
+  SWITCH_ROLE_LINK,
+  type FooterColumn,
+  type NavLink,
+} from "./navigation";
 export { ROUTES, type AppRoute } from "./routes";

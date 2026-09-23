@@ -7,7 +7,7 @@ import { ROUTES } from "@/config";
 export default function NotFound() {
   return (
     <Container className="flex flex-1 flex-col items-center justify-center gap-5 py-24 text-center">
-      <p className="text-sm font-semibold tracking-wide text-brand-600 uppercase">Error 404</p>
+      <p className="text-sm font-medium tracking-wide text-brand-600 uppercase">Error 404</p>
       <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">
         We could not find that page
       </h1>
