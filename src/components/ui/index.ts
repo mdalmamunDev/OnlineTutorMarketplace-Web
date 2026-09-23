@@ -1,0 +1,13 @@
+/**
+ * Public surface of the design system.
+ *
+ * Import from `@/components/ui` rather than reaching into individual files so
+ * the internal file layout stays free to change.
+ */
+export { Button, buttonStyles, type ButtonProps, type ButtonSize, type ButtonVariant } from "./button";
+export { CheckboxField } from "./checkbox-field";
+export { describedBy, FormField } from "./form-field";
+export { Logo } from "./logo";
+export { Spinner } from "./spinner";
+export { IconBadge, SurfaceCard } from "./surface-card";
+export { TextInput, type TextInputProps } from "./text-input";

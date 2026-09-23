@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OnTimeTutor - Web
 
-## Getting Started
+Online tutor marketplace web client. Next.js App Router, React, TypeScript,
+Tailwind CSS v4.
 
-First, run the development server:
+## Requirements
+
+- Node.js >= 20.9 (developed on 24.x)
+- npm 11+
+
+## Getting started
 
 ```bash
+npm install
+cp .env.example .env.local   # Windows: copy .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open **http://localhost:3004**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The dev server is pinned to port 3004 in `package.json` (`next dev -p 3004`) and
+mirrored by `PORT` in `.env.local`, so it is never ambiguous.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+| Command             | What it does                                              |
+| ------------------- | --------------------------------------------------------- |
+| `npm run dev`       | Dev server on port 3004 with HMR                           |
+| `npm run build`     | Production build                                           |
+| `npm run start`     | Serve the production build on port 3004                    |
+| `npm run lint`      | ESLint (Next core-web-vitals + TypeScript)                 |
+| `npm run typecheck` | `tsc --noEmit`                                             |
+| `npm run typegen`   | Regenerate typed-route declarations                        |
+| `npm run verify`    | typegen -> typecheck -> lint -> build (run before pushing)  |
 
-To learn more about Next.js, take a look at the following resources:
+## Screens
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Route                     | Description                                                  |
+| ------------------------- | ------------------------------------------------------------ |
+| `/register`               | "Create your account" form. Accepts `?role=` to preselect a role. |
+| `/register/choose-role`   | "How do you want to use OnTimeTutor?" role chooser.          |
+| `/`                       | Temporary redirect to `/register` (home page not built yet).  |
+| any unmatched URL         | 404 page                                                     |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The designs these screens implement are in `docs/design/`.
 
-## Deploy on Vercel
+## Project layout
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Short version:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/app` - routing only (route groups: `(auth)`).
+- `src/features/auth` - the sign-up domain: components, validation, API service.
+- `src/components/ui` - design-system primitives.
+- `src/config` - routes, environment, app metadata.
+- `src/styles/theme.css` - design tokens.
+
+Full detail, including the dependency rules and how to add a page or a feature,
+is in **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
+
+## Notes for the next developer
+
+- **Auth is mocked.** `NEXT_PUBLIC_AUTH_MOCK=true` makes
+  `features/auth/services/auth.service.ts` resolve in memory, including a
+  duplicate-email failure. Set it to `false` to hit `NEXT_PUBLIC_API_BASE_URL`.
+- **Copy change:** the mockup's role screen was titled
+  "How do you want to use eduvsrse?" - treated as a typo for the product name.
+- **Guardian consent** is required for every sign-up, matching the mockup. When
+  an age threshold is agreed, gate it on `calculateAge(values.dateOfBirth)`
+  (`features/auth/schemas/register.schema.ts`).
+- **Brand logo** was extracted from the mockups into
+  `public/images/brand/ontimetutor-logo.png`. It has a white background and no
+  transparency - supply a transparent version before putting it on a dark
+  surface.
+

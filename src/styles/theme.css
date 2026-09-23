@@ -1,0 +1,60 @@
+/* ---------------------------------------------------------------------------
+ * Design tokens - the single source of truth for colour, typography, radii.
+ *
+ * Values were sampled from the product mockups stored in `docs/design`.
+ * Because these live inside Tailwind v4's `@theme`, every token is also
+ * available as a utility class:
+ *   --color-brand-500  ->  bg-brand-500 / text-brand-500 / border-brand-500
+ *   --radius-card      ->  rounded-card
+ * Prefer the tokens over hard-coded hex values in components.
+ * ------------------------------------------------------------------------- */
+
+@theme {
+  /* Surfaces and neutrals */
+  --color-page: #f4f4f5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #fafafa;
+  --color-border: #e5e5e8;
+  --color-border-strong: #d4d4d8;
+
+  /* Text */
+  --color-ink: #2b3a4a;
+  --color-body: #3f4d5a;
+  --color-muted: #6b7280;
+
+  /* Brand (sampled from the "Create Account" button) */
+  --color-brand-50: #fdf1ec;
+  --color-brand-100: #fbe3d9;
+  --color-brand-200: #f6c3ae;
+  --color-brand-300: #f09a78;
+  --color-brand-400: #eb6f42;
+  --color-brand-500: #e8490f;
+  --color-brand-600: #cf3f0c;
+  --color-brand-700: #a83309;
+  --color-brand-800: #7f2707;
+  --color-brand-900: #5a1c05;
+
+  /* Feedback */
+  --color-success: #15803d;
+  --color-success-soft: #f0fdf4;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+
+  /* Radii */
+  --radius-control: 0.5rem;
+  --radius-tile: 0.75rem;
+  --radius-card: 1rem;
+
+  /* Elevation used by the auth card */
+  --shadow-card: 0 1px 2px 0 rgb(16 24 40 / 0.04), 0 8px 24px -12px rgb(16 24 40 / 0.12);
+}
+
+/**
+ * `inline` is required here: these variables reference the CSS variables that
+ * `next/font` injects in `src/app/layout.tsx`, so the utility must emit the
+ * reference rather than a copy of the value.
+ */
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poppins), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}

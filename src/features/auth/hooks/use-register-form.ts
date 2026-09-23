@@ -1,0 +1,143 @@
+"use client";
+
+import { useCallback, useState, type FormEvent } from "react";
+import type { AsyncStatus } from "@/types/common";
+import { authService } from "../services/auth.service";
+import {
+  EMPTY_REGISTER_FORM,
+  toRegisterAccountInput,
+} from "../schemas/register.payload";
+import {
+  hasErrors,
+  VALIDATABLE_FIELDS,
+  validateRegisterField,
+  validateRegisterForm,
+  type ValidatableField,
+} from "../schemas/register.schema";
+import type {
+  RegisterFormErrors,
+  RegisterFormValues,
+  RegisteredAccount,
+  UserRole,
+} from "../types";
+
+export interface UseRegisterFormResult {
+  values: RegisterFormValues;
+  errors: RegisterFormErrors;
+  status: AsyncStatus;
+  /** Message for the form-level alert (network or server failure). */
+  formError: string | null;
+  /** Populated once the account has been created. */
+  account: RegisteredAccount | null;
+  isSubmitting: boolean;
+  setField: <K extends keyof RegisterFormValues>(field: K, value: RegisterFormValues[K]) => void;
+  blurField: (field: ValidatableField) => void;
+  handleSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
+}
+
+/**
+ * Narrows the API's `fieldErrors` (arbitrary keys) onto our known form fields,
+ * so a renamed field can never silently shadow a form error.
+ */
+function toFormErrors(fieldErrors: Record<string, string> | undefined): RegisterFormErrors {
+  const errors: RegisterFormErrors = {};
+
+  if (!fieldErrors) {
+    return errors;
+  }
+
+  for (const field of VALIDATABLE_FIELDS) {
+    const message = fieldErrors[field];
+
+    if (message) {
+      errors[field] = message;
+    }
+  }
+
+  return errors;
+}
+
+/**
+ * Owns every piece of sign-up form state: values, validation, submission.
+ *
+ * Keeping it in a hook means the JSX stays declarative and the same logic can
+ * be reused by the future login form.
+ */
+export function useRegisterForm(initialRole: UserRole | null): UseRegisterFormResult {
+  const [values, setValues] = useState<RegisterFormValues>({
+    ...EMPTY_REGISTER_FORM,
+    role: initialRole,
+  });
+  const [errors, setErrors] = useState<RegisterFormErrors>({});
+  const [status, setStatus] = useState<AsyncStatus>("idle");
+  const [formError, setFormError] = useState<string | null>(null);
+  const [account, setAccount] = useState<RegisteredAccount | null>(null);
+
+  const setField = useCallback(
+    <K extends keyof RegisterFormValues>(field: K, value: RegisterFormValues[K]) => {
+      setValues((current) => ({ ...current, [field]: value }));
+      // Clear a field's error as soon as the user edits it; blur re-validates.
+      setErrors((current) => {
+        if (!current[field]) {
+          return current;
+        }
+
+        const next = { ...current };
+        delete next[field];
+        return next;
+      });
+      setFormError(null);
+    },
+    [],
+  );
+
+  const blurField = useCallback(
+    (field: ValidatableField) => {
+      setErrors((current) => ({ ...current, [field]: validateRegisterField(field, values) }));
+    },
+    [values],
+  );
+
+  const handleSubmit = useCallback(
+    async (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+
+      const nextErrors = validateRegisterForm(values);
+      setErrors(nextErrors);
+
+      if (hasErrors(nextErrors)) {
+        setStatus("error");
+        setFormError("Please fix the highlighted fields and try again.");
+        return;
+      }
+
+      setStatus("pending");
+      setFormError(null);
+
+      const result = await authService.registerAccount(toRegisterAccountInput(values));
+
+      if (!result.ok) {
+        setStatus("error");
+        setFormError(result.error.message);
+        setErrors((current) => ({ ...current, ...toFormErrors(result.error.fieldErrors) }));
+        return;
+      }
+
+      setAccount(result.data);
+      setStatus("success");
+    },
+    [values],
+  );
+
+  return {
+    values,
+    errors,
+    status,
+    formError,
+    account,
+    isSubmitting: status === "pending",
+    setField,
+    blurField,
+    handleSubmit,
+  };
+}
