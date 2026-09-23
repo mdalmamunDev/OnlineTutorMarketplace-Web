@@ -152,6 +152,6 @@ export function validateRegisterForm(values: RegisterFormValues): RegisterFormEr
 }
 
 /** True when at least one field failed validation. */
-export function hasErrors(errors: RegisterFormErrors): boolean {
+export function hasErrors(errors: Partial<Record<string, string>>): boolean {
   return Object.values(errors).some((message) => Boolean(message));
 }

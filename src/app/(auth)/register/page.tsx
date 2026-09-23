@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AuthCard, parseUserRole, RegisterForm } from "@/features/auth";
+import { ROUTES } from "@/config";
 
 export const metadata: Metadata = {
   title: "Create your account",
@@ -20,9 +22,11 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
       variant="form"
       title="Create your account"
       subtitle="Sign up to search tutors, message them, and book sessions."
-      // Plain text until the login page exists: typed routes reject links to
-      // routes that have not been created yet.
-      footer="Already have an account? Log in"
+      footer={
+        <>
+          Already have an account? <Link href={ROUTES.login}>Log in</Link>
+        </>
+      }
     >
       <RegisterForm initialRole={parseUserRole(params.role)} />
     </AuthCard>

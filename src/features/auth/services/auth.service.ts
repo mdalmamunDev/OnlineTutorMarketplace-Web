@@ -1,7 +1,12 @@
 import { publicEnv } from "@/config/env";
 import { apiRequest } from "@/lib/http/api-client";
 import type { ApiError, Result } from "@/types/common";
-import type { RegisterAccountInput, RegisteredAccount } from "../types";
+import type {
+  LoggedInAccount,
+  LoginAccountInput,
+  RegisterAccountInput,
+  RegisteredAccount,
+} from "../types";
 
 /**
  * Simulated backend latency so the pending state is actually visible.
@@ -57,7 +62,47 @@ async function registerAccountRequest(
 }
 
 /**
- * Auth API surface for the sign-up flow.
+ * In-memory stand-in for `POST /auth/login`.
+ *
+ * It accepts any well-formed credentials so the log-in screen can be built,
+ * reviewed and tested before the API is available. An unknown, never-registered
+ * email returns the same 401 the real endpoint will, which keeps the error
+ * state exercised.
+ */
+async function loginAccountMock(input: LoginAccountInput): Promise<Result<LoggedInAccount>> {
+  await new Promise((resolve) => {
+    setTimeout(resolve, MOCK_LATENCY_MS);
+  });
+
+  const email = input.email.trim().toLowerCase();
+
+  if (!mockRegisteredEmails.has(email)) {
+    const error: ApiError = {
+      status: 401,
+      code: "invalid_credentials",
+      message: "We couldn't log you in with those details. Check your email and password and try again.",
+      fieldErrors: { email: "No account uses this email yet." },
+    };
+
+    return { ok: false, error };
+  }
+
+  return {
+    ok: true,
+    data: {
+      accountId: "mock_session",
+      email,
+    },
+  };
+}
+
+/** Real implementation, used as soon as `NEXT_PUBLIC_AUTH_MOCK=false`. */
+async function loginAccountRequest(input: LoginAccountInput): Promise<Result<LoggedInAccount>> {
+  return apiRequest<LoggedInAccount>("/auth/login", { method: "POST", body: input });
+}
+
+/**
+ * Auth API surface for the sign-up and log-in flows.
  *
  * Every method returns a `Result` instead of throwing, so components render
  * failures without try/catch.
@@ -65,5 +110,8 @@ async function registerAccountRequest(
 export const authService = {
   registerAccount(input: RegisterAccountInput): Promise<Result<RegisteredAccount>> {
     return publicEnv.authMockEnabled ? registerAccountMock(input) : registerAccountRequest(input);
+  },
+  loginAccount(input: LoginAccountInput): Promise<Result<LoggedInAccount>> {
+    return publicEnv.authMockEnabled ? loginAccountMock(input) : loginAccountRequest(input);
   },
 };

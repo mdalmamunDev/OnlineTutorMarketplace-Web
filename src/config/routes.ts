@@ -14,6 +14,7 @@ export const ROUTES = {
   /* Accounts - route group `(auth)` */
   register: "/register",
   chooseRole: "/register/choose-role",
+  login: "/login",
 
   /* Marketplace - presentational placeholder pages for now */
   tutors: "/tutors",

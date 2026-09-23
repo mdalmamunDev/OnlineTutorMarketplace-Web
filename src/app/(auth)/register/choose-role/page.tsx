@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AuthCard, RoleSelector } from "@/features/auth";
+import { ROUTES } from "@/config";
 
 export const metadata: Metadata = {
   title: "Choose your role",
@@ -18,7 +20,11 @@ export default function ChooseRolePage() {
       variant="wide"
       title="How do you want to use OnTimeTutor?"
       subtitle="Choose the role that fits you. You can always add another role later."
-      footer="Already have an account? Log in"
+      footer={
+        <>
+          Already have an account? <Link href={ROUTES.login}>Log in</Link>
+        </>
+      }
     >
       <RoleSelector />
     </AuthCard>
