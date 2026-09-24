@@ -27,7 +27,7 @@ src/
 │   ├── (marketing)/     # Route group -> public chrome, no URL segment
 │   │   ├── layout.tsx   # SiteHeader + <main> + SiteFooter
 │   │   ├── page.tsx     # `/` - the landing page
-│   │   └── ...          # 11 placeholder routes, see "Marketing pages"
+│   │   └── ...          # 9 placeholder routes, see "Marketing pages"
 │   ├── globals.css      # Tailwind entry + base layer
 │   ├── layout.tsx       # Root layout: fonts, metadata, providers
 │   └── not-found.tsx    # Global 404
@@ -83,11 +83,17 @@ plain `GET` form aimed at `/tutors`, the mobile menu is `<details>`).
 
 - `/` is composed from `src/features/home` sections in `(marketing)/page.tsx`.
   The page owns the order; each section owns its own markup.
-- The other 11 routes (`tutors`, `exam-glossary`, `schools`, `test-centers`,
-  `tutor-resources`, `success-stories`, `partners`, `about`, `contact`,
-  `privacy`, `terms`) are placeholders rendered by
-  `components/layout/placeholder-page.tsx`. Their paths come from the mockup's
-  header and footer, so the URLs are settled before the screens are designed.
+- **Marketplace screens are built.** `/tutors`, `/schools`, and `/test-centers`
+  list marketplace providers; `/tutors/[slug]`, `/schools/[slug]`, and
+  `/test-centers/[slug]` render their profiles. Each is composed from a
+  `features/*` slice, so the route files stay thin. `/tutors` and
+  `/test-centers` read `?q=` on the server, making search a plain GET form
+  with no client JavaScript.
+- The remaining 8 routes (`exam-glossary`, `tutor-resources`,
+  `success-stories`, `partners`, `about`, `contact`, `privacy`, `terms`) are
+  placeholders rendered by `components/layout/placeholder-page.tsx`. Their
+  paths come from the mockup's header and footer, so the URLs are settled
+  before the screens are designed.
 - **Dead affordances.** Where the mockup shows a control whose behaviour is not
   designed yet - the hero's popular-search chips, the Student/Tutor switcher,
   the tutor card, the social marks - the element is non-interactive and marked
@@ -143,8 +149,9 @@ static `process.env.NEXT_PUBLIC_*` expressions in client bundles.
 
 ## Current state and next steps
 
-Built: `/` (the landing page), the 11 placeholder marketing routes,
-`/register`, `/register/choose-role`, and the 404 page.
+Built: `/` (the landing page), `/tutors`, `/schools`, and `/test-centers` plus
+their profile routes, the 8 placeholder marketing routes, `/register`,
+`/register/choose-role`, and the 404 page.
 
 Deliberately **not** built - rather than faked, each was left out:
 
@@ -158,8 +165,10 @@ Deliberately **not** built - rather than faked, each was left out:
 4. **Real auth API** - set `NEXT_PUBLIC_AUTH_MOCK=false`; `authService` then calls
    `POST /auth/register` through `lib/http/api-client.ts`. The mock lives in
    `features/auth/services/auth.service.ts`.
-5. **Tutor search** - `/tutors` is a placeholder. The hero search form already
-   GETs `?q=` into it, so there is a URL contract for the screen to build on.
+5. **Tutor search data** - `/tutors` filters the static profiles in
+   `features/tutors/data/tutors.ts` through `features/tutors/lib/search.ts`.
+   Replace that helper with the search API when it exists; the page, the chips
+   and the hero search already speak the `?q=&subject=` contract.
 6. **Tests** - no runner is configured yet. `lib/utils`, `features/*/schemas` and
    `features/*/services` are written as pure functions specifically so they can
    be unit tested without a DOM.

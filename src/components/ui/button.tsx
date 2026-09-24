@@ -2,10 +2,13 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** Visual emphasis of a button. */
-export type ButtonVariant = "primary" | "secondary" | "ghost";
+export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
 
-/** Control height. `lg` matches the mockups (48px). */
-export type ButtonSize = "md" | "lg";
+/**
+ * Control height. `sm` is the compact pill the service rows use, `md` the form
+ * default and `lg` matches the mockups (48px).
+ */
+export type ButtonSize = "sm" | "md" | "lg";
 
 const BASE =
   "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
@@ -13,10 +16,13 @@ const BASE =
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-brand-500 text-white hover:bg-brand-600 active:bg-brand-700",
   secondary: "border border-border-strong bg-surface text-ink hover:bg-surface-muted",
+  /** Brand-outlined pill - the "Message Tutor" action on a tutor profile. */
+  outline: "border border-brand-500 bg-surface text-brand-600 hover:bg-brand-50",
   ghost: "text-brand-600 hover:bg-brand-50 hover:text-brand-700",
 };
 
 const SIZES: Record<ButtonSize, string> = {
+  sm: "h-8 px-4 text-sm",
   md: "h-11 px-5 text-sm",
   lg: "h-12 px-6 text-base",
 };

@@ -40,10 +40,11 @@ mirrored by `PORT` in `.env.local`, so it is never ambiguous.
 | `/`                       | Marketing landing page (static): hero + search, stats, how it works, categories, partner CTA. |
 | `/register`               | "Create your account" form. Accepts `?role=` to preselect a role. |
 | `/register/choose-role`   | "How do you want to use OnTimeTutor?" role chooser.          |
-| `/tutors`, `/schools`, `/test-centers`, `/exam-glossary`, `/tutor-resources`, `/success-stories`, `/partners`, `/about`, `/contact`, `/privacy`, `/terms` | Marketing placeholders - the URLs are settled, the screens are not designed yet. |
+| `/tutors`, `/schools`, `/test-centers` | Working marketplace directories. Filtering uses `?q=` / `?subject=`. |
+| `/exam-glossary`, `/tutor-resources`, `/success-stories`, `/partners`, `/about`, `/contact`, `/privacy`, `/terms` | Marketing placeholders - the URLs are settled, the screens are not designed yet. |
 | any unmatched URL         | 404 page                                                     |
 
-The designs these screens implement are in `docs/design/`.
+The designs these screens implement are in `docs/` and `docs/design/`.
 
 ## Project layout
 

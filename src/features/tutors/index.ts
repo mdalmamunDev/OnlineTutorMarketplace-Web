@@ -1,0 +1,18 @@
+/**
+ * Public surface of the tutors feature.
+ *
+ * Route files import from `@/features/tutors` only - never from the internal
+ * folders - so the structure inside this feature stays free to change.
+ */
+export { TutorAboutCard } from "./components/tutor-about-card";
+export { TutorBookingCard } from "./components/tutor-booking-card";
+export { TutorResultCard } from "./components/tutor-result-card";
+export { TutorReviewList } from "./components/tutor-review-list";
+export { TutorServiceList } from "./components/tutor-service-list";
+export { TutorSubjectFilter } from "./components/tutor-subject-filter";
+export { TutorSummaryCard } from "./components/tutor-summary-card";
+export { getTutor, getTutorSlugs, TUTORS } from "./data/tutors";
+export { formatHourlyRate } from "./lib/price";
+export { readSearchParam, searchTutors, subjectFacets } from "./lib/search";
+export type { SubjectFacet, TutorSearch } from "./lib/search";
+export type { AvailabilityDay, Tutor, TutorReview, TutorService } from "./types";

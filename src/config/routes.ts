@@ -16,11 +16,13 @@ export const ROUTES = {
   chooseRole: "/register/choose-role",
   login: "/login",
 
-  /* Marketplace - presentational placeholder pages for now */
+  /* Marketplace */
   tutors: "/tutors",
+  tutorDetails: (slug: string) => `/tutors/${slug}`,
   schools: "/schools",
   schoolDetails: (slug: string) => `/schools/${slug}`,
   testCenters: "/test-centers",
+  testCenterDetails: (slug: string) => `/test-centers/${slug}`,
   examGlossary: "/exam-glossary",
 
   /* Marketing */

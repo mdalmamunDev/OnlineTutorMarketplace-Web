@@ -11,6 +11,25 @@ import { cn } from "@/lib/utils";
 import { Container } from "./container";
 
 /**
+ * Nav highlight rule: a section stays active on the routes nested under it, so
+ * `/tutors/sarah-williams` still highlights "Find a Tutor".
+ *
+ * Both sides can be absent - `usePathname` reports no path yet on some hosts,
+ * and a `UrlObject` href has an optional `pathname` - in which case nothing is
+ * active.
+ */
+function isActiveRoute(
+  href: string | null | undefined,
+  pathname: string | null | undefined,
+): boolean {
+  if (!href || !pathname) {
+    return false;
+  }
+
+  return href === pathname || pathname.startsWith(`${href}/`);
+}
+
+/**
  * Marketing site header.
  *
  * A Server Component on purpose: the mobile menu is a native `<details>`
@@ -31,7 +50,7 @@ export function SiteHeader(): ReactNode {
           <ul className="flex items-center gap-7 text-[0.9375rem] text-body">
             {PRIMARY_NAV.map((item) => {
               const href = typeof item.href === "string" ? item.href : item.href.pathname;
-              const isActive = href === pathname;
+              const isActive = isActiveRoute(href, pathname);
 
               return (
                 <li key={item.label}>
@@ -84,7 +103,7 @@ export function SiteHeader(): ReactNode {
               <ul className="flex flex-col">
                 {PRIMARY_NAV.map((item) => {
                   const href = typeof item.href === "string" ? item.href : item.href.pathname;
-                  const isActive = href === pathname;
+                  const isActive = isActiveRoute(href, pathname);
 
                   return (
                     <li key={item.label}>
