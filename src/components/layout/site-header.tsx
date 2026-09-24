@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { ChevronDownIcon, MenuIcon, UserSwitchIcon } from "@/components/icons";
+import { ChevronDownIcon, MenuIcon } from "@/components/icons";
 import { Logo } from "@/components/ui";
 import { appConfig, PRIMARY_NAV, ROUTES, SWITCH_ROLE_LINK } from "@/config";
 import { cn } from "@/lib/utils";
@@ -55,7 +55,7 @@ export function SiteHeader(): ReactNode {
             href={SWITCH_ROLE_LINK.href}
             className="hidden items-center gap-2 text-[0.9375rem] transition-colors hover:text-brand-700 sm:flex"
           >
-            <UserSwitchIcon className="size-5 text-brand-600" />
+            <img src="/icons/user-switch.svg" alt="Icon" />
             {SWITCH_ROLE_LINK.label}
           </Link>
 

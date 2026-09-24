@@ -26,10 +26,10 @@ export function HowItWorks(): ReactNode {
           {HOW_IT_WORKS_STEPS.map((step) => (
             <li
               key={step.step}
-              className="rounded-feature bg-linear-to-br from-brand-200 to-amber-300 p-px shadow-card"
+              className="rounded-feature bg-linear-to-br from-amber-500 to-brand-500 p-[1px] shadow-card"
             >
               <div className="flex h-full flex-col gap-4 rounded-[calc(1.25rem-1px)] bg-surface p-7">
-                <span className="flex size-11 items-center justify-center rounded-tile bg-linear-to-br from-brand-100 to-sand-50 font-display text-base font-bold text-brand-600">
+                <span className="flex size-11 items-center justify-center rounded-tile bg-linear-to-br from-amber-100 to-brand-200 font-display text-base font-bold text-brand-600">
                   {step.step}
                 </span>
                 <h3 className="font-display text-lg font-bold text-ink">{step.title}</h3>
@@ -40,14 +40,13 @@ export function HowItWorks(): ReactNode {
         </ul>
 
         <div className="flex items-center justify-end gap-4">
-          <p className="text-sm text-muted">Steps shown for:</p>
           <span
             aria-hidden="true"
             className="flex size-10 items-center justify-center rounded-full bg-surface text-brand-500 shadow-card"
           >
             <ArrowLeftIcon className="size-5" />
           </span>
-          <span className="font-display text-base font-bold text-ink">{HOW_IT_WORKS_AUDIENCE}</span>
+          <span className="font-display text-base font-semibold text-ink">{HOW_IT_WORKS_AUDIENCE}</span>
           <span
             aria-hidden="true"
             className="flex size-10 items-center justify-center rounded-full bg-surface text-brand-500 shadow-card"

@@ -32,7 +32,7 @@ export function PopularCategories(): ReactNode {
                 >
                   <span
                     aria-hidden="true"
-                    className="flex size-11 items-center justify-center rounded-tile bg-linear-to-br from-brand-100 to-sand-50 text-ink"
+                    className="flex size-11 items-center justify-center rounded-tile bg-linear-to-br from-amber-100 to-brand-200 text-ink"
                   >
                     <Icon className="size-6" />
                   </span>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { BadgeCheckIcon } from "@/components/icons";
+import { FaStar } from "react-icons/fa";
 
 /**
  * The floating tutor card from the hero.
@@ -21,7 +21,7 @@ export function TutorHighlightCard(): ReactNode {
       <div className="flex flex-col gap-0.5">
         <p className="text-[0.9375rem] font-bold text-ink">Sarah Williams</p>
         <p className="flex items-center gap-1.5 text-[0.8125rem] text-muted">
-          <BadgeCheckIcon className="size-4 shrink-0 text-success" />
+          <FaStar className="size-4 shrink-0 text-amber-500" />
           4.9 &bull; Mathematics, SAT
         </p>
       </div>

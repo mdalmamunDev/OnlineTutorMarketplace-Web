@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { CheckSquareIcon } from "@/components/icons";
 import { Container } from "@/components/layout";
 import { cn } from "@/lib/utils";
 import { SearchPanel } from "./search-panel";
 import { SessionPreviewCard } from "./session-preview-card";
 import { TutorHighlightCard } from "./tutor-highlight-card";
+import { PiStudentBold } from "react-icons/pi";
 
 /** Status chip sitting under the session preview. */
 function StatusPill({ tone, label }: { tone: "success" | "danger"; label: string }): ReactNode {
@@ -31,27 +31,23 @@ export function HeroSection(): ReactNode {
     <section className="relative overflow-hidden bg-surface">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 -left-40 size-[52rem] rounded-full bg-brand-500/10 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-24 -right-32 size-[42rem] rounded-full bg-amber-400/35 blur-3xl"
+        className="pointer-events-none absolute -top-80 -left-40 size-[52rem] rounded-full bg-brand-500/10 blur-3xl"
       />
 
       <Container size="landing" className="relative py-14 lg:py-20">
         <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16">
           <div className="flex flex-col items-start gap-7">
-            <p className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-amber-500 to-brand-500 px-4 py-2 text-[0.8125rem] font-bold text-white">
-              <CheckSquareIcon className="size-4" />
+            <p className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-amber-500 to-brand-500 px-5 py-1.5 text-[0.8125rem] text-white">
+              <PiStudentBold className="size-4 text-black" />
               Trusted by 12,000+ students worldwide
             </p>
 
-            <h1 className="font-display text-4xl leading-[1.15] font-bold text-ink sm:text-5xl lg:text-[3.5rem] lg:leading-[1.3]">
-              Find the <span className="text-brand-500">right tutor.</span>
+            <h1 className="font-display text-4xl leading-[1.15] text-ink sm:text-5xl lg:text-[3.5rem] lg:leading-[1.3]">
+              Find the <span className="text-g">right tutor.</span>
               <br />
               Master any subject.
               <br />
-              Ace any <span className="text-brand-500">exam.</span>
+              Ace any <span className="text-g">exam.</span>
             </h1>
 
             <p className="max-w-xl text-base leading-relaxed text-body lg:text-lg">
@@ -62,7 +58,10 @@ export function HeroSection(): ReactNode {
             <SearchPanel />
           </div>
 
-          <div className="flex flex-col gap-4 lg:mr-[3.25rem] lg:ml-auto lg:max-w-[29rem]">
+          <div
+            className="flex flex-col gap-4 lg:mr-[3.25rem] lg:ml-auto lg:max-w-[29rem] bg-no-repeat"
+            style={{ backgroundImage: "url('/images/home/hero-right-bubble.svg')" }}
+          >
             <div className="w-fit">
               <TutorHighlightCard />
             </div>

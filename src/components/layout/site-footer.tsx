@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { FacebookIcon, InstagramIcon, XIcon } from "@/components/icons";
 import { Logo } from "@/components/ui";
 import { appConfig, FOOTER_COLUMNS, ROUTES } from "@/config";
 import { Container } from "./container";
+import { FaInstagram } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
+import { FiFacebook } from "react-icons/fi";
 
 /**
  * The social marks the mockup shows.
@@ -13,9 +15,9 @@ import { Container } from "./container";
  * nothing to point at. Swap them for anchors once the accounts exist.
  */
 const SOCIAL_ICONS = [
-  { name: "Facebook", Icon: FacebookIcon },
-  { name: "Instagram", Icon: InstagramIcon },
-  { name: "X", Icon: XIcon },
+  { name: "Facebook", Icon: FiFacebook },
+  { name: "Instagram", Icon: FaInstagram },
+  { name: "X", Icon: FaXTwitter },
 ];
 
 /** The mockup pins the year; bump it when the year rolls over. */

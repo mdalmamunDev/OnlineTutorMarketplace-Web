@@ -5,7 +5,7 @@ import { MARKET_STATS } from "../data/stats";
 /** Full-bleed amber-to-orange band of marketplace numbers. */
 export function StatsStrip(): ReactNode {
   return (
-    <section className="bg-linear-to-r from-amber-500 via-brand-500 to-brand-600">
+    <section className="bg-linear-to-r from-amber-500 to-brand-500">
       <Container size="landing" className="py-10 lg:py-12">
         <ul className="grid grid-cols-2 gap-8 lg:grid-cols-4">
           {MARKET_STATS.map((stat) => (

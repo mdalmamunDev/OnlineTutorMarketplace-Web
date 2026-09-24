@@ -27,11 +27,11 @@ export function BecomeATutorCta(): ReactNode {
         size="landing"
         className="flex flex-col justify-center gap-8 py-12 lg:min-h-[18.5rem] lg:flex-row lg:items-center lg:justify-between lg:py-14"
       >
-        <div className="flex max-w-[34.5rem] flex-col gap-3 rounded-panel bg-ink/55 p-7 backdrop-blur-sm lg:p-8">
-          <h2 className="font-display text-2xl font-bold text-white lg:text-[1.75rem]">
+        <div className="flex max-w-[34.5rem] flex-col gap-3 rounded-panel bg-black/20 p-7 backdrop-blur-xs lg:p-8">
+          <h2 className="font-display text-2xl text-white lg:text-[1.75rem]">
             Are you a tutor, school, or test center?
           </h2>
-          <p className="text-[0.9375rem] leading-relaxed text-white/85">
+          <p className="text-[0.9375rem] leading-relaxed text-white/85 font-thin">
             {"Join " + appConfig.name + " and reach thousands of students actively searching for what you teach."}
           </p>
         </div>

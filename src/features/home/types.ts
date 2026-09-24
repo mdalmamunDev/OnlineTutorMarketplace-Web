@@ -1,4 +1,5 @@
 import type { ComponentType, SVGProps } from "react";
+import { IconType } from "react-icons";
 
 /** A headline number in the marketplace stats strip. */
 export interface MarketStat {
@@ -19,5 +20,5 @@ export interface PopularCategory {
   title: string;
   tutorCount: string;
   /** Subject artwork is not in the mockup, so each tile borrows an icon. */
-  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  icon: IconType;
 }
