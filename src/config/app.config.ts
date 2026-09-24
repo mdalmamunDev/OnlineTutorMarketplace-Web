@@ -14,7 +14,7 @@ export const appConfig = {
   locale: "en-US",
   /** Brand assets live in `public/images/brand`. */
   logo: {
-    src: "/images/brand/ontimetutor-logo.png",
+    src: "/images/brand/ontimetutor-logo.svg",
     width: 375,
     height: 255,
     alt: "OnTimeTutor",

@@ -21,7 +21,7 @@ export function Logo({ className, priority = false }: LogoProps): ReactNode {
       width={appConfig.logo.width}
       height={appConfig.logo.height}
       priority={priority}
-      className={cn("h-auto w-[11.25rem]", className)}
+      className={cn("h-auto", className)}
     />
   );
 }

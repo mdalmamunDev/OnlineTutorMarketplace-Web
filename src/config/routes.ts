@@ -19,6 +19,7 @@ export const ROUTES = {
   /* Marketplace - presentational placeholder pages for now */
   tutors: "/tutors",
   schools: "/schools",
+  schoolDetails: (slug: string) => `/schools/${slug}`,
   testCenters: "/test-centers",
   examGlossary: "/exam-glossary",
 

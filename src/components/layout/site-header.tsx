@@ -1,9 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { ChevronDownIcon, MenuIcon, UserSwitchIcon } from "@/components/icons";
 import { Logo } from "@/components/ui";
 import { appConfig, PRIMARY_NAV, ROUTES, SWITCH_ROLE_LINK } from "@/config";
+import { cn } from "@/lib/utils";
 import { Container } from "./container";
 
 /**
@@ -14,6 +18,8 @@ import { Container } from "./container";
  * chevron is decoration until accounts exist - see the TODO below.
  */
 export function SiteHeader(): ReactNode {
+  const pathname = usePathname();
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-surface/95 backdrop-blur">
       <Container size="landing" className="flex h-[4.5rem] items-center gap-6 lg:h-[6.75rem]">
@@ -23,22 +29,33 @@ export function SiteHeader(): ReactNode {
 
         <nav aria-label="Main" className="hidden flex-1 justify-center lg:flex">
           <ul className="flex items-center gap-7 text-[0.9375rem] text-body">
-            {PRIMARY_NAV.map((item) => (
-              <li key={item.label}>
-                <Link href={item.href} className="transition-colors hover:text-brand-600">
-                  {item.label}
-                </Link>
-              </li>
-            ))}
+            {PRIMARY_NAV.map((item) => {
+              const href = typeof item.href === "string" ? item.href : item.href.pathname;
+              const isActive = href === pathname;
+
+              return (
+                <li key={item.label}>
+                  <Link
+                    href={item.href}
+                    className={cn(
+                      "transition-colors hover:text-brand-600",
+                      isActive ? "font-semibold text-brand-600" : "text-body",
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
         <div className="ml-auto flex items-center gap-4 lg:ml-0">
           <Link
             href={SWITCH_ROLE_LINK.href}
-            className="hidden items-center gap-2 text-[0.9375rem] text-brand-600 transition-colors hover:text-brand-700 sm:flex"
+            className="hidden items-center gap-2 text-[0.9375rem] transition-colors hover:text-brand-700 sm:flex"
           >
-            <UserSwitchIcon className="size-5" />
+            <UserSwitchIcon className="size-5 text-brand-600" />
             {SWITCH_ROLE_LINK.label}
           </Link>
 
@@ -65,25 +82,25 @@ export function SiteHeader(): ReactNode {
 
             <div className="absolute top-[calc(100%+0.75rem)] right-0 w-72 rounded-card border border-border bg-surface p-2 shadow-card">
               <ul className="flex flex-col">
-                {PRIMARY_NAV.map((item) => (
-                  <li key={item.label}>
-                    <Link
-                      href={item.href}
-                      className="block rounded-control px-3 py-2.5 text-base text-body hover:bg-surface-muted hover:text-brand-600"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                {PRIMARY_NAV.map((item) => {
+                  const href = typeof item.href === "string" ? item.href : item.href.pathname;
+                  const isActive = href === pathname;
 
-              <Link
-                href={SWITCH_ROLE_LINK.href}
-                className="mt-1 flex items-center gap-2 border-t border-border px-3 pt-3 pb-2 text-base text-brand-600"
-              >
-                <UserSwitchIcon className="size-5" />
-                {SWITCH_ROLE_LINK.label}
-              </Link>
+                  return (
+                    <li key={item.label}>
+                      <Link
+                        href={item.href}
+                        className={cn(
+                          "block rounded-control px-3 py-2.5 text-base hover:bg-surface-muted hover:text-brand-600",
+                          isActive ? "font-semibold text-brand-600" : "text-body",
+                        )}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           </details>
         </div>

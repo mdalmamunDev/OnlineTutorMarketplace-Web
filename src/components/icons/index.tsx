@@ -74,11 +74,10 @@ export function SearchIcon(props: IconProps) {
 /** Person with an arrow: "switch to the other side of the marketplace". */
 export function UserSwitchIcon(props: IconProps) {
   return (
-    <svg {...base(props)}>
-      <circle cx="9.5" cy="8" r="3.5" />
-      <path d="M3.5 20a6 6 0 0 1 12 0" />
-      <path d="M16.5 8.5H21" />
-      <path d="m19 6.5 2 2-2 2" />
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M11.9167 14.0833C11.5316 14.0938 11.1728 14.1077 10.8342 14.1243C6.825 14.3208 3.55785 17.6645 3.25 21.6668" stroke="#E03A00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M11.9168 10.8334C14.3101 10.8334 16.2502 8.89331 16.2502 6.50008C16.2502 4.10685 14.3101 2.16675 11.9168 2.16675C9.5236 2.16675 7.5835 4.10685 7.5835 6.50008C7.5835 8.89331 9.5236 10.8334 11.9168 10.8334Z" stroke="#E03A00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M18.9583 22.2083C16.5651 22.2083 14.625 20.2681 14.625 17.8749M18.4167 14.0833C20.8099 14.0833 22.75 16.0234 22.75 18.4166M18.4167 15.7083V12.4583L16.7917 14.0833L18.4167 15.7083ZM18.9583 20.5833V23.8333L20.5833 22.2083L18.9583 20.5833Z" stroke="#E03A00" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   );
 }
