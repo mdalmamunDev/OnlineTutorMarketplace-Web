@@ -40,6 +40,10 @@ mirrored by `PORT` in `.env.local`, so it is never ambiguous.
 | `/`                       | Marketing landing page (static): hero + search, stats, how it works, categories, partner CTA. |
 | `/register`               | "Create your account" form. Accepts `?role=` to preselect a role. |
 | `/register/choose-role`   | "How do you want to use OnTimeTutor?" role chooser.          |
+| `/dashboard/student`      | Student dashboard shell with the approved dashboard design.  |
+| `/dashboard/tutor`        | Tutor dashboard shell; dashboard content is coming soon.    |
+| `/dashboard/test-center`  | Test Center / School dashboard shell; content is coming soon. |
+| `/dashboard/<role>/<section>` | Role-specific dashboard sections; non-dashboard sections are coming soon. |
 | `/tutors`, `/schools`, `/test-centers` | Working marketplace directories. Filtering uses `?q=` / `?subject=`. |
 | `/exam-glossary`          | Working exam directory. Search uses `?q=`; country cards use `?country=`. |
 | `/tutor-resources`, `/success-stories`, `/partners`, `/about`, `/contact`, `/privacy`, `/terms` | Marketing placeholders - the URLs are settled, the screens are not designed yet. |
@@ -51,8 +55,9 @@ The designs these screens implement are in `docs/` and `docs/design/`.
 
 Short version:
 
-- `src/app` - routing only (route groups: `(auth)`, `(marketing)`).
+- `src/app` - routing only (route groups: `(auth)`, `(dashboard)`, `(marketing)`).
 - `src/features/auth` - the sign-up domain: components, validation, API service.
+- `src/features/dashboard` - role-aware dashboard shell, navigation, and placeholders.
 - `src/features/home` - the landing page: static sections plus their copy in
   `data/`.
 - `src/components/ui` - design-system primitives.
@@ -68,8 +73,8 @@ is in **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
   Server Component with no data fetching: the hero search is a plain `GET` form
   aimed at `/tutors`, so the query string is the contract with the future search
   API. No client JavaScript is shipped for these pages.
-- **Copy change:** the landing mockup spelled the brand `eduvеrse` (Cyrillic
-  `е`) in the partner CTA and the footer; both read `OnTimeTutor` here.
+- **Copy change:** the landing mockup spelled the brand `eduv╨╡rse` (Cyrillic
+  `╨╡`) in the partner CTA and the footer; both read `OnTimeTutor` here.
 - **Placeholders are deliberate.** The 7 non-landing marketing routes without
   approved designs render `PlaceholderPage`. They exist because the header and
   footer navigation is real.

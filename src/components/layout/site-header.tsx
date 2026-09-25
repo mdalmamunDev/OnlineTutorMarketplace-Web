@@ -32,9 +32,8 @@ function isActiveRoute(
 /**
  * Marketing site header.
  *
- * A Server Component on purpose: the mobile menu is a native `<details>`
- * disclosure, so navigating the site ships no JavaScript. The avatar beside the
- * chevron is decoration until accounts exist - see the TODO below.
+ * The avatar opens the student dashboard for this prototype; the dashboard's
+ * own header provides the role switcher.
  */
 export function SiteHeader(): ReactNode {
   const pathname = usePathname();
@@ -74,14 +73,14 @@ export function SiteHeader(): ReactNode {
             href={SWITCH_ROLE_LINK.href}
             className="hidden items-center gap-2 text-[0.9375rem] transition-colors hover:text-brand-700 sm:flex"
           >
-            <img src="/icons/user-switch.svg" alt="Icon" />
+            <Image src="/icons/user-switch.svg" alt="" width={26} height={26} />
             {SWITCH_ROLE_LINK.label}
           </Link>
 
-          {/* TODO: turn this into the account menu once authentication exists. */}
-          <span
-            aria-hidden="true"
-            className="hidden items-center gap-1 rounded-full border border-border bg-surface p-1 pr-1.5 lg:flex"
+          <Link
+            href={ROUTES.dashboard("student")}
+            aria-label="Open student dashboard"
+            className="hidden items-center gap-1 rounded-full border border-border bg-surface p-1 pr-1.5 transition-colors hover:border-brand-300 lg:flex"
           >
             <Image
               src="/images/home/avatar-student.jpg"
@@ -91,7 +90,7 @@ export function SiteHeader(): ReactNode {
               className="size-10 rounded-full object-cover"
             />
             <ChevronDownIcon className="size-5 text-muted" />
-          </span>
+          </Link>
 
           <details className="group relative lg:hidden">
             <summary className="flex size-11 cursor-pointer list-none items-center justify-center rounded-control border border-border text-ink marker:content-none [&::-webkit-details-marker]:hidden">

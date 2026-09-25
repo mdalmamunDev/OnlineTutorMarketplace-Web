@@ -6,6 +6,9 @@
  *
  * Add a route here in the same change that adds its `page.tsx`.
  */
+export const DASHBOARD_ROLES = ["student", "tutor", "test-center"] as const;
+export type DashboardRole = (typeof DASHBOARD_ROLES)[number];
+
 export const ROUTES = {
   home: "/",
   /** In-page anchor. The leading slash keeps it valid from any route. */
@@ -15,6 +18,11 @@ export const ROUTES = {
   register: "/register",
   chooseRole: "/register/choose-role",
   login: "/login",
+
+  /* Dashboards - route group `(dashboard)` */
+  dashboardLanding: "/dashboard",
+  dashboard: (role: DashboardRole) => `/dashboard/${role}`,
+  dashboardSection: (role: DashboardRole, section: string) => `/dashboard/${role}/${section}`,
 
   /* Marketplace */
   tutors: "/tutors",

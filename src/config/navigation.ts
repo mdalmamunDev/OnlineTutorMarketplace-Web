@@ -42,8 +42,8 @@ export const PRIMARY_NAV: readonly NavLink[] = [
 /**
  * Secondary action in the header.
  *
- * The mockup shows this as "Switch to Tutor" next to a signed-in avatar. There
- * are no accounts yet, so it points at the role picker instead of a profile.
+ * This marketing control still opens the role picker; the dashboard has its own
+ * role-specific `Switch dashboard` control.
  */
 export const SWITCH_ROLE_LINK: NavLink = {
   label: "Switch to Tutor",

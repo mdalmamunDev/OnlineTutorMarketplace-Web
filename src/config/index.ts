@@ -15,4 +15,9 @@ export {
   type FooterColumn,
   type NavLink,
 } from "./navigation";
-export { ROUTES, type AppRoute } from "./routes";
+export {
+  DASHBOARD_ROLES,
+  ROUTES,
+  type AppRoute,
+  type DashboardRole,
+} from "./routes";

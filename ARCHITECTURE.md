@@ -24,6 +24,8 @@ src/
 │   ├── (auth)/          # Route group -> shares the auth shell, no URL segment
 │   │   ├── layout.tsx   # Centres content on the page background
 │   │   └── register/    # /register and /register/choose-role
+│   ├── (dashboard)/     # Route group -> shared role-aware dashboard shell
+│   │   └── dashboard/   # /dashboard/[role] and role sections
 │   ├── (marketing)/     # Route group -> public chrome, no URL segment
 │   │   ├── layout.tsx   # SiteHeader + <main> + SiteFooter
 │   │   ├── page.tsx     # `/` - the landing page
@@ -153,25 +155,25 @@ static `process.env.NEXT_PUBLIC_*` expressions in client bundles.
 
 Built: `/` (the landing page), `/tutors`, `/schools`, `/test-centers`, and
 `/exam-glossary` plus their profile routes, the 7 placeholder marketing routes,
-`/register`, `/register/choose-role`, and the 404 page.
+`/register`, `/register/choose-role`, the role-aware dashboard shell and Student
+dashboard, and the 404 page.
 
 Deliberately **not** built - rather than faked, each was left out:
 
-1. **Login page** - the "Log in" line on the auth cards is plain text until
-   `/login` exists; `ROUTES` has a commented slot for it.
-2. **Dashboard** - where sign-up should land. `/register` shows an in-place
-   success panel instead.
-3. **Auth guard** - re-add `src/proxy.ts` (Next 16's `middleware.ts`) together
+1. **Tutor and Test Center / School dashboard content** - the shared shell and
+   role switcher are live, while their non-dashboard sections render reusable
+   “Coming soon” placeholders until their designs arrive.
+2. **Auth guard** - re-add `src/proxy.ts` (Next 16's `middleware.ts`) together
    with a server-only env module for `AUTH_GUARD_ENABLED` and
    `SESSION_COOKIE_NAME`. Both were removed while they had no consumer.
-4. **Real auth API** - set `NEXT_PUBLIC_AUTH_MOCK=false`; `authService` then calls
+3. **Real auth API** - set `NEXT_PUBLIC_AUTH_MOCK=false`; `authService` then calls
    `POST /auth/register` through `lib/http/api-client.ts`. The mock lives in
    `features/auth/services/auth.service.ts`.
-5. **Tutor search data** - `/tutors` filters the static profiles in
+4. **Tutor search data** - `/tutors` filters the static profiles in
    `features/tutors/data/tutors.ts` through `features/tutors/lib/search.ts`.
    Replace that helper with the search API when it exists; the page, the chips
    and the hero search already speak the `?q=&subject=` contract.
-6. **Tests** - no runner is configured yet. `lib/utils`, `features/*/schemas` and
+5. **Tests** - no runner is configured yet. `lib/utils`, `features/*/schemas` and
    `features/*/services` are written as pure functions specifically so they can
    be unit tested without a DOM.
 

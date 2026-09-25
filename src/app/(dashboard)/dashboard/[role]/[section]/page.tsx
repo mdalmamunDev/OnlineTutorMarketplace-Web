@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getDashboardNavItem, getDashboardRoleConfig, isDashboardRole, DashboardPlaceholder } from "@/features/dashboard";
+
+interface DashboardSectionPageProps {
+  params: Promise<{ role: string; section: string }>;
+}
+
+export async function generateMetadata({ params }: DashboardSectionPageProps): Promise<Metadata> {
+  const { role, section } = await params;
+
+  if (!isDashboardRole(role)) {
+    return { title: "Dashboard" };
+  }
+
+  const item = getDashboardNavItem(role, section);
+  return { title: item?.label ?? "Dashboard" };
+}
+
+export default async function DashboardSectionPage({ params }: DashboardSectionPageProps) {
+  const { role, section } = await params;
+
+  if (!isDashboardRole(role)) {
+    notFound();
+  }
+
+  const item = getDashboardNavItem(role, section);
+  if (!item || item.slug === "dashboard") {
+    notFound();
+  }
+
+  const config = getDashboardRoleConfig(role);
+  return (
+    <DashboardPlaceholder
+      role={role}
+      title={item.label}
+      description={`${item.label} for your ${config.details.label.toLowerCase()} account is coming soon.`}
+    />
+  );
+}
