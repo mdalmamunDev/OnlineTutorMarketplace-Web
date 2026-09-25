@@ -3,6 +3,10 @@
  */
 export { Container } from "./container";
 export {
+  MarketplaceCategoryFilter,
+  type MarketplaceCategory,
+} from "./marketplace-category-filter";
+export {
   DirectorySearchHeader,
   type DirectorySearchHeaderProps,
 } from "./directory-search-header";

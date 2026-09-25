@@ -93,9 +93,8 @@ export function TutorResultCard({ tutor }: TutorResultCardProps): ReactNode {
           <div className="border border-border rounded-lg px-2">
             Online
           </div>
-
-          {/* Solid orange #E03A00 button, 37px tall, fully rounded, #FAFAFA text */}
-          <span className="flex h-[37px] shrink-0 items-center rounded-full bg-[#E03A00] px-5 text-sm font-bold text-[#FAFAFA]">
+          
+          <span className="flex h-[37px] shrink-0 items-center rounded-full bg-brand-500 px-5 text-sm font-bold text-[#FAFAFA]">
             View profile
           </span>
         </div>

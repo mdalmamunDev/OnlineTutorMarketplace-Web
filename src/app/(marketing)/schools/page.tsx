@@ -1,6 +1,6 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
-import { Container, DirectorySearchHeader } from "@/components/layout";
+import { Container, DirectorySearchHeader, MarketplaceCategoryFilter } from "@/components/layout";
 import { ROUTES } from "@/config";
 
 const PAGE = {
@@ -8,7 +8,7 @@ const PAGE = {
   description: "Browse schools by name, location, and programme fit.",
 } as const;
 
-const filters = [
+const categories = [
   { label: "All", count: 312 },
   { label: "Tutors", count: 124 },
   { label: "Schools", count: 58, active: true },
@@ -77,26 +77,7 @@ export default function Page() {
 
       <p className="mt-8 text-[2.125rem] font-bold tracking-[-0.04em] text-ink">58 schools found</p>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        {filters.map((filter) => {
-          const isActive = "active" in filter && Boolean(filter.active);
-
-          return (
-            <button
-              key={filter.label}
-              type="button"
-              className={[
-                "rounded-[0.85rem] border px-4 py-2.5 text-[1.05rem] font-medium transition-colors",
-                isActive
-                  ? "border-brand-200 bg-brand-50 text-brand-600 shadow-sm"
-                  : "border-border bg-white text-ink hover:border-border-strong",
-              ].join(" ")}
-            >
-              {filter.label} <span className={isActive ? "text-brand-600" : "text-muted"}>({filter.count})</span>
-            </button>
-          );
-        })}
-      </div>
+      <MarketplaceCategoryFilter categories={categories} />
 
       <div className="mt-10 space-y-4">
         {schools.map((school) => (
@@ -106,10 +87,10 @@ export default function Page() {
             className="group flex items-center gap-5 rounded-[1.25rem] border border-border bg-white p-4 shadow-card transition-colors hover:border-brand-200"
           >
             <div
-              className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-[1rem] bg-gradient-to-br ${school.tone}`}
+              className={`flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-[1rem] bg-gradient-to-br ${school.tone}`}
               aria-hidden="true"
             >
-              <span className="text-[0.6rem] font-black tracking-[0.28em] text-ink/75">{school.initials}</span>
+              <img src="\images\schools\school-1.png" alt="" className="h-full w-full object-cover" />
             </div>
 
             <div className="min-w-0 flex-1">
@@ -131,6 +112,9 @@ export default function Page() {
                 </span>
               </div>
             </div>
+            <span className="flex h-[37px] shrink-0 items-center rounded-full bg-brand-500 px-5 text-sm font-bold text-[#FAFAFA]">
+              View School
+            </span>
           </Link>
         ))}
       </div>

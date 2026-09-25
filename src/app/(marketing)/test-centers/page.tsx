@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Container, DirectorySearchHeader } from "@/components/layout";
+import { Container, DirectorySearchHeader, MarketplaceCategoryFilter } from "@/components/layout";
 import { ROUTES } from "@/config";
 import { readTestCenterQuery, searchTestCenters, TestCenterResultCard, TEST_CENTERS } from "@/features/test-centers";
 
@@ -42,13 +42,15 @@ export default async function Page({ searchParams }: PageProps) {
         {foundCount} {foundCount === 1 ? "test center" : "test centers"} found
       </p>
 
-      <nav aria-label="Marketplace categories" className="mt-5 flex flex-wrap items-center gap-2">
-        <span className="flex h-10 shrink-0 items-center gap-1.5 rounded-control border border-border bg-surface px-4 text-sm text-muted">All <span>(312)</span></span>
-        <span className="flex h-10 shrink-0 items-center gap-1.5 rounded-control border border-border bg-surface px-4 text-sm text-muted">Tutors <span>(124)</span></span>
-        <span className="flex h-10 shrink-0 items-center gap-1.5 rounded-control border border-border bg-surface px-4 text-sm text-muted">Schools <span>(58)</span></span>
-        <span aria-current="true" className="flex h-10 shrink-0 items-center gap-1.5 rounded-control border border-brand-200 bg-brand-50 px-4 text-sm font-semibold text-brand-600">Test Centers <span>(22)</span></span>
-        <span className="flex h-10 shrink-0 items-center gap-1.5 rounded-control border border-border bg-surface px-4 text-sm text-muted">Courses <span>(108)</span></span>
-      </nav>
+      <MarketplaceCategoryFilter
+        categories={[
+          { label: "All", count: 312 },
+          { label: "Tutors", count: 124 },
+          { label: "Schools", count: 58 },
+          { label: "Test Centers", count: 22, active: true },
+          { label: "Courses", count: 108 },
+        ]}
+      />
 
       {centers.length > 0 ? (
         <ul className="mt-8 grid gap-5">
