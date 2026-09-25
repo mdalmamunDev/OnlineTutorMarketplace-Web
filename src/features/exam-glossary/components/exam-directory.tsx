@@ -4,6 +4,7 @@ import { ArrowRightIcon } from "@/components/icons";
 import { Container } from "@/components/layout";
 import { ROUTES } from "@/config";
 import type { GlossaryEntry } from "../types";
+import { FlagImage } from "./flag-image";
 
 function ExamCard({ entry }: { entry: GlossaryEntry }): ReactNode {
   return (
@@ -22,7 +23,7 @@ function ExamCard({ entry }: { entry: GlossaryEntry }): ReactNode {
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
         <span className="inline-flex items-center gap-2 rounded-full border border-border px-2.5 py-1.5 text-ink">
-          <span className="size-3 bg-ink" aria-hidden="true" />
+          <FlagImage compact src={entry.flagSrc} alt={`Flag representing ${entry.country}`} />
           {entry.country}
         </span>
         <span>{entry.level}</span>

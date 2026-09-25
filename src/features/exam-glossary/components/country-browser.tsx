@@ -4,6 +4,7 @@ import { Container } from "@/components/layout";
 import { ROUTES } from "@/config";
 import { GLOSSARY_COUNTRIES } from "../data/glossary";
 import type { GlossaryEntry } from "../types";
+import { FlagImage } from "./flag-image";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -30,7 +31,7 @@ export function CountryBrowser({ entries }: CountryBrowserProps): ReactNode {
                 href={`${ROUTES.examGlossary}?country=${encodeURIComponent(country.filter)}#exams`}
                 className="flex min-h-[4.3125rem] items-center gap-3 rounded-[0.96875rem] border border-border bg-surface px-4 transition-colors hover:border-brand-300 hover:bg-brand-50/40"
               >
-                <span className="size-6 shrink-0 bg-ink" aria-hidden="true" />
+                <FlagImage src={country.flagSrc} alt={`Flag of ${country.name}`} />
                 <span className="flex min-w-0 flex-col">
                   <span className="text-base leading-tight text-ink">{country.name}</span>
                   <span className="mt-0.5 text-xs text-muted">{country.count} exams</span>
