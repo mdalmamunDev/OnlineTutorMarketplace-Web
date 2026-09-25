@@ -89,11 +89,13 @@ plain `GET` form aimed at `/tutors`, the mobile menu is `<details>`).
   `features/*` slice, so the route files stay thin. `/tutors` and
   `/test-centers` read `?q=` on the server, making search a plain GET form
   with no client JavaScript.
-- The remaining 8 routes (`exam-glossary`, `tutor-resources`,
-  `success-stories`, `partners`, `about`, `contact`, `privacy`, `terms`) are
-  placeholders rendered by `components/layout/placeholder-page.tsx`. Their
-  paths come from the mockup's header and footer, so the URLs are settled
-  before the screens are designed.
+- `/exam-glossary` is composed from `src/features/exam-glossary`. It reads
+  `?q=` and `?country=` on the server, so both search and country filtering
+  remain native GET navigation with no client JavaScript.
+- The remaining 7 routes (`tutor-resources`, `success-stories`, `partners`,
+  `about`, `contact`, `privacy`, `terms`) are placeholders rendered by
+  `components/layout/placeholder-page.tsx`. Their paths come from the mockup's
+  header and footer, so the URLs are settled before the screens are designed.
 - **Dead affordances.** Where the mockup shows a control whose behaviour is not
   designed yet - the hero's popular-search chips, the Student/Tutor switcher,
   the tutor card, the social marks - the element is non-interactive and marked
@@ -149,9 +151,9 @@ static `process.env.NEXT_PUBLIC_*` expressions in client bundles.
 
 ## Current state and next steps
 
-Built: `/` (the landing page), `/tutors`, `/schools`, and `/test-centers` plus
-their profile routes, the 8 placeholder marketing routes, `/register`,
-`/register/choose-role`, and the 404 page.
+Built: `/` (the landing page), `/tutors`, `/schools`, `/test-centers`, and
+`/exam-glossary` plus their profile routes, the 7 placeholder marketing routes,
+`/register`, `/register/choose-role`, and the 404 page.
 
 Deliberately **not** built - rather than faked, each was left out:
 

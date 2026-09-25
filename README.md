@@ -41,7 +41,8 @@ mirrored by `PORT` in `.env.local`, so it is never ambiguous.
 | `/register`               | "Create your account" form. Accepts `?role=` to preselect a role. |
 | `/register/choose-role`   | "How do you want to use OnTimeTutor?" role chooser.          |
 | `/tutors`, `/schools`, `/test-centers` | Working marketplace directories. Filtering uses `?q=` / `?subject=`. |
-| `/exam-glossary`, `/tutor-resources`, `/success-stories`, `/partners`, `/about`, `/contact`, `/privacy`, `/terms` | Marketing placeholders - the URLs are settled, the screens are not designed yet. |
+| `/exam-glossary`          | Working exam directory. Search uses `?q=`; country cards use `?country=`. |
+| `/tutor-resources`, `/success-stories`, `/partners`, `/about`, `/contact`, `/privacy`, `/terms` | Marketing placeholders - the URLs are settled, the screens are not designed yet. |
 | any unmatched URL         | 404 page                                                     |
 
 The designs these screens implement are in `docs/` and `docs/design/`.
@@ -69,9 +70,9 @@ is in **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
   API. No client JavaScript is shipped for these pages.
 - **Copy change:** the landing mockup spelled the brand `eduvеrse` (Cyrillic
   `е`) in the partner CTA and the footer; both read `OnTimeTutor` here.
-- **Placeholders are deliberate.** The 11 non-landing marketing routes render
-  `PlaceholderPage` until their screens are designed. They exist because the
-  header and footer navigation is real.
+- **Placeholders are deliberate.** The 7 non-landing marketing routes without
+  approved designs render `PlaceholderPage`. They exist because the header and
+  footer navigation is real.
 - **Auth is mocked.** `NEXT_PUBLIC_AUTH_MOCK=true` makes
   `features/auth/services/auth.service.ts` resolve in memory, including a
   duplicate-email failure. Set it to `false` to hit `NEXT_PUBLIC_API_BASE_URL`.
