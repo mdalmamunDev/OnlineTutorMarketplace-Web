@@ -36,6 +36,8 @@
   --color-brand-700: #9c2900;
   --color-brand-800: #742000;
   --color-brand-900: #521700;
+  /** Deep exam-detail hero from the supplied comp. */
+  --color-brand-950: #3a0f00;
 
   /* Amber - the light end of the brand gradient (stats strip) */
   --color-amber-50: #fef7e7;

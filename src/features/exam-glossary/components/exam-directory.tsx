@@ -29,13 +29,13 @@ function ExamCard({ entry }: { entry: GlossaryEntry }): ReactNode {
         <span>{entry.level}</span>
       </div>
 
-      <details className="group mt-auto pt-3">
-        <summary className="flex w-fit cursor-pointer list-none items-center gap-2 text-sm text-brand-500 marker:content-none hover:text-brand-600 [&::-webkit-details-marker]:hidden">
-          View Details
-          <ArrowRightIcon className="size-4 transition-transform group-open:translate-x-1" />
-        </summary>
-        <p className="mt-2 max-w-sm text-xs leading-relaxed text-muted">{entry.summary}</p>
-      </details>
+      <Link
+        href={ROUTES.examGlossaryDetails(entry.id)}
+        className="mt-auto flex w-fit items-center gap-2 pt-3 text-sm text-brand-500 transition-colors hover:text-brand-600"
+      >
+        View Details
+        <ArrowRightIcon className="size-4" />
+      </Link>
     </article>
   );
 }

@@ -24,6 +24,7 @@ export const ROUTES = {
   testCenters: "/test-centers",
   testCenterDetails: (slug: string) => `/test-centers/${slug}`,
   examGlossary: "/exam-glossary",
+  examGlossaryDetails: (slug: string) => `/exam-glossary/${slug}`,
 
   /* Marketing */
   tutorResources: "/tutor-resources",

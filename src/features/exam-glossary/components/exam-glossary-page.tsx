@@ -3,9 +3,14 @@ import type { ReactNode } from "react";
 import { ArrowLeftIcon } from "@/components/icons";
 import { Container } from "@/components/layout";
 import { ROUTES } from "@/config";
-import { GLOSSARY_ENTRIES } from "../data/glossary";
+import {
+  GLOSSARY_COUNTRIES,
+  GLOSSARY_COUNTRY_ENTRIES,
+  GLOSSARY_ENTRIES,
+} from "../data/glossary";
 import type { GlossaryEntry } from "../types";
 import { CountryBrowser } from "./country-browser";
+import { CountryExamDirectory } from "./country-exam-directory";
 import { ExamDirectory } from "./exam-directory";
 
 interface ExamGlossaryPageProps {
@@ -29,13 +34,38 @@ function matchesEntry(entry: GlossaryEntry, query: string, countryFilter: string
   return matchesQuery && matchesCountry;
 }
 
+function entriesForCountry(country: string): readonly GlossaryEntry[] {
+  return (
+    GLOSSARY_COUNTRY_ENTRIES[country] ??
+    GLOSSARY_ENTRIES.filter((entry) => entry.countryValue === country)
+  );
+}
+
 export function ExamGlossaryPage({
   query,
   countryFilter,
 }: ExamGlossaryPageProps): ReactNode {
-  const entries = GLOSSARY_ENTRIES.filter((entry) =>
-    matchesEntry(entry, query.trim(), countryFilter),
+  const normalizedQuery = query.trim();
+  const normalizedCountry = countryFilter.trim();
+  const sourceEntries = normalizedCountry
+    ? entriesForCountry(normalizedCountry)
+    : GLOSSARY_ENTRIES;
+  const entries = sourceEntries.filter((entry) =>
+    matchesEntry(entry, normalizedQuery, normalizedCountry),
   );
+
+  if (normalizedCountry) {
+    const country = GLOSSARY_COUNTRIES.find((item) => item.filter === normalizedCountry);
+
+    return (
+      <CountryExamDirectory
+        country={country?.name ?? normalizedCountry}
+        examCount={country?.count ?? entries.length}
+        flagSrc={country?.flagSrc ?? null}
+        entries={entries}
+      />
+    );
+  }
 
   return (
     <>

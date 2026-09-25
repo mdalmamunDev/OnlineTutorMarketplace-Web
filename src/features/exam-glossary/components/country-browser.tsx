@@ -28,7 +28,7 @@ export function CountryBrowser({ entries }: CountryBrowserProps): ReactNode {
           {GLOSSARY_COUNTRIES.map((country) => (
             <li key={country.name}>
               <Link
-                href={`${ROUTES.examGlossary}?country=${encodeURIComponent(country.filter)}#exams`}
+                href={`${ROUTES.examGlossary}?country=${encodeURIComponent(country.filter)}`}
                 className="flex min-h-[4.3125rem] items-center gap-3 rounded-[0.96875rem] border border-border bg-surface px-4 transition-colors hover:border-brand-300 hover:bg-brand-50/40"
               >
                 <FlagImage src={country.flagSrc} alt={`Flag of ${country.name}`} />

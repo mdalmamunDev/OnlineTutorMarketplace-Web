@@ -7,6 +7,10 @@ export interface GlossaryEntry {
   flagSrc: string;
   level: string;
   summary: string;
+  /** Countries where the examination is offered, in the order shown on the details page. */
+  countries: readonly string[];
+  description: string;
+  subjects: readonly string[];
 }
 
 export interface GlossaryCountry {
