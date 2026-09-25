@@ -1,8 +1,8 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { FaStar } from "react-icons/fa";
-import { FiCheck } from "react-icons/fi";
 import type { Tutor } from "../types";
+import { FaSquareCheck } from "react-icons/fa6";
 
 interface TutorSummaryCardProps {
   tutor: Tutor;
@@ -23,7 +23,7 @@ function ProfileChips({ tutor }: TutorSummaryCardProps): ReactNode {
           key={chip.label}
           className="flex h-7 items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-[0.8125rem] text-ink"
         >
-          {chip.verified ? <FiCheck aria-hidden="true" className="size-3.5 shrink-0" /> : null}
+          {chip.verified ? <FaSquareCheck aria-hidden="true" className="size-3.5 shrink-0 text-green-500" /> : null}
           {chip.label}
         </li>
       ))}
@@ -54,7 +54,7 @@ export function TutorSummaryCard({ tutor }: TutorSummaryCardProps): ReactNode {
           <h1 className="font-display text-4xl leading-[1.15] font-bold text-ink">{tutor.name}</h1>
 
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem] leading-5 text-muted">
-            <FaStar aria-hidden="true" className="size-3.5 shrink-0" />
+            <FaStar aria-hidden="true" className="size-3.5 shrink-0 text-amber-500" />
             <span>
               {tutor.rating} &bull; {tutor.reviewCount} reviews &bull; {tutor.subjects}
             </span>

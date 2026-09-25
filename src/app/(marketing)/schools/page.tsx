@@ -1,7 +1,6 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftIcon, SearchIcon } from "@/components/icons";
-import { Container } from "@/components/layout";
+import { Container, DirectorySearchHeader } from "@/components/layout";
 import { ROUTES } from "@/config";
 
 const PAGE = {
@@ -67,31 +66,14 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <Container size="landing" className="pb-20 pt-8 text-ink">
-      <div className="mb-9 flex items-center gap-4">
-        <Link
-          href={ROUTES.home}
-          aria-label="Back to home"
-          className="flex size-11 items-center justify-center rounded-full border border-border bg-surface text-ink shadow-card transition-colors hover:border-border-strong hover:text-brand-600"
-        >
-          <ArrowLeftIcon className="size-5" />
-        </Link>
-        <h1 className="font-display text-4xl font-bold tracking-[-0.04em] text-ink sm:text-[2.5rem]">
-          {PAGE.title}
-        </h1>
-      </div>
-
-      <form className="w-full">
-        <label className="relative block">
-          <span className="sr-only">Search schools</span>
-          <SearchIcon className="pointer-events-none absolute left-5 top-1/2 size-5 -translate-y-1/2 text-muted" />
-          <input
-            type="search"
-            placeholder="Search schools by name, city, or program..."
-            className="w-full rounded-[1.25rem] border border-border bg-white py-5 pl-14 pr-5 text-lg text-ink placeholder:text-muted focus:border-brand-400 focus:outline-none"
-          />
-        </label>
-      </form>
+    <Container size="landing" className="pb-20 pt-6 text-ink">
+      <DirectorySearchHeader
+        title={PAGE.title}
+        backHref={ROUTES.home}
+        action={ROUTES.schools}
+        searchLabel="Search schools"
+        placeholder="Search schools by name, city, or program..."
+      />
 
       <p className="mt-8 text-[2.125rem] font-bold tracking-[-0.04em] text-ink">58 schools found</p>
 

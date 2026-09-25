@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftIcon, SearchIcon } from "@/components/icons";
-import { Container } from "@/components/layout";
+import { Container, DirectorySearchHeader } from "@/components/layout";
 import { ROUTES } from "@/config";
 import {
   readSearchParam,
@@ -34,10 +33,8 @@ interface PageProps {
  * page's hero search already submits to, so searching and filtering ship as
  * plain links and a GET form with no client JavaScript.
  *
- * No tutor-list mockup exists. The layout follows the sibling list screen in
- * `docs/design/find-a-school.svg` (back row, search field, result count,
- * subject chips, result rows with a trailing call to action) with the result
- * rows carrying tutor content; the profile screen is `find-a-tutor.svg`.
+ * The layout follows `docs/design/find-a-tutor.svg`: a pale search band, a
+ * subject tab row, a filter rail, and compact tutor result rows.
  */
 export default async function Page({ searchParams }: PageProps) {
   const params = await searchParams;
@@ -51,49 +48,27 @@ export default async function Page({ searchParams }: PageProps) {
 
   return (
     <Container size="landing" className="pb-20 pt-6 text-ink">
-      <div className="flex items-center gap-3">
-        <Link
-          href={ROUTES.home}
-          aria-label="Back to home"
-          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface text-ink transition-colors hover:text-brand-600"
-        >
-          <ArrowLeftIcon className="size-5" />
-        </Link>
-        <h1 className="font-display text-[1.75rem] font-bold text-ink">{PAGE.title}</h1>
-      </div>
-
-      {/* The selected subject rides along as a hidden field so re-running the
-          search keeps the chip the visitor picked. */}
-      <form
-        role="search"
+      <DirectorySearchHeader
+        title={PAGE.title}
+        backHref={ROUTES.home}
         action={ROUTES.tutors}
-        method="get"
-        className="mt-6 flex items-center gap-3 rounded-card border border-border bg-surface p-1.5 pl-5"
-      >
-        <SearchIcon className="size-5 shrink-0 text-muted" />
-        <label htmlFor="tutor-search" className="sr-only">
-          Search tutors
-        </label>
-        <input
-          id="tutor-search"
-          name="q"
-          type="search"
-          defaultValue={search.query ?? ""}
-          placeholder="Search tutors by name, subject, or exam..."
-          className="h-11 min-w-0 flex-1 bg-transparent text-lg text-ink placeholder:text-muted focus:outline-none"
-        />
-        {search.subject ? <input type="hidden" name="subject" value={search.subject} /> : null}
-        <button
-          type="submit"
-          className="h-[2.6875rem] shrink-0 rounded-[0.625rem] bg-linear-to-r from-amber-500 to-brand-500 px-5 text-[0.9375rem] font-bold text-white transition-opacity hover:opacity-90"
-        >
-          Search
-        </button>
-      </form>
+        searchLabel="Search tutors"
+        placeholder="Search tutors by name, subject, or exam..."
+        query={search.query}
+        hiddenFields={search.subject ? { subject: search.subject } : undefined}
+      />
 
-      <p className="mt-6 text-[1.375rem] font-medium text-ink">
-        {tutors.length} {tutors.length === 1 ? "tutor" : "tutors"} found
-      </p>
+      <div className="mt-6 flex items-center justify-between gap-4">
+        <p className="text-[1.375rem] font-medium text-ink">
+          {tutors.length} {tutors.length === 1 ? "tutor" : "tutors"} found
+        </p>
+        <label className="hidden items-center gap-2 rounded-control border border-border bg-surface px-4 py-2 text-sm text-body sm:flex">
+          <span className="text-muted">Sort by:</span>
+          <select defaultValue="recommended" className="bg-transparent font-bold text-ink focus:outline-none">
+            <option value="recommended">Recommended</option>
+          </select>
+        </label>
+      </div>
 
       <TutorSubjectFilter
         facets={subjectFacets(TUTORS, search.query)}
@@ -103,11 +78,147 @@ export default async function Page({ searchParams }: PageProps) {
       />
 
       {tutors.length > 0 ? (
-        <ul className="mt-8 grid gap-5">
-          {tutors.map((tutor) => (
-            <TutorResultCard key={tutor.slug} tutor={tutor} />
-          ))}
-        </ul>
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
+          <aside className="rounded-card border border-border bg-surface p-5 shadow-card">
+            <h2 className="text-lg font-bold text-ink">Filter by</h2>
+
+            {/* Lesson Format */}
+            <fieldset className="mt-6 border-t border-border pt-5">
+              <legend className="text-sm font-bold text-ink">
+                Lesson format
+              </legend>
+
+              <div className="mt-4 grid gap-3 text-sm text-body">
+                {["Online", "In-person"].map((label) => (
+                  <label
+                    key={label}
+                    className="flex cursor-pointer items-center gap-3"
+                  >
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-brand-500"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {/* Experience */}
+            <fieldset className="mt-6 border-t border-border pt-5">
+              <legend className="text-sm font-bold text-ink">
+                Experience
+              </legend>
+
+              <div className="mt-4 grid gap-3 text-sm text-body">
+                {["1-3 years", "3-5 years", "5+ years"].map((label) => (
+                  <label
+                    key={label}
+                    className="flex cursor-pointer items-center gap-3"
+                  >
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-brand-500"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {/* Price */}
+            <fieldset className="mt-6 border-t border-border pt-5">
+              <legend className="text-sm font-bold text-ink">
+                Price per lesson
+              </legend>
+
+              <div className="mt-4 grid gap-3 text-sm text-body">
+                {[
+                  "Under $20",
+                  "$20 - $40",
+                  "$40 - $60",
+                  "$60+",
+                ].map((label) => (
+                  <label
+                    key={label}
+                    className="flex cursor-pointer items-center gap-3"
+                  >
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-brand-500"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {/* Rating */}
+            <fieldset className="mt-6 border-t border-border pt-5">
+              <legend className="text-sm font-bold text-ink">
+                Rating
+              </legend>
+
+              <div className="mt-4 grid gap-3 text-sm text-body">
+                {[
+                  "4.5 & above",
+                  "4.0 & above",
+                  "3.5 & above",
+                ].map((label) => (
+                  <label
+                    key={label}
+                    className="flex cursor-pointer items-center gap-3"
+                  >
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-brand-500"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {/* Availability */}
+            <fieldset className="mt-6 border-t border-border pt-5">
+              <legend className="text-sm font-bold text-ink">
+                Availability
+              </legend>
+
+              <div className="mt-4 grid gap-3 text-sm text-body">
+                {[
+                  "Available today",
+                  "Available this week",
+                  "Available weekends",
+                ].map((label) => (
+                  <label
+                    key={label}
+                    className="flex cursor-pointer items-center gap-3"
+                  >
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-brand-500"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {/* Clear Filters */}
+            <Link
+              href={ROUTES.tutors}
+              className="mt-8 block text-center text-sm font-bold text-brand-500 hover:text-brand-600"
+            >
+              Clear all filters
+            </Link>
+          </aside>
+          <ul className="grid gap-4">
+            {tutors.map((tutor) => (
+              <TutorResultCard key={tutor.slug} tutor={tutor} />
+            ))}
+          </ul>
+        </div>
       ) : (
         <div className="mt-8 rounded-card border border-border bg-surface px-6 py-14 text-center shadow-card">
           <h2 className="text-lg font-semibold text-ink">No tutors match that search</h2>

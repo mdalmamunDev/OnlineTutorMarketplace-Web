@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeftIcon } from "@/components/icons";
-import { Container } from "@/components/layout";
+import { Container, DirectorySearchHeader } from "@/components/layout";
 import { ROUTES } from "@/config";
 import { readTestCenterQuery, searchTestCenters, TestCenterResultCard, TEST_CENTERS } from "@/features/test-centers";
 
@@ -30,36 +29,14 @@ export default async function Page({ searchParams }: PageProps) {
 
   return (
     <Container size="landing" className="flex flex-1 flex-col pb-16 pt-5 text-ink">
-      <div className="flex items-center gap-2">
-        <Link
-          href={ROUTES.home}
-          aria-label="Back to home"
-          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface text-ink transition-colors hover:text-brand-600"
-        >
-          <ArrowLeftIcon className="size-5" />
-        </Link>
-        <h1 className="text-xl font-semibold text-ink">{PAGE.title}</h1>
-      </div>
-
-      <form
-        role="search"
+      <DirectorySearchHeader
+        title={PAGE.title}
+        backHref={ROUTES.home}
         action={ROUTES.testCenters}
-        method="get"
-        className="mt-6 flex flex-col items-stretch gap-3 rounded-feature border border-border bg-surface px-5 py-2 sm:flex-row sm:items-center"
-      >
-        <label htmlFor="test-center-search" className="sr-only">Search test centers</label>
-        <input
-          id="test-center-search"
-          name="q"
-          type="search"
-          defaultValue={query ?? ""}
-          placeholder="Search test centers by exam or city..."
-          className="h-12 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ink placeholder:text-muted focus:outline-none"
-        />
-        <button type="submit" className="h-11 w-full shrink-0 rounded-control bg-brand-500 px-5 text-sm font-bold text-white transition-colors hover:bg-brand-600 sm:w-auto">
-          Search
-        </button>
-      </form>
+        searchLabel="Search test centers"
+        placeholder="Search test centers by exam or city..."
+        query={query}
+      />
 
       <p className="mt-6 text-lg font-medium text-ink" role="status">
         {foundCount} {foundCount === 1 ? "test center" : "test centers"} found

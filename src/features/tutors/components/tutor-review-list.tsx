@@ -18,7 +18,7 @@ function StarRating({ rating }: { rating: number }): ReactNode {
   return (
     <span role="img" aria-label={`Rated ${rating} out of 5`} className="flex items-center">
       {Array.from({ length: rating }, (_, index) => (
-        <FaStar key={index} aria-hidden="true" className="size-3.5 text-ink" />
+        <FaStar key={index} aria-hidden="true" className="size-3.5 text-amber-500" />
       ))}
     </span>
   );
