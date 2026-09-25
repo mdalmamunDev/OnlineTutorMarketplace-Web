@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getDashboardNavItem, getDashboardRoleConfig, isDashboardRole, DashboardPlaceholder } from "@/features/dashboard";
+import {
+  DashboardMessages,
+  DashboardPlaceholder,
+  getDashboardNavItem,
+  getDashboardRoleConfig,
+  isDashboardRole,
+  StudentBookings,
+} from "@/features/dashboard";
 
 interface DashboardSectionPageProps {
   params: Promise<{ role: string; section: string }>;
@@ -27,6 +34,14 @@ export default async function DashboardSectionPage({ params }: DashboardSectionP
   const item = getDashboardNavItem(role, section);
   if (!item || item.slug === "dashboard") {
     notFound();
+  }
+
+  if (section === "messages") {
+    return <DashboardMessages role={role} />;
+  }
+
+  if (role === "student" && section === "bookings") {
+    return <StudentBookings />;
   }
 
   const config = getDashboardRoleConfig(role);

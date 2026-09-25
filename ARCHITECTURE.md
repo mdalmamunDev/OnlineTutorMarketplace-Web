@@ -155,14 +155,16 @@ static `process.env.NEXT_PUBLIC_*` expressions in client bundles.
 
 Built: `/` (the landing page), `/tutors`, `/schools`, `/test-centers`, and
 `/exam-glossary` plus their profile routes, the 7 placeholder marketing routes,
-`/register`, `/register/choose-role`, the role-aware dashboard shell and Student
-dashboard, and the 404 page.
+`/register`, `/register/choose-role`, the role-aware dashboard shell, Student
+dashboard and My Bookings screens, the shared Messages inbox for all three roles,
+and the 404 page.
 
 Deliberately **not** built - rather than faked, each was left out:
 
 1. **Tutor and Test Center / School dashboard content** - the shared shell and
-   role switcher are live, while their non-dashboard sections render reusable
-   “Coming soon” placeholders until their designs arrive.
+   role switcher are live, as is the shared Messages inbox. Their other
+   non-dashboard sections render reusable “Coming soon” placeholders until their
+   designs arrive.
 2. **Auth guard** - re-add `src/proxy.ts` (Next 16's `middleware.ts`) together
    with a server-only env module for `AUTH_GUARD_ENABLED` and
    `SESSION_COOKIE_NAME`. Both were removed while they had no consumer.

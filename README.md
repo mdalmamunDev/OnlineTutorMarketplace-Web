@@ -41,9 +41,11 @@ mirrored by `PORT` in `.env.local`, so it is never ambiguous.
 | `/register`               | "Create your account" form. Accepts `?role=` to preselect a role. |
 | `/register/choose-role`   | "How do you want to use OnTimeTutor?" role chooser.          |
 | `/dashboard/student`      | Student dashboard shell with the approved dashboard design.  |
+| `/dashboard/student/bookings` | Student booking history with Upcoming, Past, and Cancelled filters. |
+| `/dashboard/<role>/messages` | Shared responsive Messages inbox for Student, Tutor, and Test Center / School roles. |
 | `/dashboard/tutor`        | Tutor dashboard shell; dashboard content is coming soon.    |
 | `/dashboard/test-center`  | Test Center / School dashboard shell; content is coming soon. |
-| `/dashboard/<role>/<section>` | Role-specific dashboard sections; non-dashboard sections are coming soon. |
+| `/dashboard/<role>/<section>` | Other role-specific dashboard sections remain “Coming soon” placeholders. |
 | `/tutors`, `/schools`, `/test-centers` | Working marketplace directories. Filtering uses `?q=` / `?subject=`. |
 | `/exam-glossary`          | Working exam directory. Search uses `?q=`; country cards use `?country=`. |
 | `/tutor-resources`, `/success-stories`, `/partners`, `/about`, `/contact`, `/privacy`, `/terms` | Marketing placeholders - the URLs are settled, the screens are not designed yet. |
@@ -56,8 +58,8 @@ The designs these screens implement are in `docs/` and `docs/design/`.
 Short version:
 
 - `src/app` - routing only (route groups: `(auth)`, `(dashboard)`, `(marketing)`).
+- `src/features/dashboard` - role-aware dashboard shell, navigation, Student dashboard and bookings, shared Messages inbox, and placeholders.
 - `src/features/auth` - the sign-up domain: components, validation, API service.
-- `src/features/dashboard` - role-aware dashboard shell, navigation, and placeholders.
 - `src/features/home` - the landing page: static sections plus their copy in
   `data/`.
 - `src/components/ui` - design-system primitives.

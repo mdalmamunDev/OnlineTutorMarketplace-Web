@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FiArrowLeft } from "react-icons/fi";
 import { Logo } from "@/components/ui";
 import { ROUTES, type DashboardRole } from "@/config";
 import { cn } from "@/lib/utils";
@@ -16,16 +17,32 @@ export function SidebarContent({ role, pathname, onNavigate }: SidebarContentPro
 
   return (
     <>
-      <div className="flex h-28 items-center px-6">
+      <div className="flex h-28 items-center px-5">
         <Link href={ROUTES.home} aria-label="OnTimeTutor home" onClick={onNavigate}>
           <Logo className="w-[7.5rem]" />
         </Link>
       </div>
+
+      {role === "student" ? (
+        <div className="px-5">
+          <Link
+            href={ROUTES.home}
+            onClick={onNavigate}
+            className="flex min-h-11 items-center gap-2 px-3 text-sm text-brand-600 transition-colors hover:text-brand-700"
+          >
+            <FiArrowLeft className="size-4" aria-hidden="true" />
+            Go to Landing page
+          </Link>
+        </div>
+      ) : null}
+
       <nav aria-label={`${config.details.label} dashboard`} className="flex-1 px-5">
         <ul className="space-y-1.5">
           {config.navigation.map((item) => {
             const Icon = item.icon;
-            const active = pathname === item.href || pathname?.startsWith(`${item.href}/`) === true;
+            const active = item.slug === "dashboard"
+              ? pathname === item.href
+              : pathname === item.href || pathname?.startsWith(`${item.href}/`) === true;
 
             return (
               <li key={item.slug}>
@@ -48,12 +65,14 @@ export function SidebarContent({ role, pathname, onNavigate }: SidebarContentPro
           })}
         </ul>
       </nav>
-      <div className="p-5">
-        <div className="rounded-feature bg-brand-950 p-4 text-white">
-          <p className="text-sm font-bold">Need a hand?</p>
-          <p className="mt-1 text-xs leading-relaxed text-white/70">Our support team is here to help.</p>
+      {role === "student" ? null : (
+        <div className="p-5">
+          <div className="rounded-feature bg-brand-950 p-4 text-white">
+            <p className="text-sm font-bold">Need a hand?</p>
+            <p className="mt-1 text-xs leading-relaxed text-white/70">Our support team is here to help.</p>
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 }

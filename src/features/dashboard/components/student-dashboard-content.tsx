@@ -72,7 +72,7 @@ function UpcomingSession() {
       <div className="flex items-start justify-between gap-4"><div><p className="text-sm font-bold tracking-[0.1em] text-brand-600 uppercase">Next up</p><h2 className="mt-2 font-display text-2xl font-bold text-ink">Upcoming session</h2></div><span className="flex size-10 items-center justify-center rounded-full bg-brand-50 text-brand-600"><FiCalendar className="size-5" /></span></div>
       <div className="mt-7 rounded-tile bg-surface-muted p-4"><p className="text-sm font-bold text-brand-600">SAT Mathematics</p><p className="mt-1 font-display text-xl font-bold text-ink">Algebra &amp; Functions</p><div className="mt-4 flex items-center gap-2 text-sm text-muted"><FiClock className="size-4" /><span>Today, 4:00 PM – 5:00 PM</span></div></div>
       <div className="mt-5 flex items-center gap-3"><Image src="/images/home/avatar-tutor.jpg" alt="" width={44} height={44} className="size-11 rounded-full object-cover" /><div><p className="font-bold text-ink">Sarah Williams</p><p className="text-sm text-muted">Your SAT tutor</p></div><span className="ml-auto flex items-center gap-1 text-sm font-bold text-ink"><FiStar className="size-4 fill-amber-400 text-amber-400" /> 4.9</span></div>
-      <Link href={ROUTES.dashboardSection("student", "schedule")} className={buttonStyles({ variant: "outline", size: "md", className: "mt-6 w-full" })}>View schedule</Link>
+      <Link href={ROUTES.dashboardSection("student", "bookings")} className={buttonStyles({ variant: "outline", size: "md", className: "mt-6 w-full" })}>View bookings</Link>
     </div>
   );
 }

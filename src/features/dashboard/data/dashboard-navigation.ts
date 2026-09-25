@@ -8,6 +8,7 @@ import {
   FiMapPin,
   FiMessageCircle,
   FiSettings,
+  FiStar,
   FiTrendingUp,
   FiUser,
 } from "react-icons/fi";
@@ -40,12 +41,11 @@ export const DASHBOARD_ROLE_CONFIG: DashboardRoleConfig = {
     },
     navigation: [
       item("student", "Dashboard", "dashboard", FiGrid),
-      commonProfile("student"),
-      item("student", "My Courses", "courses", FiBookOpen),
-      item("student", "My Schedule", "schedule", FiCalendar),
-      item("student", "My Tutors", "tutors", FiBriefcase),
+      item("student", "My Bookings", "bookings", FiCalendar),
       item("student", "Messages", "messages", FiMessageCircle),
-      commonSettings("student"),
+      item("student", "My Learning", "courses", FiBookOpen),
+      item("student", "Reviews", "reviews", FiStar),
+      item("student", "Profile & Settings", "profile", FiUser),
     ],
   },
   tutor: {

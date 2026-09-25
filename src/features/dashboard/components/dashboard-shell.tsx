@@ -20,6 +20,9 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
   const config = getDashboardRoleConfig(role);
+  const studentBookings = role === "student" && pathname === ROUTES.dashboardSection("student", "bookings");
+  const messages = pathname === ROUTES.dashboardSection(role, "messages");
+  const headerlessPage = studentBookings || messages;
 
   return (
     <div className="min-h-screen bg-page text-ink">
@@ -50,40 +53,65 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
       ) : null}
 
       <div className="lg:pl-60">
-        <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
-          <div className="mx-auto flex h-20 max-w-[90rem] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+        {headerlessPage ? (
+          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border bg-surface/95 px-5 backdrop-blur lg:hidden">
             <button
               type="button"
               aria-label="Open dashboard navigation"
-              className="flex size-11 items-center justify-center rounded-control border border-border text-ink lg:hidden"
+              className="flex size-11 items-center justify-center rounded-control border border-border text-ink"
               onClick={() => setSidebarOpen(true)}
             >
               <FiMenu className="size-5" />
             </button>
-            <div className="hidden min-w-0 lg:block">
-              <p className="text-sm text-muted">Welcome back</p>
-              <p className="truncate font-display text-xl font-bold text-ink">Your learning space</p>
-            </div>
-            <div className="ml-auto flex items-center gap-3">
-              <DashboardSwitcher role={role} />
-              <Link
-                href={ROUTES.dashboardSection(role, "profile")}
-                aria-label={`Open ${config.details.label} profile`}
-                className="flex items-center gap-2 rounded-full border border-border bg-surface p-1 pr-3 transition-colors hover:border-brand-300"
+            <span className="ml-4 font-display text-lg font-bold text-ink">
+              {messages ? "Messages" : "My Bookings"}
+            </span>
+          </header>
+        ) : (
+          <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
+            <div className="mx-auto flex h-20 max-w-[90rem] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+              <button
+                type="button"
+                aria-label="Open dashboard navigation"
+                className="flex size-11 items-center justify-center rounded-control border border-border text-ink lg:hidden"
+                onClick={() => setSidebarOpen(true)}
               >
-                <Image
-                  src={config.details.avatar}
-                  alt=""
-                  width={40}
-                  height={40}
-                  className="size-10 rounded-full object-cover"
-                />
-                <span className="hidden max-w-28 truncate text-sm text-body sm:block">{config.details.label}</span>
-              </Link>
+                <FiMenu className="size-5" />
+              </button>
+              <div className="hidden min-w-0 lg:block">
+                <p className="text-sm text-muted">Welcome back</p>
+                <p className="truncate font-display text-xl font-bold text-ink">Your learning space</p>
+              </div>
+              <div className="ml-auto flex items-center gap-3">
+                <DashboardSwitcher role={role} />
+                <Link
+                  href={ROUTES.dashboardSection(role, "profile")}
+                  aria-label={`Open ${config.details.label} profile`}
+                  className="flex items-center gap-2 rounded-full border border-border bg-surface p-1 pr-3 transition-colors hover:border-brand-300"
+                >
+                  <Image
+                    src={config.details.avatar}
+                    alt=""
+                    width={40}
+                    height={40}
+                    className="size-10 rounded-full object-cover"
+                  />
+                  <span className="hidden max-w-28 truncate text-sm text-body sm:block">{config.details.label}</span>
+                </Link>
+              </div>
             </div>
-          </div>
-        </header>
-        <main className="mx-auto min-h-[calc(100vh-5rem)] w-full max-w-[90rem] px-5 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-10">
+          </header>
+        )}
+
+        <main
+          className={
+            messages
+              ? "h-[calc(100vh-4rem)] w-full lg:h-screen"
+              : studentBookings
+                ? "mx-auto min-h-screen w-full max-w-[90rem] px-5 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-10"
+                : "mx-auto min-h-[calc(100vh-5rem)] w-full max-w-[90rem] px-5 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-10"
+          }
+        >
           {children}
         </main>
       </div>
