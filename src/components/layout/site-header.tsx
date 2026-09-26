@@ -42,7 +42,7 @@ export function SiteHeader(): ReactNode {
     <header className="sticky top-0 z-50 border-b border-border bg-surface/95 backdrop-blur">
       <Container size="landing" className="flex h-[4.5rem] items-center gap-6 lg:h-[5.875rem]">
         <Link href={ROUTES.home} aria-label={appConfig.name} className="shrink-0">
-          <Logo priority className="w-[5.5rem] lg:w-[6.25rem]" />
+          <Logo priority className="w-[2.2rem] sm:w-[3.5rem] lg:w-[4rem]" />
         </Link>
 
         <nav aria-label="Main" className="hidden flex-1 justify-center lg:flex">

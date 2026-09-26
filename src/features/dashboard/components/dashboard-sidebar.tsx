@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { FiArrowLeft } from "react-icons/fi";
-import { Logo } from "@/components/ui";
 import { ROUTES, type DashboardRole } from "@/config";
 import { cn } from "@/lib/utils";
 import { getDashboardRoleConfig } from "../data/dashboard-navigation";
+import { LogoLg } from "@/components/ui/logo";
 
 interface SidebarContentProps {
   role: DashboardRole;
@@ -19,7 +19,7 @@ export function SidebarContent({ role, pathname, onNavigate }: SidebarContentPro
     <>
       <div className="flex h-28 items-center px-5">
         <Link href={ROUTES.home} aria-label="OnTimeTutor home" onClick={onNavigate}>
-          <Logo className="w-[7.5rem]" />
+          <LogoLg className="w-[10.5rem]" />
         </Link>
       </div>
 

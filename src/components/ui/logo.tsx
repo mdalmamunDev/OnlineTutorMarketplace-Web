@@ -25,3 +25,16 @@ export function Logo({ className, priority = false }: LogoProps): ReactNode {
     />
   );
 }
+
+export function LogoLg({ className, priority = false }: LogoProps): ReactNode {
+  return (
+    <Image
+      src={appConfig.logoLg.src}
+      alt={appConfig.logoLg.alt}
+      width={appConfig.logoLg.width}
+      height={appConfig.logoLg.height}
+      priority={priority}
+      className={cn("h-auto", className)}
+    />
+  );
+}

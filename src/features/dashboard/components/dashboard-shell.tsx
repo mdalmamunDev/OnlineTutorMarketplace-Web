@@ -34,7 +34,7 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
 
   /** Pages that render their own heading and use the wider content gutter. */
   const contentPage = messages || account || studentPage || tutorPage;
-  const headerlessPage = contentPage;
+  const headerlessPage = false;
   const headerlessTitle = messages ? "Messages" : getDashboardNavItem(role, sectionSlug)?.label ?? "";
 
   return (
