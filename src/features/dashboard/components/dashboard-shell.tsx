@@ -24,13 +24,16 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
   const isRoleSection = (slug: string) => pathname === ROUTES.dashboardSection(role, slug);
   const isStudentSection = (slug: string) =>
     role === "student" && pathname === ROUTES.dashboardSection("student", slug);
+  const isTutorSection = (slug: string) =>
+    role === "tutor" && pathname === ROUTES.dashboardSection("tutor", slug);
 
   const messages = isRoleSection("messages");
   const account = isRoleSection("profile") || isRoleSection("settings");
   const studentPage = isStudentSection("bookings") || isStudentSection("my-learning") || isStudentSection("reviews");
+  const tutorPage = isTutorSection("bookings") || isTutorSection("calendar") || isTutorSection("earnings");
 
   /** Pages that render their own heading and use the wider content gutter. */
-  const contentPage = messages || account || studentPage;
+  const contentPage = messages || account || studentPage || tutorPage;
   const headerlessPage = contentPage;
   const headerlessTitle = messages ? "Messages" : getDashboardNavItem(role, sectionSlug)?.label ?? "";
 

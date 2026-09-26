@@ -4,12 +4,15 @@ import {
   DashboardMessages,
   DashboardPlaceholder,
   DashboardProfile,
+  DashboardReviews,
   getDashboardNavItem,
   getDashboardRoleConfig,
   isDashboardRole,
   StudentBookings,
   StudentMyLearning,
-  StudentReviews,
+  TutorBookings,
+  TutorCalendar,
+  TutorEarnings,
   TutorMyServices,
   TutorStudents,
 } from "@/features/dashboard";
@@ -59,8 +62,8 @@ export default async function DashboardSectionPage({ params }: DashboardSectionP
     return <StudentMyLearning />;
   }
 
-  if (role === "student" && section === "reviews") {
-    return <StudentReviews />;
+  if (section === "reviews") {
+    return <DashboardReviews />;
   }
 
   if (role === "tutor" && section === "services") {
@@ -69,6 +72,18 @@ export default async function DashboardSectionPage({ params }: DashboardSectionP
 
   if (role === "tutor" && section === "students") {
     return <TutorStudents />;
+  }
+
+  if (role === "tutor" && section === "bookings") {
+    return <TutorBookings />;
+  }
+
+  if (role === "tutor" && section === "calendar") {
+    return <TutorCalendar />;
+  }
+
+  if (role === "tutor" && section === "earnings") {
+    return <TutorEarnings />;
   }
 
   const config = getDashboardRoleConfig(role);

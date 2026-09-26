@@ -13,7 +13,7 @@ import {
 const MAX_RATING = 5;
 
 /** My Reviews page for the student dashboard, based on the supplied design. */
-export function StudentReviews(): ReactNode {
+export function DashboardReviews(): ReactNode {
   return (
     <section aria-labelledby="student-reviews-title">
       <h1 id="student-reviews-title" className="font-display text-5xl font-bold tracking-tight text-ink">
