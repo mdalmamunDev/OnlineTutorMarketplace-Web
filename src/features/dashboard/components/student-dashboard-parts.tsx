@@ -51,7 +51,7 @@ export function SummaryCard({ label, value, detail, tone }: SummaryCardProps) {
 
 export function ContinueLearningButton() {
   return (
-    <Link href={ROUTES.dashboardSection("student", "courses")} className={buttonStyles({ size: "md" })}>
+    <Link href={ROUTES.dashboardSection("student", "my-learning")} className={buttonStyles({ size: "md" })}>
       Resume course
       <FiArrowRight className="size-4" />
     </Link>

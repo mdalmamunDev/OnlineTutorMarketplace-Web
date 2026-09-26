@@ -19,7 +19,7 @@ export function StudentDashboardContent() {
           <p className="text-sm font-bold tracking-[0.12em] text-brand-300 uppercase">Student dashboard</p>
           <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">Welcome back, Alex!</h1>
           <p className="mt-3 max-w-lg leading-relaxed text-white/75">Keep learning, track your progress, and make the most of your next session.</p>
-          <Link href={ROUTES.dashboardSection("student", "courses")} className={buttonStyles({ className: "mt-7" })}>
+          <Link href={ROUTES.dashboardSection("student", "my-learning")} className={buttonStyles({ className: "mt-7" })}>
             Continue learning <FiPlay className="size-4" />
           </Link>
         </div>
@@ -51,7 +51,7 @@ function LearningCard() {
     <div className="rounded-card border border-border bg-surface p-6 shadow-card sm:p-7">
       <div className="flex items-start justify-between gap-4">
         <div><p className="text-sm font-bold tracking-[0.1em] text-brand-600 uppercase">My learning</p><h2 className="mt-2 font-display text-2xl font-bold text-ink">Continue where you left off</h2></div>
-        <Link href={ROUTES.dashboardSection("student", "courses")} className="text-sm font-bold text-brand-600 hover:text-brand-700">View all</Link>
+        <Link href={ROUTES.dashboardSection("student", "my-learning")} className="text-sm font-bold text-brand-600 hover:text-brand-700">View all</Link>
       </div>
       <div className="mt-7 space-y-6">
         {courses.map((course) => (

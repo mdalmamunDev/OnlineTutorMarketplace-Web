@@ -43,7 +43,7 @@ export const DASHBOARD_ROLE_CONFIG: DashboardRoleConfig = {
       item("student", "Dashboard", "dashboard", FiGrid),
       item("student", "My Bookings", "bookings", FiCalendar),
       item("student", "Messages", "messages", FiMessageCircle),
-      item("student", "My Learning", "courses", FiBookOpen),
+      item("student", "My Learning", "my-learning", FiBookOpen),
       item("student", "Reviews", "reviews", FiStar),
       item("student", "Profile & Settings", "profile", FiUser),
     ],

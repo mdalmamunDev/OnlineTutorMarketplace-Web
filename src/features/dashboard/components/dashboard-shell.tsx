@@ -21,8 +21,11 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
   const pathname = usePathname();
   const config = getDashboardRoleConfig(role);
   const studentBookings = role === "student" && pathname === ROUTES.dashboardSection("student", "bookings");
+  const studentMyLearning =
+    role === "student" && pathname === ROUTES.dashboardSection("student", "my-learning");
   const messages = pathname === ROUTES.dashboardSection(role, "messages");
-  const headerlessPage = studentBookings || messages;
+  const headerlessPage = studentBookings || studentMyLearning || messages;
+  const headerlessTitle = messages ? "Messages" : studentMyLearning ? "My Learning" : "My Bookings";
 
   return (
     <div className="min-h-screen bg-page text-ink">
@@ -64,7 +67,7 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
               <FiMenu className="size-5" />
             </button>
             <span className="ml-4 font-display text-lg font-bold text-ink">
-              {messages ? "Messages" : "My Bookings"}
+              {headerlessTitle}
             </span>
           </header>
         ) : (
@@ -107,7 +110,7 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
           className={
             messages
               ? "h-[calc(100vh-4rem)] w-full lg:h-screen"
-              : studentBookings
+              : studentBookings || studentMyLearning
                 ? "mx-auto min-h-screen w-full max-w-[90rem] px-5 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-10"
                 : "mx-auto min-h-[calc(100vh-5rem)] w-full max-w-[90rem] px-5 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-10"
           }
