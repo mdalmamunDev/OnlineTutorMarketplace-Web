@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DashboardPlaceholder, isDashboardRole, StudentDashboard } from "@/features/dashboard";
+import { DashboardPlaceholder, isDashboardRole, StudentDashboard, TutorDashboard } from "@/features/dashboard";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -22,10 +22,14 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
     return <StudentDashboard />;
   }
 
+  if (role === "tutor") {
+    return <TutorDashboard />;
+  }
+
   return (
     <DashboardPlaceholder
       role={role}
-      title={`${role === "tutor" ? "Tutor" : "Test Center / School"} dashboard`}
+      title="Test Center / School dashboard"
       description="This dashboard is being prepared. Switch to another dashboard or check back soon."
     />
   );

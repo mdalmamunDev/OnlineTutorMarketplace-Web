@@ -23,7 +23,7 @@ export function SidebarContent({ role, pathname, onNavigate }: SidebarContentPro
         </Link>
       </div>
 
-      {role === "student" ? (
+      {role === "tutor" || role === "student" ? (
         <div className="px-5">
           <Link
             href={ROUTES.home}
@@ -65,7 +65,7 @@ export function SidebarContent({ role, pathname, onNavigate }: SidebarContentPro
           })}
         </ul>
       </nav>
-      {role === "student" ? null : (
+      {role === "tutor" || role === "student" ? null : (
         <div className="p-5">
           <div className="rounded-feature bg-brand-950 p-4 text-white">
             <p className="text-sm font-bold">Need a hand?</p>

@@ -11,6 +11,7 @@ import {
   FiStar,
   FiTrendingUp,
   FiUser,
+  FiUsers,
 } from "react-icons/fi";
 import { ROUTES, type DashboardRole } from "@/config";
 import type { DashboardNavItem, DashboardRoleConfig } from "../types";
@@ -56,11 +57,13 @@ export const DASHBOARD_ROLE_CONFIG: DashboardRoleConfig = {
     },
     navigation: [
       item("tutor", "Dashboard", "dashboard", FiGrid),
-      commonProfile("tutor"),
-      item("tutor", "My Sessions", "sessions", FiCalendar),
       item("tutor", "My Services", "services", FiBriefcase),
-      item("tutor", "Earnings", "earnings", FiDollarSign),
+      item("tutor", "Students", "students", FiUsers),
+      item("tutor", "Calendar", "calendar", FiCalendar),
+      item("tutor", "Bookings", "bookings", FiCalendar),
       item("tutor", "Messages", "messages", FiMessageCircle),
+      item("tutor", "Earnings", "earnings", FiDollarSign),
+      item("tutor", "Reviews", "reviews", FiStar),
       commonSettings("tutor"),
     ],
   },
