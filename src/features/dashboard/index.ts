@@ -14,5 +14,7 @@ export { StudentDashboard } from "./components/student-dashboard";
 export { StudentMyLearning } from "./components/student-my-learning";
 export { StudentReviews } from "./components/student-reviews";
 export { TutorDashboard } from "./components/tutor-dashboard";
+export { TutorMyServices } from "./components/tutor-my-services";
+export { TutorStudents } from "./components/tutor-students";
 export { isDashboardRole } from "./lib/role";
 export type { DashboardNavItem, DashboardRoleConfig, DashboardRoleDetails } from "./types";

@@ -10,6 +10,8 @@ import {
   StudentBookings,
   StudentMyLearning,
   StudentReviews,
+  TutorMyServices,
+  TutorStudents,
 } from "@/features/dashboard";
 
 interface DashboardSectionPageProps {
@@ -59,6 +61,14 @@ export default async function DashboardSectionPage({ params }: DashboardSectionP
 
   if (role === "student" && section === "reviews") {
     return <StudentReviews />;
+  }
+
+  if (role === "tutor" && section === "services") {
+    return <TutorMyServices />;
+  }
+
+  if (role === "tutor" && section === "students") {
+    return <TutorStudents />;
   }
 
   const config = getDashboardRoleConfig(role);
