@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { FiMenu, FiX } from "react-icons/fi";
 import { ROUTES, type DashboardRole } from "@/config";
-import { getDashboardRoleConfig } from "../data/dashboard-navigation";
+import { getDashboardNavItem, getDashboardRoleConfig } from "../data/dashboard-navigation";
 import { DashboardSwitcher } from "./dashboard-switcher";
 import { SidebarContent } from "./dashboard-sidebar";
 
@@ -20,12 +20,15 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
   const config = getDashboardRoleConfig(role);
+  const sectionSlug = pathname?.split("/").pop() ?? "";
   const studentBookings = role === "student" && pathname === ROUTES.dashboardSection("student", "bookings");
   const studentMyLearning =
     role === "student" && pathname === ROUTES.dashboardSection("student", "my-learning");
+  const studentReviews = role === "student" && pathname === ROUTES.dashboardSection("student", "reviews");
   const messages = pathname === ROUTES.dashboardSection(role, "messages");
-  const headerlessPage = studentBookings || studentMyLearning || messages;
-  const headerlessTitle = messages ? "Messages" : studentMyLearning ? "My Learning" : "My Bookings";
+  const studentPage = studentBookings || studentMyLearning || studentReviews;
+  const headerlessPage = studentPage || messages;
+  const headerlessTitle = messages ? "Messages" : getDashboardNavItem(role, sectionSlug)?.label ?? "";
 
   return (
     <div className="min-h-screen bg-page text-ink">
@@ -110,7 +113,7 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
           className={
             messages
               ? "h-[calc(100vh-4rem)] w-full lg:h-screen"
-              : studentBookings || studentMyLearning
+              : studentPage
                 ? "mx-auto min-h-screen w-full max-w-[90rem] px-5 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-10"
                 : "mx-auto min-h-[calc(100vh-5rem)] w-full max-w-[90rem] px-5 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-10"
           }

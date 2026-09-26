@@ -10,5 +10,6 @@ export { DashboardPlaceholder } from "./components/dashboard-placeholder";
 export { StudentBookings } from "./components/student-bookings";
 export { StudentDashboard } from "./components/student-dashboard";
 export { StudentMyLearning } from "./components/student-my-learning";
+export { StudentReviews } from "./components/student-reviews";
 export { isDashboardRole } from "./lib/role";
 export type { DashboardNavItem, DashboardRoleConfig, DashboardRoleDetails } from "./types";
