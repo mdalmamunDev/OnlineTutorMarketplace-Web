@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/layout";
+import { LegalDocumentPage, TERMS_OF_SERVICE } from "@/features/legal";
 
 const PAGE = {
   title: "Terms of Service",
   description:
-    "The rules for using the marketplace as a student, tutor, school, or test center. The terms are still with our lawyers.",
+    "The rules for using the marketplace as a student, tutor, school, or test center - accounts, bookings, payments, and acceptable use.",
 } as const;
 
 export const metadata: Metadata = {
@@ -12,13 +12,12 @@ export const metadata: Metadata = {
   description: PAGE.description,
 };
 
-/** Route: /terms. Placeholder until the terms are signed off. */
+/**
+ * Route: `/terms`.
+ *
+ * Unlike `/privacy` this screen has no design yet; it reuses the same document
+ * layout with the draft copy in `features/legal/data/terms-of-service.ts`.
+ */
 export default function Page() {
-  return (
-    <PlaceholderPage
-      eyebrow="Legal"
-      title={PAGE.title}
-      description={PAGE.description}
-    />
-  );
+  return <LegalDocumentPage document={TERMS_OF_SERVICE} />;
 }

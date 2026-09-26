@@ -1,21 +1,18 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/layout";
 import { appConfig } from "@/config";
-
-const PAGE = {
-  title: "Contact",
-  description:
-    "Questions about teaching, booking, or partnering? Email " + appConfig.supportEmail + " in the meantime.",
-} as const;
+import { ContactPage } from "@/features/contact";
 
 export const metadata: Metadata = {
-  title: PAGE.title,
-  description: PAGE.description,
+  title: "Contact Us",
+  description:
+    "Questions about " + appConfig.name + "? Send our team a message or reach out via live chat and email.",
 };
 
-/** Route: `/contact`. Placeholder until the contact form is built. */
+/**
+ * Route: `/contact` - Get in Touch.
+ *
+ * Static marketing screen matching `docs/contuct-us.svg`.
+ */
 export default function Page() {
-  return (
-    <PlaceholderPage eyebrow="Company" title={PAGE.title} description={PAGE.description} />
-  );
+  return <ContactPage />;
 }

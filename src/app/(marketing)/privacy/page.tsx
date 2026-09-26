@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/layout";
+import { LegalDocumentPage, PRIVACY_POLICY } from "@/features/legal";
 
 const PAGE = {
   title: "Privacy Policy",
   description:
-    "How we collect, use, and protect personal data. The policy is still with our lawyers.",
+    "How we collect, use, share, and protect personal data, and the control you have over your account information.",
 } as const;
 
 export const metadata: Metadata = {
@@ -12,13 +12,12 @@ export const metadata: Metadata = {
   description: PAGE.description,
 };
 
-/** Route: /privacy. Placeholder until the policy is signed off. */
+/**
+ * Route: `/privacy`.
+ *
+ * The copy is transcribed from `docs/privacy-policy.svg` and lives in
+ * `features/legal/data/privacy-policy.ts`; this file only wires it up.
+ */
 export default function Page() {
-  return (
-    <PlaceholderPage
-      eyebrow="Legal"
-      title={PAGE.title}
-      description={PAGE.description}
-    />
-  );
+  return <LegalDocumentPage document={PRIVACY_POLICY} />;
 }

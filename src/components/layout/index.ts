@@ -10,6 +10,7 @@ export {
   DirectorySearchHeader,
   type DirectorySearchHeaderProps,
 } from "./directory-search-header";
+export { DocumentPage, type DocumentSection } from "./document-page";
 export { PlaceholderPage } from "./placeholder-page";
 export { SiteFooter } from "./site-footer";
 export { SiteHeader } from "./site-header";

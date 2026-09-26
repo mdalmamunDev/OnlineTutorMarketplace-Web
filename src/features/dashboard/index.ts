@@ -4,7 +4,9 @@ export {
   getDashboardNavItem,
   getDashboardRoleConfig,
 } from "./data/dashboard-navigation";
+export { DashboardAddPaymentMethodModal } from "./components/dashboard-add-payment-method-modal";
 export { DashboardMessages } from "./components/dashboard-messages";
+export { DashboardProfile } from "./components/dashboard-profile";
 export { DashboardShell } from "./components/dashboard-shell";
 export { DashboardPlaceholder } from "./components/dashboard-placeholder";
 export { StudentBookings } from "./components/student-bookings";

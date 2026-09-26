@@ -8,6 +8,7 @@ export { Button, buttonStyles, type ButtonProps, type ButtonSize, type ButtonVar
 export { CheckboxField } from "./checkbox-field";
 export { describedBy, FormField } from "./form-field";
 export { Logo } from "./logo";
+export { Modal, type ModalProps } from "./modal";
 export { Spinner } from "./spinner";
 export { IconBadge, SurfaceCard } from "./surface-card";
 export { TextInput, type TextInputProps } from "./text-input";

@@ -113,7 +113,7 @@ function StarRating({ rating }: StarRatingProps): ReactNode {
           <FiStar
             key={`star-${index}`}
             aria-hidden="true"
-            className={cn("size-3.5", filled ? "text-brand-500" : "text-border-strong")}
+            className={cn("size-3.5", filled ? "text-amber-500" : "text-border-strong")}
             fill={filled ? "currentColor" : "none"}
           />
         );

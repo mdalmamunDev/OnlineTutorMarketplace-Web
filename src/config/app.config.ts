@@ -11,6 +11,9 @@ export const appConfig = {
   description:
     "OnTimeTutor is an online tutor marketplace. Search subjects and exams, message tutors, and book sessions.",
   supportEmail: "support@ontimetutor.com",
+  /** Addresses the legal pages sign off with. */
+  privacyEmail: "privacy@ontimetutor.com",
+  legalEmail: "legal@ontimetutor.com",
   locale: "en-US",
   /** Brand assets live in `public/images/brand`. */
   logo: {

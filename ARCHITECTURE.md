@@ -29,13 +29,13 @@ src/
 │   ├── (marketing)/     # Route group -> public chrome, no URL segment
 │   │   ├── layout.tsx   # SiteHeader + <main> + SiteFooter
 │   │   ├── page.tsx     # `/` - the landing page
-│   │   └── ...          # 9 placeholder routes, see "Marketing pages"
+│   │   └── ...          # 4 placeholder routes, see "Marketing pages"
 │   ├── globals.css      # Tailwind entry + base layer
 │   ├── layout.tsx       # Root layout: fonts, metadata, providers
 │   └── not-found.tsx    # Global 404
 ├── components/          # Reusable UI that knows nothing about the domain
 │   ├── icons/           # Inline SVG icon set
-│   ├── layout/          # Page chrome (container, header, footer, placeholder)
+│   ├── layout/          # Page chrome (container, document, header, footer, placeholder)
 │   └── ui/              # Design-system primitives (Button, TextInput, ...)
 ├── config/              # Environment, route map, app metadata, navigation
 ├── features/            # Domain logic, grouped by feature
@@ -94,10 +94,21 @@ plain `GET` form aimed at `/tutors`, the mobile menu is `<details>`).
 - `/exam-glossary` is composed from `src/features/exam-glossary`. It reads
   `?q=` and `?country=` on the server, so both search and country filtering
   remain native GET navigation with no client JavaScript.
-- The remaining 7 routes (`tutor-resources`, `success-stories`, `partners`,
-  `about`, `contact`, `privacy`, `terms`) are placeholders rendered by
-  `components/layout/placeholder-page.tsx`. Their paths come from the mockup's
-  header and footer, so the URLs are settled before the screens are designed.
+- `/privacy`, `/terms`, and `/about` are long-form document pages composed from
+  `features/legal` and `features/about` through
+  `components/layout/document-page.tsx`. Their copy is static in each feature's
+  `data/`, so a wording change is a data edit. `/privacy` transcribes
+  `docs/privacy-policy.svg`; `/terms` and `/about` reuse that layout because no
+  mockup exists for them yet.
+- `/contact` is composed from `src/features/contact`, implementing
+  `docs/contuct-us.svg`. It pairs a 4-field inquiry form with 3 direct contact
+  channel cards (Email, Live Chat, Headquarters). Because there is no contact
+  backend in this repo yet, the form uses progressive-enhancement `mailto:`
+  action with `text/plain` encoding so the submission works without client JS.
+- The remaining 3 routes (`tutor-resources`, `success-stories`, `partners`) are
+  placeholders rendered by `components/layout/placeholder-page.tsx`. Their paths
+  come from the mockup's header and footer, so the URLs are settled before the
+  screens are designed.
 - **Dead affordances.** Where the mockup shows a control whose behaviour is not
   designed yet - the hero's popular-search chips, the Student/Tutor switcher,
   the tutor card, the social marks - the element is non-interactive and marked
@@ -154,10 +165,10 @@ static `process.env.NEXT_PUBLIC_*` expressions in client bundles.
 ## Current state and next steps
 
 Built: `/` (the landing page), `/tutors`, `/schools`, `/test-centers`, and
-`/exam-glossary` plus their profile routes, the 7 placeholder marketing routes,
-`/register`, `/register/choose-role`, the role-aware dashboard shell, Student
-dashboard and My Bookings screens, the shared Messages inbox for all three roles,
-and the 404 page.
+`/exam-glossary` plus their profile routes, the document pages (`/privacy`,
+`/terms`, `/about`), the 4 placeholder marketing routes, `/register`,
+`/register/choose-role`, the role-aware dashboard shell, Student dashboard and My
+Bookings screens, the shared Messages inbox for all three roles, and the 404 page.
 
 Deliberately **not** built - rather than faked, each was left out:
 

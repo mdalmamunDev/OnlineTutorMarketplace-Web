@@ -21,13 +21,17 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
   const pathname = usePathname();
   const config = getDashboardRoleConfig(role);
   const sectionSlug = pathname?.split("/").pop() ?? "";
-  const studentBookings = role === "student" && pathname === ROUTES.dashboardSection("student", "bookings");
-  const studentMyLearning =
-    role === "student" && pathname === ROUTES.dashboardSection("student", "my-learning");
-  const studentReviews = role === "student" && pathname === ROUTES.dashboardSection("student", "reviews");
-  const messages = pathname === ROUTES.dashboardSection(role, "messages");
-  const studentPage = studentBookings || studentMyLearning || studentReviews;
-  const headerlessPage = studentPage || messages;
+  const isRoleSection = (slug: string) => pathname === ROUTES.dashboardSection(role, slug);
+  const isStudentSection = (slug: string) =>
+    role === "student" && pathname === ROUTES.dashboardSection("student", slug);
+
+  const messages = isRoleSection("messages");
+  const account = isRoleSection("profile") || isRoleSection("settings");
+  const studentPage = isStudentSection("bookings") || isStudentSection("my-learning") || isStudentSection("reviews");
+
+  /** Pages that render their own heading and use the wider content gutter. */
+  const contentPage = messages || account || studentPage;
+  const headerlessPage = contentPage;
   const headerlessTitle = messages ? "Messages" : getDashboardNavItem(role, sectionSlug)?.label ?? "";
 
   return (
@@ -113,7 +117,7 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
           className={
             messages
               ? "h-[calc(100vh-4rem)] w-full lg:h-screen"
-              : studentPage
+              : contentPage
                 ? "mx-auto min-h-screen w-full max-w-[90rem] px-5 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-10"
                 : "mx-auto min-h-[calc(100vh-5rem)] w-full max-w-[90rem] px-5 py-7 sm:px-8 sm:py-9 lg:px-10 lg:py-10"
           }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import {
   DashboardMessages,
   DashboardPlaceholder,
+  DashboardProfile,
   getDashboardNavItem,
   getDashboardRoleConfig,
   isDashboardRole,
@@ -40,6 +41,12 @@ export default async function DashboardSectionPage({ params }: DashboardSectionP
 
   if (section === "messages") {
     return <DashboardMessages role={role} />;
+  }
+
+  // Profile & Settings is the same screen for every role, reachable from the
+  // sidebar item and from the shell's own profile shortcut.
+  if (section === "profile" || section === "settings") {
+    return <DashboardProfile role={role} />;
   }
 
   if (role === "student" && section === "bookings") {

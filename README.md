@@ -48,7 +48,10 @@ mirrored by `PORT` in `.env.local`, so it is never ambiguous.
 | `/dashboard/<role>/<section>` | Other role-specific dashboard sections remain “Coming soon” placeholders. |
 | `/tutors`, `/schools`, `/test-centers` | Working marketplace directories. Filtering uses `?q=` / `?subject=`. |
 | `/exam-glossary`          | Working exam directory. Search uses `?q=`; country cards use `?country=`. |
-| `/tutor-resources`, `/success-stories`, `/partners`, `/about`, `/contact`, `/privacy`, `/terms` | Marketing placeholders - the URLs are settled, the screens are not designed yet. |
+| `/privacy`                | Privacy Policy, transcribed from `docs/privacy-policy.svg`.  |
+| `/contact`                | Get in Touch form and direct channels, transcribed from `docs/contuct-us.svg`. |
+| `/about`, `/terms`        | Long-form company and legal pages. No mockups yet: the privacy comp's document layout over draft copy. |
+| `/tutor-resources`, `/success-stories`, `/partners` | Marketing placeholders - the URLs are settled, the screens are not designed yet. |
 | any unmatched URL         | 404 page                                                     |
 
 The designs these screens implement are in `docs/` and `docs/design/`.
@@ -62,6 +65,9 @@ Short version:
 - `src/features/auth` - the sign-up domain: components, validation, API service.
 - `src/features/home` - the landing page: static sections plus their copy in
   `data/`.
+- `src/features/contact` - Get in Touch form and channel cards (`docs/contuct-us.svg`).
+- `src/features/legal` - the Privacy Policy and Terms of Service copy.
+- `src/features/about` - the About Us copy.
 - `src/components/ui` - design-system primitives.
 - `src/config` - routes, environment, app metadata.
 - `src/styles/theme.css` - design tokens.
@@ -77,9 +83,21 @@ is in **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
   API. No client JavaScript is shipped for these pages.
 - **Copy change:** the landing mockup spelled the brand `eduv╨╡rse` (Cyrillic
   `╨╡`) in the partner CTA and the footer; both read `OnTimeTutor` here.
-- **Placeholders are deliberate.** The 7 non-landing marketing routes without
-  approved designs render `PlaceholderPage`. They exist because the header and
-  footer navigation is real.
+- **Long-form pages share one layout.** `/privacy`, `/terms`, and `/about` are
+  `components/layout/document-page.tsx` over typed copy, so a wording change is a
+  data edit in `features/legal/data/*` or `features/about/data/about.ts`. The
+  `/privacy` copy is the approved mockup; `/terms` and `/about` have no design
+  yet and their copy still needs sign-off.
+- **Placeholders are deliberate.** The 3 non-landing marketing routes without
+  approved designs (`tutor-resources`, `success-stories`, `partners`)
+  render `PlaceholderPage`. They exist because the header and footer navigation is
+  real.
+- **Copy change:** the contact mockup brands the product `eduverse` and lists
+  `support@eduverse.com`; both read `OnTimeTutor` and the support address in
+  `appConfig` here.
+- **Copy change:** the privacy mockup brands the product `eduverse` and signs off
+  with `privacy@eduverse.com`; both read `OnTimeTutor` and the address in
+  `appConfig` here.
 - **Auth is mocked.** `NEXT_PUBLIC_AUTH_MOCK=true` makes
   `features/auth/services/auth.service.ts` resolve in memory, including a
   duplicate-email failure. Set it to `false` to hit `NEXT_PUBLIC_API_BASE_URL`.

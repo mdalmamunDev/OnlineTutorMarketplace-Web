@@ -122,12 +122,12 @@ export function DashboardMessages({ role }: DashboardMessagesProps): ReactNode {
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder="Type a message..."
-              className="h-11 min-w-0 flex-1 rounded-full border border-border-strong bg-surface px-5 text-sm text-ink placeholder:text-muted/75 sm:h-12 sm:text-base"
+              className="h-11 min-w-0 flex-1 rounded-full border border-border bg-surface px-5 text-sm text-ink placeholder:text-muted/75 sm:text-base"
             />
             <button
               type="submit"
               disabled={!draft.trim()}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-500 px-5 font-medium text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50 sm:h-12 sm:px-6"
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-500 px-5 font-medium text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50 sm:px-6"
             >
               <span className="hidden sm:inline">Send</span>
               <FiSend className="size-4 sm:hidden" aria-hidden="true" />
@@ -182,7 +182,7 @@ function ConversationRow({ conversation, active, onSelect }: ConversationRowProp
 function MessageItem({ message }: { message: ChatMessage }): ReactNode {
   if (message.kind === "service") {
     return (
-      <div className="flex w-full max-w-[28rem] items-center gap-5 rounded-card border border-brand-500 bg-surface px-4 py-3">
+      <div className="flex w-full max-w-[25rem] items-center gap-5 rounded-card border border-brand-500 bg-surface px-4 py-3">
         <span className="min-w-0 flex-1">
           <strong className="block truncate text-sm text-ink">{message.title}</strong>
           <span className="mt-1 block text-xs text-muted">{message.detail}</span>
@@ -202,7 +202,7 @@ function MessageItem({ message }: { message: ChatMessage }): ReactNode {
     <div className={cn("flex flex-col", outgoing ? "items-end" : "items-start")}>
       <div
         className={cn(
-          "max-w-[30rem] rounded-card px-5 py-3 text-sm leading-relaxed",
+          "max-w-[22.5rem] rounded-card px-5 py-3 text-sm leading-relaxed",
           outgoing ? "rounded-br-md bg-brand-500 text-white" : "rounded-bl-md border border-border bg-surface text-ink",
         )}
       >

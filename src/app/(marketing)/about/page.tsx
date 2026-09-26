@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/layout";
+import { AboutPage } from "@/features/about";
 
 const PAGE = {
   title: "About Us",
   description:
-    "Why we are building one place to find tutors, schools, and test centers. The full story is still being written.",
+    "Why we built one marketplace for tutors, schools, and test centers, who it is for, and how to reach us.",
 } as const;
 
 export const metadata: Metadata = {
@@ -12,13 +12,12 @@ export const metadata: Metadata = {
   description: PAGE.description,
 };
 
-/** Route: /about. Placeholder until the story is written. */
+/**
+ * Route: `/about`.
+ *
+ * No mockup exists for this screen yet; it uses the long-form document layout
+ * from `docs/privacy-policy.svg` over the copy in `features/about/data/about.ts`.
+ */
 export default function Page() {
-  return (
-    <PlaceholderPage
-      eyebrow="Company"
-      title={PAGE.title}
-      description={PAGE.description}
-    />
-  );
+  return <AboutPage />;
 }
