@@ -5,7 +5,6 @@ import {
   FiDollarSign,
   FiFileText,
   FiGrid,
-  FiMapPin,
   FiMessageCircle,
   FiSettings,
   FiStar,
@@ -30,7 +29,6 @@ function item(
   };
 }
 
-const commonProfile = (role: DashboardRole) => item(role, "My Profile", "profile", FiUser);
 const commonSettings = (role: DashboardRole) => item(role, "Settings", "settings", FiSettings);
 
 export const DASHBOARD_ROLE_CONFIG: DashboardRoleConfig = {
@@ -71,16 +69,19 @@ export const DASHBOARD_ROLE_CONFIG: DashboardRoleConfig = {
     details: {
       label: "Test Center / School",
       avatar: "/images/home/avatar-student.jpg",
-      description: "Manage your centre, programmes, exams, and results.",
+      description: "Manage your school, admissions, programs, and services.",
     },
     navigation: [
       item("test-center", "Dashboard", "dashboard", FiGrid),
-      commonProfile("test-center"),
-      item("test-center", "My Center", "center", FiMapPin),
+      item("test-center", "Organization Profile", "profile", FiUser),
+      item("test-center", "Admissions", "admissions", FiFileText),
       item("test-center", "Programs", "programs", FiBookOpen),
-      item("test-center", "Exams", "exams", FiFileText),
-      item("test-center", "Results", "results", FiTrendingUp),
+      item("test-center", "Tutoring Services", "tutoring-services", FiBriefcase),
+      item("test-center", "Teachers", "teachers", FiUsers),
+      item("test-center", "Bookings", "bookings", FiCalendar),
       item("test-center", "Messages", "messages", FiMessageCircle),
+      item("test-center", "Reviews", "reviews", FiStar),
+      item("test-center", "Analytics", "analytics", FiTrendingUp),
       commonSettings("test-center"),
     ],
   },

@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DashboardPlaceholder, isDashboardRole, StudentDashboard, TutorDashboard } from "@/features/dashboard";
+import {
+  DashboardPlaceholder,
+  isDashboardRole,
+  SchoolDashboard,
+  StudentDashboard,
+  TutorDashboard,
+} from "@/features/dashboard";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -26,6 +32,10 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
     return <TutorDashboard />;
   }
 
+  if (role === "test-center") {
+    return <SchoolDashboard />;
+  }
+
   return (
     <DashboardPlaceholder
       role={role}
@@ -34,3 +44,4 @@ export default async function DashboardPage({ params }: DashboardPageProps) {
     />
   );
 }
+

@@ -44,7 +44,10 @@ mirrored by `PORT` in `.env.local`, so it is never ambiguous.
 | `/dashboard/student/bookings` | Student booking history with Upcoming, Past, and Cancelled filters. |
 | `/dashboard/<role>/messages` | Shared responsive Messages inbox for Student, Tutor, and Test Center / School roles. |
 | `/dashboard/tutor`        | Tutor dashboard shell; dashboard content is coming soon.    |
-| `/dashboard/test-center`  | Test Center / School dashboard shell; content is coming soon. |
+| `/dashboard/test-center`  | Test Center / School dashboard, implemented from `docs/design/school-dashboard/school-dashboard.svg`. |
+| `/dashboard/test-center/profile` | Organization Profile screen with one card per profile field, implemented from `docs/design/school-dashboard/organization-profile.svg`. |
+| `/dashboard/test-center/admissions` | Admissions inbox with New / Responded / All tabs, implemented from `docs/design/school-dashboard/admissions.svg`. |
+| `/dashboard/test-center/programs` | Programs list with Add Program, implemented from `docs/design/school-dashboard/programs.svg`. |
 | `/dashboard/<role>/<section>` | Other role-specific dashboard sections remain “Coming soon” placeholders. |
 | `/tutors`, `/schools`, `/test-centers` | Working marketplace directories. Filtering uses `?q=` / `?subject=`. |
 | `/exam-glossary`          | Working exam directory. Search uses `?q=`; country cards use `?country=`. |

@@ -168,14 +168,14 @@ Built: `/` (the landing page), `/tutors`, `/schools`, `/test-centers`, and
 `/exam-glossary` plus their profile routes, the document pages (`/privacy`,
 `/terms`, `/about`), the 4 placeholder marketing routes, `/register`,
 `/register/choose-role`, the role-aware dashboard shell, Student dashboard and My
-Bookings screens, the shared Messages inbox for all three roles, and the 404 page.
+Bookings screens, the Tutor dashboard and My Services screens, the Test Center /
+School dashboard, the shared Messages inbox for all three roles, and the 404 page.
 
 Deliberately **not** built - rather than faked, each was left out:
 
-1. **Tutor and Test Center / School dashboard content** - the shared shell and
-   role switcher are live, as is the shared Messages inbox. Their other
+1. **Non-dashboard role-specific sections without approved code** - their other
    non-dashboard sections render reusable “Coming soon” placeholders until their
-   designs arrive.
+   designs are wired up.
 2. **Auth guard** - re-add `src/proxy.ts` (Next 16's `middleware.ts`) together
    with a server-only env module for `AUTH_GUARD_ENABLED` and
    `SESSION_COOKIE_NAME`. Both were removed while they had no consumer.

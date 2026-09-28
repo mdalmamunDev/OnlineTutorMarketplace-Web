@@ -8,6 +8,9 @@ import {
   getDashboardNavItem,
   getDashboardRoleConfig,
   isDashboardRole,
+  SchoolAdmissions,
+  SchoolOrganizationProfile,
+  SchoolPrograms,
   StudentBookings,
   StudentMyLearning,
   TutorBookings,
@@ -51,6 +54,10 @@ export default async function DashboardSectionPage({ params }: DashboardSectionP
   // Profile & Settings is the same screen for every role, reachable from the
   // sidebar item and from the shell's own profile shortcut.
   if (section === "profile" || section === "settings") {
+    if (role === "test-center" && section === "profile") {
+      return <SchoolOrganizationProfile />;
+    }
+
     return <DashboardProfile role={role} />;
   }
 
@@ -84,6 +91,14 @@ export default async function DashboardSectionPage({ params }: DashboardSectionP
 
   if (role === "tutor" && section === "earnings") {
     return <TutorEarnings />;
+  }
+
+  if (role === "test-center" && section === "admissions") {
+    return <SchoolAdmissions />;
+  }
+
+  if (role === "test-center" && section === "programs") {
+    return <SchoolPrograms />;
   }
 
   const config = getDashboardRoleConfig(role);

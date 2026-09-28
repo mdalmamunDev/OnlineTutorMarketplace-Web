@@ -23,18 +23,16 @@ export function SidebarContent({ role, pathname, onNavigate }: SidebarContentPro
         </Link>
       </div>
 
-      {role === "tutor" || role === "student" ? (
-        <div className="px-5">
-          <Link
-            href={ROUTES.home}
-            onClick={onNavigate}
-            className="flex min-h-11 items-center gap-2 px-3 text-sm text-brand-600 transition-colors hover:text-brand-700"
-          >
-            <FiArrowLeft className="size-4" aria-hidden="true" />
-            Go to Landing page
-          </Link>
-        </div>
-      ) : null}
+      <div className="px-5">
+        <Link
+          href={ROUTES.home}
+          onClick={onNavigate}
+          className="flex min-h-11 items-center gap-2 px-3 text-sm text-brand-600 transition-colors hover:text-brand-700"
+        >
+          <FiArrowLeft className="size-4" aria-hidden="true" />
+          Go to Landing page
+        </Link>
+      </div>
 
       <nav aria-label={`${config.details.label} dashboard`} className="flex-1 px-5">
         <ul className="space-y-1.5">
@@ -65,14 +63,6 @@ export function SidebarContent({ role, pathname, onNavigate }: SidebarContentPro
           })}
         </ul>
       </nav>
-      {role === "tutor" || role === "student" ? null : (
-        <div className="p-5">
-          <div className="rounded-feature bg-brand-950 p-4 text-white">
-            <p className="text-sm font-bold">Need a hand?</p>
-            <p className="mt-1 text-xs leading-relaxed text-white/70">Our support team is here to help.</p>
-          </div>
-        </div>
-      )}
     </>
   );
 }
