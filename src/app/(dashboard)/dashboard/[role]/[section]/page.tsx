@@ -9,6 +9,7 @@ import {
   getDashboardRoleConfig,
   isDashboardRole,
   SchoolAdmissions,
+  SchoolAnalytics,
   SchoolOrganizationProfile,
   SchoolPrograms,
   StudentBookings,
@@ -22,6 +23,7 @@ import {
 import { SchoolTutoringServices } from "@/features/dashboard/components/school-tutoring-services";
 import { SchoolTeachers } from "@/features/dashboard/components/school-teachers";
 import { SchoolBookings } from "@/features/dashboard/components/school-bookings";
+import { SchoolReviews } from "@/features/dashboard/components/school-reviews";
 
 interface DashboardSectionPageProps {
   params: Promise<{ role: string; section: string }>;
@@ -73,6 +75,10 @@ export default async function DashboardSectionPage({ params }: DashboardSectionP
   }
 
   if (section === "reviews") {
+    if (role === "test-center") {
+      return <SchoolReviews />;
+    }
+
     return <DashboardReviews />;
   }
 
@@ -114,6 +120,10 @@ export default async function DashboardSectionPage({ params }: DashboardSectionP
 
   if (role === "test-center" && section === "bookings") {
     return <SchoolBookings />;
+  }
+
+  if (role === "test-center" && section === "analytics") {
+    return <SchoolAnalytics />;
   }
 
   const config = getDashboardRoleConfig(role);

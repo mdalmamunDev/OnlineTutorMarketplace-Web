@@ -34,7 +34,10 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
   const isTestCenterSection = (slug: string) =>
     role === "test-center" && pathname === ROUTES.dashboardSection("test-center", slug);
   const testCenterPage =
-    isTestCenterSection("profile") || isTestCenterSection("admissions") || isTestCenterSection("programs");
+    isTestCenterSection("profile") ||
+    isTestCenterSection("admissions") ||
+    isTestCenterSection("programs") ||
+    isTestCenterSection("analytics");
 
   /** Pages that render their own heading and use the wider content gutter. */
   const contentPage = messages || account || studentPage || tutorPage || testCenterPage;

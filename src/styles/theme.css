@@ -28,6 +28,8 @@
   /* Brand orange - the primary action colour in the design */
   --color-brand-50: #fdf0eb;
   --color-brand-100: #fbdcd0;
+  /** Light end of the analytics bar gradient */
+  --color-brand-150: #ffb398;
   --color-brand-200: #f6b79f;
   --color-brand-300: #f08d6b;
   --color-brand-400: #e96436;

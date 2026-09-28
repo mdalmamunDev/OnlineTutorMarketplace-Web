@@ -48,6 +48,7 @@ mirrored by `PORT` in `.env.local`, so it is never ambiguous.
 | `/dashboard/test-center/profile` | Organization Profile screen with one card per profile field, implemented from `docs/design/school-dashboard/organization-profile.svg`. |
 | `/dashboard/test-center/admissions` | Admissions inbox with New / Responded / All tabs, implemented from `docs/design/school-dashboard/admissions.svg`. |
 | `/dashboard/test-center/programs` | Programs list with Add Program, implemented from `docs/design/school-dashboard/programs.svg`. |
+| `/dashboard/test-center/analytics` | Analytics with three headline metric cards and a six-month profile views bar chart, implemented from `docs/design/school-dashboard/analytics.svg`. |
 | `/dashboard/<role>/<section>` | Other role-specific dashboard sections remain “Coming soon” placeholders. |
 | `/tutors`, `/schools`, `/test-centers` | Working marketplace directories. Filtering uses `?q=` / `?subject=`. |
 | `/exam-glossary`          | Working exam directory. Search uses `?q=`; country cards use `?country=`. |

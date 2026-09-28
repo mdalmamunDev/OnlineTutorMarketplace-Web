@@ -10,6 +10,7 @@ export { DashboardProfile } from "./components/dashboard-profile";
 export { DashboardShell } from "./components/dashboard-shell";
 export { DashboardPlaceholder } from "./components/dashboard-placeholder";
 export { SchoolAdmissions } from "./components/school-admissions";
+export { SchoolAnalytics } from "./components/school-analytics";
 export { SchoolDashboard } from "./components/school-dashboard";
 export { SchoolOrganizationProfile } from "./components/school-organization-profile";
 export { SchoolPrograms } from "./components/school-programs";
