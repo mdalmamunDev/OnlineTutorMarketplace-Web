@@ -3,14 +3,12 @@
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui";
-import { cn } from "@/lib/utils";
 import {
-  SCHOOL_ADMISSION_COUNTS,
-  SCHOOL_ADMISSION_FILTERS,
   SCHOOL_ADMISSION_INQUIRIES,
   type SchoolAdmissionFilter,
   type SchoolAdmissionInquiry,
 } from "../data/school-admissions";
+import { Filters } from "./filters";
 
 /**
  * Admissions inbox, implemented from
@@ -35,31 +33,7 @@ export function SchoolAdmissions(): ReactNode {
         Admissions Inquiries
       </h1>
 
-      <div className="mt-8 flex flex-wrap gap-2.5" role="tablist" aria-label="Inquiry status">
-        {SCHOOL_ADMISSION_FILTERS.map((filter) => {
-          const active = filter.id === activeFilter;
-
-          return (
-            <button
-              key={filter.id}
-              id={`admission-filter-${filter.id}`}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-controls="school-admissions-list"
-              onClick={() => setActiveFilter(filter.id)}
-              className={cn(
-                "h-10 shrink-0 rounded-tile border px-5 text-sm transition-colors",
-                active
-                  ? "border-brand-500 bg-brand-500 font-medium text-white"
-                  : "border-border bg-surface text-muted hover:border-brand-300 hover:text-ink",
-              )}
-            >
-              {filter.label} ({SCHOOL_ADMISSION_COUNTS[filter.id]})
-            </button>
-          );
-        })}
-      </div>
+      <Filters />
 
       <div
         id="school-admissions-list"

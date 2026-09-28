@@ -6,12 +6,12 @@ import { useState, type ReactNode } from "react";
 import { ROUTES } from "@/config";
 import { cn } from "@/lib/utils";
 import {
-  STUDENT_BOOKING_FILTERS,
   STUDENT_BOOKINGS,
   type StudentBooking,
   type StudentBookingFilter,
   type StudentBookingTone,
 } from "../data/student-bookings";
+import { Filters } from "./filters";
 
 const STATUS_STYLES: Record<StudentBookingTone, string> = {
   confirmed: "bg-brand-50 text-brand-600",
@@ -31,29 +31,7 @@ export function StudentBookings(): ReactNode {
         My Bookings
       </h1>
 
-      <div className="mt-8 flex w-fit max-w-full overflow-x-auto rounded-tile border border-border bg-surface" role="tablist" aria-label="Booking status">
-        {STUDENT_BOOKING_FILTERS.map((filter) => {
-          const active = filter.id === activeFilter;
-
-          return (
-            <button
-              key={filter.id}
-              id={`booking-filter-${filter.id}`}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-controls="student-bookings-list"
-              onClick={() => setActiveFilter(filter.id)}
-              className={cn(
-                "h-10 shrink-0 px-5 text-sm transition-colors first:rounded-l-[0.6875rem] last:rounded-r-[0.6875rem]",
-                active ? "bg-brand-50 font-medium text-brand-600" : "text-muted hover:bg-surface-muted hover:text-ink",
-              )}
-            >
-              {filter.label} ({STUDENT_BOOKINGS[filter.id].length})
-            </button>
-          );
-        })}
-      </div>
+      <Filters />
 
       <div
         id="student-bookings-list"
