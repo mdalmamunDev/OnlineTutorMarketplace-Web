@@ -19,6 +19,9 @@ import {
   TutorMyServices,
   TutorStudents,
 } from "@/features/dashboard";
+import { SchoolTutoringServices } from "@/features/dashboard/components/school-tutoring-services";
+import { SchoolTeachers } from "@/features/dashboard/components/school-teachers";
+import { SchoolBookings } from "@/features/dashboard/components/school-bookings";
 
 interface DashboardSectionPageProps {
   params: Promise<{ role: string; section: string }>;
@@ -99,6 +102,18 @@ export default async function DashboardSectionPage({ params }: DashboardSectionP
 
   if (role === "test-center" && section === "programs") {
     return <SchoolPrograms />;
+  }
+
+  if (role === "test-center" && section === "tutoring-services") {
+    return <SchoolTutoringServices />;
+  }
+
+  if (role === "test-center" && section === "teachers") {
+    return <SchoolTeachers />;
+  }
+
+  if (role === "test-center" && section === "bookings") {
+    return <SchoolBookings />;
   }
 
   const config = getDashboardRoleConfig(role);
