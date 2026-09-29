@@ -32,8 +32,19 @@ export function StudentDashboardContent() {
           <h2 className="mb-4 text-lg font-semibold">Continue Learning</h2>
           <div className="rounded-2xl border border-gray-200 bg-white p-5">
             <h3 className="text-xl font-semibold">SAT Prep Course</h3>
-            <div className="mt-4 h-2 w-full rounded-full">
-              <div className="h-2 rounded-full bg-brand-500"></div>
+            <div className="mt-4">
+              <div
+                role="progressbar"
+                aria-valuenow={80}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="h-2 w-full overflow-hidden rounded-full bg-gray-200"
+              >
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-500 transition-all duration-700 ease-out"
+                  style={{ width: `${80}%` }}
+                />
+              </div>
             </div>
             <p className="mt-3 text-sm text-gray-400">27 / 35 lessons</p>
             <button className="mt-4 rounded-full border border-brand-500 bg-white px-5 py-1.5 text-sm font-medium text-brand-500 transition hover:bg-brand-500 hover:text-white">
@@ -49,11 +60,11 @@ export function StudentDashboardContent() {
               [1, 2].map(item => (
                 <div key={item} className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-500/[0.18]">
-                    <FaRegUser/>
+                    <FaRegUser />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">Sarah Williams</p>
-                    <p className="text-sm text-gray-400 flex items-center gap-1"><RiStarFill className="text-amber-500"/> 4.9 · SAT Math</p>
+                    <p className="text-sm text-gray-400 flex items-center gap-1"><RiStarFill className="text-amber-500" /> 4.9 · SAT Math</p>
                   </div>
                   <p className="font-semibold">$28/hr</p>
                 </div>
