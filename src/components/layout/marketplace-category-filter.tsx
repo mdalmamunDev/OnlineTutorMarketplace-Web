@@ -12,6 +12,9 @@ interface MarketplaceCategoryFilterProps {
 }
 
 export function MarketplaceCategoryFilter({ categories }: MarketplaceCategoryFilterProps): ReactNode {
+
+  // const [active]
+  
   return (
     <nav aria-label="Marketplace categories" className="mt-5 flex flex-wrap items-center gap-2">
       {categories.map((category) => (
