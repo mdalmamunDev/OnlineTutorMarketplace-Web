@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, DirectorySearchHeader, MarketplaceCategoryFilter } from "@/components/layout";
 import { ROUTES } from "@/config";
-import { readTestCenterQuery, searchTestCenters, TestCenterResultCard, TEST_CENTERS } from "@/features/test-centers";
+import { PaginationComp } from "@/components/PaginationComp";
+import {
+  getProviders,
+  ProviderResultCard,
+  readDirectoryQuery,
+  searchProviders,
+} from "@/features/providers";
 
 const PAGE = {
   title: "Find a Test Center",
@@ -21,8 +27,8 @@ interface PageProps {
 /** Route: /test-centers - the directory screen from `find-a-test-center.svg`. */
 export default async function Page({ searchParams }: PageProps) {
   const { q } = await searchParams;
-  const query = readTestCenterQuery(q);
-  const centers = searchTestCenters(TEST_CENTERS, { query });
+  const query = readDirectoryQuery(q);
+  const centers = searchProviders(getProviders("test-center"), { query });
   // The comp depicts 22 total centers but illustrates three result rows. Keep
   // that headline for the unfiltered view; searched views report real matches.
   const foundCount = query ? centers.length : 22;
@@ -54,7 +60,9 @@ export default async function Page({ searchParams }: PageProps) {
 
       {centers.length > 0 ? (
         <ul className="mt-8 grid gap-5">
-          {centers.map((center) => <TestCenterResultCard key={center.slug} center={center} />)}
+          {centers.map((center) => <ProviderResultCard key={center.slug} provider={center} />)}
+
+          <PaginationComp total={100} />
         </ul>
       ) : (
         <div className="mt-8 rounded-feature border border-border bg-surface px-6 py-14 text-center shadow-card">

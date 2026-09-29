@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { Logo, SurfaceCard } from "@/components/ui";
+import { SurfaceCard } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { LogoLg } from "@/components/ui/logo";
 
 type AuthCardVariant = "form" | "wide";
 
@@ -37,7 +38,7 @@ export function AuthCard({
       )}
     >
       <header className="flex flex-col items-center gap-6 text-center">
-        <Logo priority />
+        <LogoLg priority />
 
         <div className="flex flex-col gap-3">
           <h1

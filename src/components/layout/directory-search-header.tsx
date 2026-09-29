@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeftIcon } from "@/components/icons";
+import { buttonStyles } from "../ui";
 
 export interface DirectorySearchHeaderProps {
   /** Visible directory heading. */
@@ -75,7 +76,7 @@ export function DirectorySearchHeader({
 
         <button
           type="submit"
-          className="mr-2 flex h-[43px] w-[87px] shrink-0 items-center justify-center rounded-[10px] bg-brand-500 text-[16px] font-medium text-[#FAFAFA] transition-opacity hover:opacity-90"
+          className={buttonStyles() + " !px !py-3 !rounded-lg"}
         >
           Search
         </button>

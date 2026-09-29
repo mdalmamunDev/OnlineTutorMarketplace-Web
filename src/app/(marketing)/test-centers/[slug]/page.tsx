@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTestCenter, getTestCenterSlugs, TestCenterDetails } from "@/features/test-centers";
+import { getProvider, getProviderSlugs, ProviderDetails } from "@/features/providers";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -9,12 +9,12 @@ interface PageProps {
 export const dynamicParams = false;
 
 export function generateStaticParams(): { slug: string }[] {
-  return getTestCenterSlugs().map((slug) => ({ slug }));
+  return getProviderSlugs("test-center").map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const center = getTestCenter(slug);
+  const center = getProvider(slug);
 
   return {
     title: center ? `${center.name} Details` : "Test Center Details",
@@ -22,14 +22,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-/** Route: /test-centers/[slug] - the full details screen from the supplied comp. */
+/**
+ * Route: /test-centers/[slug].
+ *
+ * The same `ProviderDetails` page serves `/schools/[slug]`; this route only
+ * picks the test center out of the shared provider data.
+ */
 export default async function Page({ params }: PageProps) {
   const { slug } = await params;
-  const center = getTestCenter(slug);
+  const center = getProvider(slug);
 
-  if (!center) {
+  if (!center || center.kind !== "test-center") {
     notFound();
   }
 
-  return <TestCenterDetails center={center} />;
+  return <ProviderDetails provider={center} />;
 }

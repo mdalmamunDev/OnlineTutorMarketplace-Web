@@ -10,6 +10,7 @@ import {
   TutorSubjectFilter,
   TUTORS,
 } from "@/features/tutors";
+import { PaginationComp } from "@/components/PaginationComp";
 
 const PAGE = {
   title: "Find a Tutor",
@@ -46,6 +47,10 @@ export default async function Page({ searchParams }: PageProps) {
   const tutors = searchTutors(TUTORS, search);
   const matchedQuery = searchTutors(TUTORS, { query: search.query });
 
+  const onChange = (a: any) => {
+    console.log(a);
+  }
+
   return (
     <Container size="landing" className="pb-20 pt-6 text-ink">
       <DirectorySearchHeader
@@ -64,8 +69,12 @@ export default async function Page({ searchParams }: PageProps) {
         </p>
         <label className="hidden items-center gap-2 rounded-control border border-border bg-surface px-4 py-2 text-sm text-body sm:flex">
           <span className="text-muted">Sort by:</span>
-          <select defaultValue="recommended" className="bg-transparent font-bold text-ink focus:outline-none">
-            <option value="recommended">Recommended</option>
+          <select defaultValue="Recommended" className="bg-transparent font-bold text-ink focus:outline-none">
+            {
+              ["Recommended", "Top Rated", "Less Rated"].map((item, index) => (
+                <option key={index} value={item}>{item}</option>
+              ))
+            }
           </select>
         </label>
       </div>
@@ -82,57 +91,13 @@ export default async function Page({ searchParams }: PageProps) {
           <aside className="rounded-card border border-border bg-surface p-5 shadow-card">
             <h2 className="text-lg font-bold text-ink">Filter by</h2>
 
-            {/* Lesson Format */}
-            <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm font-bold text-ink">
-                Lesson format
-              </legend>
-
-              <div className="mt-4 grid gap-3 text-sm text-body">
-                {["Online", "In-person"].map((label) => (
-                  <label
-                    key={label}
-                    className="flex cursor-pointer items-center gap-3"
-                  >
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-brand-500"
-                    />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            {/* Experience */}
-            <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm font-bold text-ink">
-                Experience
-              </legend>
-
-              <div className="mt-4 grid gap-3 text-sm text-body">
-                {["1-3 years", "3-5 years", "5+ years"].map((label) => (
-                  <label
-                    key={label}
-                    className="flex cursor-pointer items-center gap-3"
-                  >
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-brand-500"
-                    />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
             {/* Price */}
             <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm font-bold text-ink">
-                Price per lesson
+              <legend className="text-sm text-gray-500">
+                Price/Hour
               </legend>
 
-              <div className="mt-4 grid gap-3 text-sm text-body">
+              <div className="grid gap-3 text-sm text-body">
                 {[
                   "Under $20",
                   "$20 - $40",
@@ -153,13 +118,83 @@ export default async function Page({ searchParams }: PageProps) {
               </div>
             </fieldset>
 
+            {/* Lesson Format */}
+            <fieldset className="mt-6 border-t border-border pt-5">
+              <legend className="text-sm text-gray-500">
+                Mode
+              </legend>
+
+              <div className="grid gap-3 text-sm text-body">
+                {["Online", "In-person", "Both"].map((label) => (
+                  <label
+                    key={label}
+                    className="flex cursor-pointer items-center gap-3"
+                  >
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-brand-500"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {/* Availability */}
+            <fieldset className="mt-6 border-t border-border pt-5">
+              <legend className="text-sm text-gray-500">
+                Availability
+              </legend>
+
+              <div className="grid gap-3 text-sm text-body">
+                {[
+                  "Available today",
+                  "This week",
+                  "Flexible",
+                ].map((label) => (
+                  <label
+                    key={label}
+                    className="flex cursor-pointer items-center gap-3"
+                  >
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-brand-500"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {/* Experience */}
+            <fieldset className="mt-6 border-t border-border pt-5">
+              <legend className="text-sm text-gray-500">
+                Experience
+              </legend>
+
+              <div className="grid gap-3 text-sm text-body">
+                {["1-3 years", "3-5 years", "5+ years"].map((label) => (
+                  <label
+                    key={label}
+                    className="flex cursor-pointer items-center gap-3"
+                  >
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-brand-500"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
             {/* Rating */}
             <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm font-bold text-ink">
+              <legend className="text-sm text-gray-500">
                 Rating
               </legend>
 
-              <div className="mt-4 grid gap-3 text-sm text-body">
+              <div className="grid gap-3 text-sm text-body">
                 {[
                   "4.5 & above",
                   "4.0 & above",
@@ -179,27 +214,44 @@ export default async function Page({ searchParams }: PageProps) {
               </div>
             </fieldset>
 
-            {/* Availability */}
+            {/* Country */}
             <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm font-bold text-ink">
-                Availability
-              </legend>
+              <legend className="text-sm text-gray-500">Country</legend>
 
-              <div className="mt-4 grid gap-3 text-sm text-body">
+              {/* Search */}
+              <div className="relative mt-3">
+                <input
+                  type="text"
+                  placeholder="Search country"
+                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-body outline-none placeholder:text-gray-400 focus:border-brand-500"
+                />
+              </div>
+
+              {/* Countries */}
+              <div className="mt-3 grid max-h-48 gap-3 overflow-y-auto text-sm text-body">
                 {[
-                  "Available today",
-                  "Available this week",
-                  "Available weekends",
-                ].map((label) => (
+                  "United States",
+                  "United Kingdom",
+                  "Canada",
+                  "Australia",
+                  "Germany",
+                  "France",
+                  "Bangladesh",
+                  "India",
+                  "Pakistan",
+                  "United Arab Emirates",
+                ].map((country) => (
                   <label
-                    key={label}
+                    key={country}
                     className="flex cursor-pointer items-center gap-3"
                   >
                     <input
                       type="checkbox"
+                      value={country}
                       className="size-4 accent-brand-500"
                     />
-                    {label}
+
+                    <span>{country}</span>
                   </label>
                 ))}
               </div>
@@ -217,6 +269,8 @@ export default async function Page({ searchParams }: PageProps) {
             {tutors.map((tutor) => (
               <TutorResultCard key={tutor.slug} tutor={tutor} />
             ))}
+
+            <PaginationComp total={100} />
           </ul>
         </div>
       ) : (

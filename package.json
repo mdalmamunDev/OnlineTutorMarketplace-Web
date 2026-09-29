@@ -17,6 +17,7 @@
     "verify": "npm run typegen && npm run typecheck && npm run lint && npm run build"
   },
   "dependencies": {
+    "antd": "^6.6.5",
     "next": "16.3.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",

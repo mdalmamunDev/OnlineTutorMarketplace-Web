@@ -3,6 +3,7 @@ import { Alegreya_Sans } from "next/font/google";
 import { appConfig } from "@/config";
 import { AppProviders } from "@/providers/app-providers";
 import "./globals.css";
+import { ConfigProvider } from "antd";
 
 /**
  * Brand typeface: Alegreya Sans in 400/500/700.
@@ -30,7 +31,29 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={alegreyaSans.variable + " h-full antialiased"}>
       <body className="flex min-h-full flex-col">
-        <AppProviders>{children}</AppProviders>
+        <ConfigProvider
+          theme={{
+            token: {
+              // Global theme tokens
+              colorPrimary: '#e03a00',
+              borderRadius: 4,
+            },
+            components: {
+              // Component-level overrides
+              Button: {
+                borderRadius: 6,
+              },
+              Input: {
+                activeBorderColor: '#40a9ff',
+              },
+            },
+          }}
+        >
+          <AppProviders>
+            {children}
+          </AppProviders>
+
+        </ConfigProvider>
       </body>
     </html>
   );

@@ -5,6 +5,7 @@ import { FaStar } from "react-icons/fa";
 import { ROUTES } from "@/config";
 import { formatHourlyRate } from "../lib/price";
 import type { Tutor } from "../types";
+import { buttonStyles } from "@/components/ui";
 
 interface TutorResultCardProps {
   tutor: Tutor;
@@ -94,7 +95,7 @@ export function TutorResultCard({ tutor }: TutorResultCardProps): ReactNode {
             Online
           </div>
           
-          <span className="flex h-[37px] shrink-0 items-center rounded-full bg-brand-500 px-5 text-sm font-bold text-[#FAFAFA]">
+          <span className={buttonStyles()}>
             View profile
           </span>
         </div>
