@@ -6,7 +6,7 @@ import { Container } from "./container";
 import { FaInstagram } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { FiFacebook } from "react-icons/fi";
-import { LogoLg } from "../ui/logo";
+import { Logo, LogoLg } from "../ui/logo";
 
 /**
  * The social marks the mockup shows.
@@ -40,7 +40,7 @@ export function SiteFooter(): ReactNode {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.55fr)_repeat(4,minmax(0,1fr))] lg:gap-6">
           <div className="flex flex-col gap-5">
             <Link href={ROUTES.home} aria-label={appConfig.name} className="self-start">
-              <LogoLg className="w-[14rem]" />
+              <Logo className="w-[5rem]" />
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-muted">
               The all-in-one marketplace for tutors, schools, and test centers.
