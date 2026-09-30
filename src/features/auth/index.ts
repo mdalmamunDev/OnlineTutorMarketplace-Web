@@ -10,6 +10,7 @@ export { RegisterForm } from "./components/register-form";
 export { RoleSelector } from "./components/role-selector";
 export { ROLE_OPTIONS, getRoleOption, type RoleOption } from "./data/role-options";
 export { isUserRole, parseUserRole } from "./lib/role";
+export { loginDestination, registerDestination } from "./lib/redirect";
 export { authService } from "./services/auth.service";
 export {
   EMPTY_LOGIN_FORM,
@@ -30,6 +31,7 @@ export {
   hasErrors,
   REGISTER_FIELD_HINTS,
   REGISTER_FIELD_IDS,
+  requiresParentDetails,
   VALIDATABLE_FIELDS,
   validateRegisterField,
   validateRegisterForm,

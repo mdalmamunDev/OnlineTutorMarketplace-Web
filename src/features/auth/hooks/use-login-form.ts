@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import type { AsyncStatus } from "@/types/common";
 import { authService } from "../services/auth.service";
+import { loginDestination } from "../lib/redirect";
 import { EMPTY_LOGIN_FORM, toLoginAccountInput } from "../schemas/login.payload";
 import {
   LOGIN_VALIDATABLE_FIELDS,
@@ -56,6 +58,7 @@ function toFormErrors(fieldErrors: Record<string, string> | undefined): LoginFor
  * stays declarative while this hook owns the state machine.
  */
 export function useLoginForm(): UseLoginFormResult {
+  const router = useRouter();
   const [values, setValues] = useState<LoginFormValues>({ ...EMPTY_LOGIN_FORM });
   const [errors, setErrors] = useState<LoginFormErrors>({});
   const [status, setStatus] = useState<AsyncStatus>("idle");
@@ -114,8 +117,13 @@ export function useLoginForm(): UseLoginFormResult {
 
       setAccount(result.data);
       setStatus("success");
+
+      // `replace`, not `push`: Back should not return to a form that has already
+      // been submitted. The success panel stays mounted as the fallback link
+      // while the client-side navigation is in flight.
+      router.replace(loginDestination());
     },
-    [values],
+    [router, values],
   );
 
   return {

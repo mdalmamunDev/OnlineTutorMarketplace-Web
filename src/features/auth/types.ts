@@ -16,6 +16,13 @@ export interface RegisterFormValues {
   email: string;
   password: string;
   guardianConsent: boolean;
+  /**
+   * Parent or guardian's first name.
+   * Only collected for the `student` role; left blank for every other role.
+   */
+  parentFirstName: string;
+  /** Parent or guardian's last name. Same student-only rule as the first name. */
+  parentLastName: string;
   /** Optional at this stage: chosen on `/register/choose-role`. */
   role: UserRole | null;
 }
@@ -29,6 +36,10 @@ export interface RegisterAccountInput {
   email: string;
   password: string;
   guardianConsent: boolean;
+  /** Empty unless the `student` role was chosen. */
+  parentFirstName: string;
+  /** Empty unless the `student` role was chosen. */
+  parentLastName: string;
   role: UserRole | null;
 }
 

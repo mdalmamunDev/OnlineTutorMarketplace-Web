@@ -1,13 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { FaStar } from "react-icons/fa";
+import { FaCheck, FaGlobe, FaLightbulb, FaPhoneAlt, FaStar } from "react-icons/fa";
 import { ArrowLeftIcon } from "@/components/icons";
 import { Container } from "@/components/layout";
-import { buttonStyles } from "@/components/ui";
+import { Button, buttonStyles } from "@/components/ui";
 import { ROUTES } from "@/config";
 import { cn } from "@/lib/utils";
 import type { ProviderKind, ProviderProfile } from "../types";
+import { FaLocationDot } from "react-icons/fa6";
+import { LuDot } from "react-icons/lu";
+import { IconType } from "react-icons";
+import { MdEmail } from "react-icons/md";
 
 interface ProviderCopy {
   /** Section label beside the back link. */
@@ -16,13 +20,6 @@ interface ProviderCopy {
   backLabel: string;
   directory: string;
   contactLabel: string;
-  /** Heading above the seven-day strip: schools open, test centers sit exams. */
-  scheduleTitle: string;
-  /**
-   * Test centers do not sell exam registration, so their profile points learners
-   * at tutors. A school lists its own programmes, so the banner is skipped.
-   */
-  showsPrepBanner: boolean;
 }
 
 /** The only per-kind differences between a school profile and a center profile. */
@@ -32,16 +29,12 @@ const PROVIDER_COPY: Record<ProviderKind, ProviderCopy> = {
     backLabel: "Back to schools",
     directory: ROUTES.schools,
     contactLabel: "Contact school",
-    scheduleTitle: "Opening Hours",
-    showsPrepBanner: false,
   },
   "test-center": {
     detailsTitle: "Test Center Details",
     backLabel: "Back to test centers",
     directory: ROUTES.testCenters,
     contactLabel: "Contact Test Center",
-    scheduleTitle: "Testing Days",
-    showsPrepBanner: true,
   },
 };
 
@@ -86,14 +79,23 @@ function ProviderSummaryCard({ provider }: { provider: ProviderProfile }): React
           <h1 className="font-display text-3xl leading-tight font-bold text-ink sm:text-4xl">
             {provider.name}
           </h1>
-          <p className="mt-2 text-[0.9375rem] text-muted">
-            {provider.city}, {provider.country}
+          <p className="mt-1 flex flex-wrap items-center gap-1 text-[0.9375rem] text-muted">
+            <div className="flex items-center gap-1">
+              <FaStar aria-hidden="true" className="size-4 shrink-0 text-amber-500" />
+              <span className="font-semibold text-ink">{provider.rating.toFixed(1)}</span>
+              <span>({provider.reviewCount} reviews)</span>
+            </div>
+            <LuDot />
+            <div className="flex items-center gap-1">
+              <FaLocationDot />
+              <span>{provider.city}, {provider.country}</span>
+            </div>
           </p>
 
           <ul className="mt-3 flex flex-wrap items-center gap-2">
             {provider.verified ? (
               <li className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-50 px-3 text-sm font-semibold text-brand-600">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-brand-500" />
+                <FaCheck />
                 Verified
               </li>
             ) : null}
@@ -101,12 +103,6 @@ function ProviderSummaryCard({ provider }: { provider: ProviderProfile }): React
               {provider.badge}
             </li>
           </ul>
-
-          <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[0.9375rem] text-muted">
-            <FaStar aria-hidden="true" className="size-4 shrink-0 text-amber-500" />
-            <span className="font-semibold text-ink">{provider.rating.toFixed(1)}</span>
-            <span>({provider.reviewCount} reviews)</span>
-          </p>
         </div>
       </div>
     </DetailCard>
@@ -133,11 +129,11 @@ function TagList({ items }: { items: readonly string[] }): ReactNode {
  * The day letter is the visible label; the full day and its hours go to the
  * screen reader and the tooltip so the times are not lost.
  */
-function ProviderScheduleCard({ provider, title }: { provider: ProviderProfile; title: string }): ReactNode {
+function ProviderScheduleCard({ provider }: { provider: ProviderProfile }): ReactNode {
   return (
     <DetailCard>
-      <h2 className="text-base font-bold text-ink">{title}</h2>
-      <ul className="mt-4 flex flex-wrap gap-2" aria-label={title}>
+      <h2 className="text-base font-bold text-ink">Opening Days</h2>
+      <ul className="mt-4 flex flex-wrap gap-2" aria-label="Opening Days">
         {provider.hours.map((entry) => (
           <li
             key={entry.day}
@@ -177,14 +173,14 @@ function ProviderReviewCard({ provider }: { provider: ProviderProfile }): ReactN
 /** Test centers only: registration is bought from the exam board, not here. */
 function PrepTutorBanner({ exam }: { exam: string }): ReactNode {
   return (
-    <aside className="flex flex-col gap-4 rounded-feature bg-brand-50 p-5 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm leading-5 text-ink">
-        <span className="mr-3 inline-block h-4 w-4 bg-ink align-middle" aria-hidden="true" />
+    <aside className="flex flex-col gap-4 rounded-feature bg-brand-100/80 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-sm leading-5 text-ink flex">
+        <FaLightbulb className="text-amber-600 text-lg" />
         This center doesn&apos;t sell exam registration directly — find tutors offering prep for your exam.
       </p>
       <Link
         href={{ pathname: ROUTES.tutors, query: { q: exam } }}
-        className="inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-brand-500 px-5 text-sm font-bold text-white"
+        className={buttonStyles({ size: 'sm' })}
       >
         Find Prep Tutors
       </Link>
@@ -196,16 +192,18 @@ function ContactLink({
   href,
   children,
   external = false,
+  Icon
 }: {
   href: string;
   children: string;
   external?: boolean;
+  Icon: IconType
 }): ReactNode {
   return (
     <div className="flex gap-3">
       <dt className="sr-only">{children}</dt>
-      <dd className="flex min-w-0 gap-3">
-        <span className="mt-0.5 h-4 w-4 shrink-0 bg-ink" aria-hidden="true" />
+      <dd className="flex items-center min-w-0 gap-3">
+        <Icon />
         <a
           href={href}
           target={external ? "_blank" : undefined}
@@ -258,11 +256,11 @@ function ProviderContactRail({
       </div>
 
       <dl className="mt-6 space-y-4 border-t border-border pt-5 text-sm">
-        <ContactLink href={`https://${provider.website}`} external>
+        <ContactLink Icon={FaGlobe} href={`https://${provider.website}`} external>
           {provider.website}
         </ContactLink>
-        <ContactLink href={`mailto:${provider.email}`}>{provider.email}</ContactLink>
-        <ContactLink href={`tel:${provider.phone.replace(/\s/g, "")}`}>{provider.phone}</ContactLink>
+        <ContactLink Icon={MdEmail} href={`mailto:${provider.email}`}>{provider.email}</ContactLink>
+        <ContactLink Icon={FaPhoneAlt} href={`tel:${provider.phone.replace(/\s/g, "")}`}>{provider.phone}</ContactLink>
       </dl>
 
       {provider.facts.length > 0 ? (
@@ -280,6 +278,27 @@ function ProviderContactRail({
       ) : null}
     </aside>
   );
+}
+
+function ProgramSection({ title, programs }: { title: string, programs: { label: string, description: string }[] }): ReactNode {
+  return (
+    <DetailCard>
+      <h2 className="text-base font-bold text-ink">{title}</h2>
+      <div className="mt-2 flex flex-col gap-2">
+        {
+          programs.map((item, index) => (
+            <div key={index}>
+              <div className="flex items-center">
+                <LuDot />
+                <h4>{item.label}</h4>
+              </div>
+              <p className="ms-4 text-gray-500">{item.description}</p>
+            </div>
+          ))
+        }
+      </div>
+    </DetailCard>
+  )
 }
 
 /**
@@ -340,14 +359,52 @@ export function ProviderDetails({ provider }: { provider: ProviderProfile }): Re
             <p className="mt-3 text-[0.9375rem] leading-5 text-muted">{provider.description}</p>
           </DetailCard>
 
-          <DetailCard>
-            <h2 className="text-base font-bold text-ink">{provider.offerings.title}</h2>
-            <TagList items={provider.offerings.items} />
-          </DetailCard>
+          {provider.kind === 'school' &&
+            <>
+              <ProgramSection
+                title="Programs"
+                programs={[
+                  { label: "K-12 General Curriculum", description: "Full primary through secondary education, IB-aligned." },
+                  { label: "IB Diploma Programme", description: "Two-year pre-university program for grades 11–12." },
+                  { label: "SAT / IELTS Prep Track", description: "Integrated exam-prep track alongside regular coursework." },
+                ]}
+              />
 
-          {copy.showsPrepBanner ? <PrepTutorBanner exam={provider.offerings.items[0]} /> : null}
+              <DetailCard>
+                <h2 className="text-base font-bold text-ink">Admissions</h2>
+                <p className="text-gray-500 mt-1">Admissions are open for the upcoming academic year. Applications are reviewed on a rolling basis and include an entrance assessment and family interview.</p>
 
-          <ProviderScheduleCard provider={provider} title={copy.scheduleTitle} />
+                <Button className="mt-3" size="sm">Send Admission Inquiry</Button>
+              </DetailCard>
+
+              <DetailCard>
+                <h2 className="text-base font-bold text-ink">Tutoring Services</h2>
+                <div className="mt-4 flex items-center justify-between gap-6">
+                  <div>
+                    <h3 className="m-0 text-base font-semibold">SAT & IELTS Group Prep</h3>
+                    <p className="mt-2 mb-0 text-sm text-gray-500">Small-group sessions with expert tutors and regular practice tests.</p>
+                  </div>
+
+                  <Button variant="outline" size="sm">View Tutors</Button>
+                </div>
+              </DetailCard>
+            </>
+          }
+          {provider.kind === 'test-center' &&
+            <>
+              <ProgramSection
+                title="Exams"
+                programs={[
+                  { label: "STA Exam", description: "Full primary through secondary education, IB-aligned." },
+                  { label: "SAT / IELTS Prep Track Exam", description: "Integrated exam-prep track alongside regular coursework." },
+                ]}
+              />
+
+              <ProviderScheduleCard provider={provider} />
+              <PrepTutorBanner exam={provider.offerings.items[0]} />
+            </>
+          }
+
 
           <DetailCard>
             <h2 className="text-base font-bold text-ink">Facilities</h2>

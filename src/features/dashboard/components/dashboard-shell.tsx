@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { FiMenu, FiX } from "react-icons/fi";
 import { ROUTES, type DashboardRole } from "@/config";
+import { HomeIcon } from "@/components/icons";
 import { getDashboardNavItem, getDashboardRoleConfig } from "../data/dashboard-navigation";
 import { DashboardSwitcher } from "./dashboard-switcher";
 import { SidebarContent } from "./dashboard-sidebar";
@@ -74,7 +75,7 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
 
       <div className="lg:pl-60">
         {headerlessPage ? (
-          <header className="sticky top-0 z-30 flex h-16 items-center border-b border-border bg-surface/95 px-5 backdrop-blur lg:hidden">
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-surface/95 px-5 backdrop-blur lg:hidden">
             <button
               type="button"
               aria-label="Open dashboard navigation"
@@ -83,21 +84,40 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
             >
               <FiMenu className="size-5" />
             </button>
-            <span className="ml-4 font-display text-lg font-bold text-ink">
+            <Link
+              href={ROUTES.home}
+              aria-label="Back to OnTimeTutor home"
+              className="flex size-11 items-center justify-center rounded-control border border-border text-ink transition-colors hover:border-brand-300 hover:text-brand-600"
+            >
+              <HomeIcon className="size-5" />
+            </Link>
+            <span className="ml-2 font-display text-lg font-bold text-ink">
               {headerlessTitle}
             </span>
           </header>
         ) : (
           <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
             <div className="mx-auto flex h-20 max-w-[90rem] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
-              <button
-                type="button"
-                aria-label="Open dashboard navigation"
-                className="flex size-11 items-center justify-center rounded-control border border-border text-ink lg:hidden"
-                onClick={() => setSidebarOpen(true)}
-              >
-                <FiMenu className="size-5" />
-              </button>
+              <div className="flex items-center gap-2 lg:hidden">
+                <button
+                  type="button"
+                  aria-label="Open dashboard navigation"
+                  className="flex size-11 items-center justify-center rounded-control border border-border text-ink"
+                  onClick={() => setSidebarOpen(true)}
+                >
+                  <FiMenu className="size-5" />
+                </button>
+
+                {/* The sidebar's "Go to Landing page" is hidden behind the drawer
+                    on small screens, so mobile needs its own way home. */}
+                <Link
+                  href={ROUTES.home}
+                  aria-label="Back to OnTimeTutor home"
+                  className="flex size-11 items-center justify-center rounded-control border border-border text-ink transition-colors hover:border-brand-300 hover:text-brand-600"
+                >
+                  <HomeIcon className="size-5" />
+                </Link>
+              </div>
               <div className="hidden min-w-0 lg:block">
                 <p className="text-sm text-muted">Welcome back</p>
                 <p className="truncate font-display text-xl font-bold text-ink">Your learning space</p>

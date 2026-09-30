@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import type { AsyncStatus } from "@/types/common";
 import { authService } from "../services/auth.service";
+import { registerDestination } from "../lib/redirect";
 import {
   EMPTY_REGISTER_FORM,
   toRegisterAccountInput,
@@ -64,6 +66,7 @@ function toFormErrors(fieldErrors: Record<string, string> | undefined): Register
  * be reused by the future login form.
  */
 export function useRegisterForm(initialRole: UserRole | null): UseRegisterFormResult {
+  const router = useRouter();
   const [values, setValues] = useState<RegisterFormValues>({
     ...EMPTY_REGISTER_FORM,
     role: initialRole,
@@ -125,8 +128,13 @@ export function useRegisterForm(initialRole: UserRole | null): UseRegisterFormRe
 
       setAccount(result.data);
       setStatus("success");
+
+      // `replace`, not `push`: Back should not return to a form that has already
+      // been submitted. The success panel stays mounted as the fallback link
+      // while the client-side navigation is in flight.
+      router.replace(registerDestination(result.data));
     },
-    [values],
+    [router, values],
   );
 
   return {

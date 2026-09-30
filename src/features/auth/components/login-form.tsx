@@ -12,6 +12,7 @@ import {
   TextInput,
 } from "@/components/ui";
 import { ROUTES } from "@/config";
+import { loginDestination } from "../lib/redirect";
 import { useLoginForm } from "../hooks/use-login-form";
 import { LOGIN_FIELD_IDS } from "../schemas/login.schema";
 import type { LoggedInAccount } from "../types";
@@ -79,7 +80,12 @@ export function LoginForm(): ReactNode {
 
 /* Local presentational helpers ******************************************** */
 
-/** Shown in place of the form once the credentials have been accepted. */
+/**
+ * Shown in place of the form once the credentials have been accepted.
+ *
+ * The form already redirects on success, so this is what the user sees for the
+ * moment the navigation takes, and where they land if it does not.
+ */
 function LoginSuccess({ account }: { account: LoggedInAccount }): ReactNode {
   return (
     <div className="flex flex-col items-center gap-4 text-center">
@@ -91,9 +97,19 @@ function LoginSuccess({ account }: { account: LoggedInAccount }): ReactNode {
 
       <p className="text-sm leading-relaxed text-muted">
         You are logged in as <span className="font-medium break-all text-body">{account.email}</span>.
+        Taking you to your dashboard...
       </p>
 
-      <Link href={ROUTES.home} className={buttonStyles({ className: "w-full" })}>
+      <Link href={loginDestination()} className={buttonStyles({ className: "w-full" })}>
+        Go to dashboard
+      </Link>
+
+      {/* The redirect above is automatic; this is the explicit way out for anyone
+          who would rather stay on the marketing site. */}
+      <Link
+        href={ROUTES.home}
+        className="text-sm text-muted transition-colors hover:text-brand-600"
+      >
         Back to home
       </Link>
     </div>

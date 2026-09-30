@@ -13,11 +13,13 @@ import {
   TextInput,
 } from "@/components/ui";
 import { ROUTES } from "@/config";
+import { isUserRole } from "../lib/role";
+import { registerDestination } from "../lib/redirect";
 import { SIGNUP_RULES } from "@/lib/constants";
 import { isoDateYearsAgo, todayIso } from "@/lib/utils";
 import { getRoleOption } from "../data/role-options";
 import { useRegisterForm } from "../hooks/use-register-form";
-import { REGISTER_FIELD_HINTS, REGISTER_FIELD_IDS } from "../schemas/register.schema";
+import { REGISTER_FIELD_HINTS, REGISTER_FIELD_IDS, requiresParentDetails } from "../schemas/register.schema";
 import type { RegisteredAccount, UserRole } from "../types";
 
 interface RegisterFormProps {
@@ -94,6 +96,18 @@ export function RegisterForm({ initialRole }: RegisterFormProps): ReactNode {
         />
       </FormField>
 
+      {requiresParentDetails(values.role) ? (
+        <fieldset className="mt-1">
+          {/* `autoComplete` is off deliberately: a browser that sees two bare
+              name inputs here would happily overwrite them with the student's
+              own name. */}
+          <legend className="text-sm font-medium text-body">Parent / Guardian</legend>
+          <p className="mt-1 text-sm text-muted">
+            We contact your parent or guardian about this account.
+          </p>
+        </fieldset>
+      ) : null}
+
       <FormField id={REGISTER_FIELD_IDS.email} label="Email" error={errors.email}>
         <TextInput
           id={REGISTER_FIELD_IDS.email}
@@ -141,6 +155,51 @@ export function RegisterForm({ initialRole }: RegisterFormProps): ReactNode {
         I confirm I have permission from my parent or legal guardian to use this platform.
       </CheckboxField>
 
+
+      <div className="mt-5 flex flex-col gap-5">
+        <FormField
+          id={REGISTER_FIELD_IDS.parentFirstName}
+          label="Parent / Guardian First Name"
+          error={errors.parentFirstName}
+        >
+          <TextInput
+            id={REGISTER_FIELD_IDS.parentFirstName}
+            name="parentFirstName"
+            type="text"
+            value={values.parentFirstName}
+            invalid={Boolean(errors.parentFirstName)}
+            describedById={describedBy(
+              REGISTER_FIELD_IDS.parentFirstName,
+              Boolean(errors.parentFirstName),
+              false,
+            )}
+            onChange={(event) => setField("parentFirstName", event.target.value)}
+            onBlur={() => blurField("parentFirstName")}
+          />
+        </FormField>
+
+        <FormField
+          id={REGISTER_FIELD_IDS.parentLastName}
+          label="Parent / Guardian Last Name"
+          error={errors.parentLastName}
+        >
+          <TextInput
+            id={REGISTER_FIELD_IDS.parentLastName}
+            name="parentLastName"
+            type="text"
+            value={values.parentLastName}
+            invalid={Boolean(errors.parentLastName)}
+            describedById={describedBy(
+              REGISTER_FIELD_IDS.parentLastName,
+              Boolean(errors.parentLastName),
+              false,
+            )}
+            onChange={(event) => setField("parentLastName", event.target.value)}
+            onBlur={() => blurField("parentLastName")}
+          />
+        </FormField>
+      </div>
+
       <Button type="submit" size="lg" className="mt-1 w-full" disabled={isSubmitting}>
         {isSubmitting ? (
           <>
@@ -157,8 +216,16 @@ export function RegisterForm({ initialRole }: RegisterFormProps): ReactNode {
 
 /* Local presentational helpers ******************************************** */
 
-/** Shown in place of the form once the account exists. */
+/**
+ * Shown in place of the form once the account exists.
+ *
+ * The form already redirects on success, so this is what the user sees for the
+ * moment the navigation takes, and where they land if it does not. The action
+ * mirrors the same destination, so it reads correctly either way.
+ */
 function RegisterSuccess({ account }: { account: RegisteredAccount }): ReactNode {
+  const needsRole = !isUserRole(account.role);
+
   return (
     <div className="flex flex-col items-center gap-4 text-center">
       <span className="flex size-12 items-center justify-center rounded-tile bg-success-soft text-success">
@@ -169,11 +236,25 @@ function RegisterSuccess({ account }: { account: RegisteredAccount }): ReactNode
 
       <p className="text-sm leading-relaxed text-muted">
         Your account for <span className="font-medium break-all text-body">{account.email}</span> is
-        ready. Next, choose how you want to use OnTimeTutor.
+        ready.{" "}
+        {needsRole ? "Choose how you want to use OnTimeTutor." : "Taking you to your dashboard..."}
       </p>
 
-      <Link href={ROUTES.chooseRole} className={buttonStyles({ className: "w-full" })}>
-        Choose your role
+      <Link
+        href={registerDestination(account)}
+        className={buttonStyles({ className: "w-full" })}
+        prefetch={false}
+      >
+        {needsRole ? "Choose your role" : "Go to dashboard"}
+      </Link>
+
+      {/* The redirect is automatic; this is the explicit way out for anyone who
+          would rather stay on the marketing site. */}
+      <Link
+        href={ROUTES.home}
+        className="text-sm text-muted transition-colors hover:text-brand-600"
+      >
+        Back to home
       </Link>
     </div>
   );

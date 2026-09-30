@@ -1,11 +1,13 @@
 import { SIGNUP_RULES } from "@/lib/constants";
 import { calculateAge, isValidIsoDate } from "@/lib/utils";
-import type { RegisterFormErrors, RegisterFormValues } from "../types";
+import type { RegisterFormErrors, RegisterFormValues, UserRole } from "../types";
 
 /** Fields the user fills in (everything except the optional role). */
 export const VALIDATABLE_FIELDS = [
   "fullName",
   "dateOfBirth",
+  "parentFirstName",
+  "parentLastName",
   "email",
   "password",
   "guardianConsent",
@@ -18,6 +20,8 @@ type Validator = (values: RegisterFormValues) => string | undefined;
 const IDS = {
   fullName: "register-full-name",
   dateOfBirth: "register-date-of-birth",
+  parentFirstName: "register-parent-first-name",
+  parentLastName: "register-parent-last-name",
   email: "register-email",
   password: "register-password",
   guardianConsent: "register-guardian-consent",
@@ -36,6 +40,51 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const NAME_PATTERN = /^[\p{L}\p{M}' .-]+$/u;
 const HAS_LETTER = /\p{L}/u;
 const HAS_DIGIT = /\d/;
+
+/**
+ * Whether this sign-up collects a parent or guardian.
+ *
+ * Only students do - a tutor or a school signing up has no guardian on the
+ * account. The form renders the two name inputs and their validators both read
+ * this, so the rule lives in exactly one place.
+ */
+export function requiresParentDetails(role: UserRole | null): boolean {
+  return role === "student";
+}
+
+/**
+ * A parent/guardian name, using the same rules as the signer's own name.
+ *
+ * Returns `undefined` immediately for non-student roles so those fields stay
+ * optional everywhere else in the form.
+ */
+function validateParentName(
+  raw: string,
+  label: string,
+  values: RegisterFormValues,
+): string | undefined {
+  if (!requiresParentDetails(values.role)) {
+    return undefined;
+  }
+
+  const value = raw.trim();
+
+  if (value.length === 0) {
+    return `Please enter the ${label}.`;
+  }
+
+  if (value.length < SIGNUP_RULES.fullNameMinLength) {
+    return `Use at least ${SIGNUP_RULES.fullNameMinLength} characters.`;
+  }
+
+  if (value.length > SIGNUP_RULES.fullNameMaxLength) {
+    return `Use no more than ${SIGNUP_RULES.fullNameMaxLength} characters.`;
+  }
+
+  return NAME_PATTERN.test(value)
+    ? undefined
+    : "Use letters, spaces, hyphens and apostrophes only.";
+}
 
 const VALIDATORS: Record<ValidatableField, Validator> = {
   fullName(values) {
@@ -82,6 +131,14 @@ const VALIDATORS: Record<ValidatableField, Validator> = {
     }
 
     return undefined;
+  },
+
+  parentFirstName(values) {
+    return validateParentName(values.parentFirstName, "parent or guardian's first name", values);
+  },
+
+  parentLastName(values) {
+    return validateParentName(values.parentLastName, "parent or guardian's last name", values);
   },
 
   email(values) {

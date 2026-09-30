@@ -174,6 +174,26 @@ export function SiteHeader(): ReactNode {
             >
               <nav aria-label="Mobile">
                 <ul className="flex flex-col">
+                  {/* The logo returns home on every screen, but this menu has no
+                      logo in it, so Home is listed explicitly. */}
+                  <li>
+                    <Link
+                      href={ROUTES.home}
+                      className={cn(
+                        "block rounded-control",
+                        "px-3 py-2.5 sm:py-3",
+                        "text-sm sm:text-base",
+                        "transition-colors",
+                        "hover:bg-surface-muted hover:text-brand-600",
+                        pathname === ROUTES.home
+                          ? "font-semibold text-brand-600"
+                          : "text-body",
+                      )}
+                    >
+                      Home
+                    </Link>
+                  </li>
+
                   {PRIMARY_NAV.map((item) => {
                     const href =
                       typeof item.href === "string"
