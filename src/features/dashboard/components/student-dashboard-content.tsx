@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { buttonStyles } from "@/components/ui";
+import { Button, buttonStyles } from "@/components/ui";
 import { ROUTES } from "@/config";
 import { FaRegUser } from "react-icons/fa";
 import { RiStarFill } from "react-icons/ri";
@@ -14,6 +14,16 @@ const courses = [
 export function StudentDashboardContent() {
   return (
     <div className="space-y-7">
+      <section>
+        <div className="flex w-full items-center gap-2 rounded-2xl border border-border bg-white py-1 pl-6 pr-2">
+          <input
+            type="text"
+            placeholder="What do you want to learn today?"
+            className="h-full flex-1 bg-transparent text-base text-gray-400 placeholder-gray-400 outline-none"
+          />
+          <Button className="rounded-lg" size="md">Search</Button>
+        </div>
+      </section>
       <section className="flex justify-between items-center rounded-feature bg-brand-950 px-6 py-8 text-white sm:px-6 sm:py-5">
         <div>
           <p className="text-sm text-brand-400">Upcoming Session</p>
