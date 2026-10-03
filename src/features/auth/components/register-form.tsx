@@ -17,7 +17,6 @@ import { isUserRole } from "../lib/role";
 import { registerDestination } from "../lib/redirect";
 import { SIGNUP_RULES } from "@/lib/constants";
 import { isoDateYearsAgo, todayIso } from "@/lib/utils";
-import { getRoleOption } from "../data/role-options";
 import { useRegisterForm } from "../hooks/use-register-form";
 import { REGISTER_FIELD_HINTS, REGISTER_FIELD_IDS, requiresParentDetails } from "../schemas/register.schema";
 import type { RegisteredAccount, UserRole } from "../types";
@@ -51,6 +50,11 @@ export function RegisterForm({ initialRole }: RegisterFormProps): ReactNode {
   }
 
   const passwordHint = REGISTER_FIELD_HINTS.password;
+  function getSignUpAsText(role: UserRole) {
+    if (role == 'student') return "Sign up as a Student"
+    if (role == 'tutor') return "Sign up as a Tutor"
+    if (role == 'school') return "Sign up as a School / Test Center"
+  }
 
   return (
     <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
@@ -58,7 +62,7 @@ export function RegisterForm({ initialRole }: RegisterFormProps): ReactNode {
 
       {values.role ? (
         <p className="rounded-control bg-brand-50 px-4 py-3 text-sm text-brand-800">
-          Signing up as <span className="font-medium">{getRoleOption(values.role).title}</span>.
+          {getSignUpAsText(values.role as UserRole)}
         </p>
       ) : null}
 
@@ -156,49 +160,26 @@ export function RegisterForm({ initialRole }: RegisterFormProps): ReactNode {
       </CheckboxField>
 
 
-      <div className="mt-5 flex flex-col gap-5">
-        <FormField
+      <FormField
+        id={REGISTER_FIELD_IDS.parentFirstName}
+        label="Parent / Guardian Full Name"
+        error={errors.parentFirstName}
+      >
+        <TextInput
           id={REGISTER_FIELD_IDS.parentFirstName}
-          label="Parent / Guardian First Name"
-          error={errors.parentFirstName}
-        >
-          <TextInput
-            id={REGISTER_FIELD_IDS.parentFirstName}
-            name="parentFirstName"
-            type="text"
-            value={values.parentFirstName}
-            invalid={Boolean(errors.parentFirstName)}
-            describedById={describedBy(
-              REGISTER_FIELD_IDS.parentFirstName,
-              Boolean(errors.parentFirstName),
-              false,
-            )}
-            onChange={(event) => setField("parentFirstName", event.target.value)}
-            onBlur={() => blurField("parentFirstName")}
-          />
-        </FormField>
-
-        <FormField
-          id={REGISTER_FIELD_IDS.parentLastName}
-          label="Parent / Guardian Last Name"
-          error={errors.parentLastName}
-        >
-          <TextInput
-            id={REGISTER_FIELD_IDS.parentLastName}
-            name="parentLastName"
-            type="text"
-            value={values.parentLastName}
-            invalid={Boolean(errors.parentLastName)}
-            describedById={describedBy(
-              REGISTER_FIELD_IDS.parentLastName,
-              Boolean(errors.parentLastName),
-              false,
-            )}
-            onChange={(event) => setField("parentLastName", event.target.value)}
-            onBlur={() => blurField("parentLastName")}
-          />
-        </FormField>
-      </div>
+          name="parentFirstName"
+          type="text"
+          value={values.parentFirstName}
+          invalid={Boolean(errors.parentFirstName)}
+          describedById={describedBy(
+            REGISTER_FIELD_IDS.parentFirstName,
+            Boolean(errors.parentFirstName),
+            false,
+          )}
+          onChange={(event) => setField("parentFirstName", event.target.value)}
+          onBlur={() => blurField("parentFirstName")}
+        />
+      </FormField>
 
       <Button type="submit" size="lg" className="mt-1 w-full" disabled={isSubmitting}>
         {isSubmitting ? (

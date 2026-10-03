@@ -1,12 +1,7 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { AuthCard, parseUserRole, RegisterForm } from "@/features/auth";
+import { AuthCard, parseUserRole, RegisterForm, UserRole } from "@/features/auth";
 import { ROUTES } from "@/config";
 
-export const metadata: Metadata = {
-  title: "Create your account",
-  description: "Sign up to search tutors, message them, and book sessions.",
-};
 
 /**
  * Route: `/register`
@@ -17,11 +12,20 @@ export const metadata: Metadata = {
 export default async function RegisterPage({ searchParams }: PageProps<"/register">) {
   const params = await searchParams;
 
+  function getSubtitle(role: UserRole) {
+    if (role === 'student')
+      return "Sign up to search for tutors, send messages, and book sessions.";
+    if (role === 'tutor')
+      return "Sign up to sell subject/lesson, receive messages, and get booking.";
+    if (role === 'school')
+      return "Sign up to get visibility, sell Exams/lesson, recruit students, and get booking.";
+  }
+
   return (
     <AuthCard
       variant="form"
       title="Create your account"
-      subtitle="Sign up to search tutors, message them, and book sessions."
+      subtitle={ getSubtitle(params.role as UserRole) }
       footer={
         <>
           Already have an account? <Link href={ROUTES.login}>Log in</Link>

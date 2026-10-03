@@ -8,7 +8,7 @@ export { AuthCard } from "./components/auth-card";
 export { LoginForm } from "./components/login-form";
 export { RegisterForm } from "./components/register-form";
 export { RoleSelector } from "./components/role-selector";
-export { ROLE_OPTIONS, getRoleOption, type RoleOption } from "./data/role-options";
+export { type RoleOption } from "./data/role-options";
 export { isUserRole, parseUserRole } from "./lib/role";
 export { loginDestination, registerDestination } from "./lib/redirect";
 export { authService } from "./services/auth.service";

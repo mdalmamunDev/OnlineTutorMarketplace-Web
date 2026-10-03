@@ -8,6 +8,7 @@ export interface RoleOption {
   description: string;
   /** Copy shown on the sign-up form once this role is selected. */
   signupHint: string;
+  signUpAsText: string;
 }
 
 /**
@@ -19,15 +20,17 @@ export const ROLE_OPTIONS: readonly RoleOption[] = [
     id: "student",
     glyph: "🎓",
     title: "I'm a Student",
-    description: "Search subjects and exams, message tutors, and book sessions.",
+    description: "Sign up to search for tutors, send messages, and book sessions.",
     signupHint: "After signing up you can search tutors and book sessions.",
+    signUpAsText: 'Sign up as a Student.'
   },
   {
     id: "tutor",
     glyph: "📚",
     title: "I'm a Tutor",
-    description: "Create a profile, list your services, and get booked by students.",
+    description: "Sign up to sell subject/lesson, receive messages, and get booking.",
     signupHint: "After signing up you will build your tutor profile and list your services.",
+    signUpAsText: 'Sign up as a Tutor.'
   },
   {
     id: "school",
@@ -35,16 +38,6 @@ export const ROLE_OPTIONS: readonly RoleOption[] = [
     title: "I'm a School / Test Center",
     description: "Promote admissions, list programs, and offer tutoring services.",
     signupHint: "After signing up you will add your organisation details and programs.",
+    signUpAsText: 'Sign up as a School/Test Center.'
   },
 ];
-
-/** Looks up a role's copy. Every `UserRole` is guaranteed to be present. */
-export function getRoleOption(role: UserRole): RoleOption {
-  const option = ROLE_OPTIONS.find((entry) => entry.id === role);
-
-  if (!option) {
-    throw new Error(`No role option registered for "${role}".`);
-  }
-
-  return option;
-}
