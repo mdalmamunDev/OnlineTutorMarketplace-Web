@@ -2,8 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
-import { FiArrowLeft, FiSend } from "react-icons/fi";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { FiArrowLeft, FiDownload, FiLink, FiPaperclip, FiSend } from "react-icons/fi";
 import { ROUTES, type DashboardRole } from "@/config";
 import { cn } from "@/lib/utils";
 import { MESSAGE_CONVERSATIONS, type ChatMessage } from "../data/dashboard-messages";
@@ -22,6 +29,18 @@ export function DashboardMessages({ role }: DashboardMessagesProps): ReactNode {
       MESSAGE_CONVERSATIONS.map((conversation) => [conversation.id, [...conversation.messages]]),
     ) as Record<string, ChatMessage[]>,
   );
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const attachedUrlsRef = useRef<string[]>([]);
+
+  // Local attachments are held in object URLs; release them on unmount.
+  useEffect(() => {
+    const attachedUrls = attachedUrlsRef.current;
+
+    return () => {
+      attachedUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
 
   const activeConversation =
     MESSAGE_CONVERSATIONS.find((conversation) => conversation.id === activeId) ?? MESSAGE_CONVERSATIONS[0];
@@ -51,6 +70,37 @@ export function DashboardMessages({ role }: DashboardMessagesProps): ReactNode {
       [activeConversation.id]: [...(current[activeConversation.id] ?? []), newMessage],
     }));
     setDraft("");
+  }
+
+  /**
+   * Adds the file chosen in the hidden picker to the active thread.
+   *
+   * The attachment is sent on selection (no message text required) and shown as
+   * a chip that opens the file when clicked.
+   */
+  function handleAttachFile(event: ChangeEvent<HTMLInputElement>): void {
+    const file = event.target.files?.[0];
+    // Reset so picking the same file a second time still fires `change`.
+    event.target.value = "";
+    if (!file) return;
+
+    const fileUrl = URL.createObjectURL(file);
+    attachedUrlsRef.current.push(fileUrl);
+
+    const newMessage: ChatMessage = {
+      id: `local-file-${Date.now()}`,
+      kind: "file",
+      sender: "outgoing",
+      fileName: file.name,
+      fileSize: formatFileSize(file.size),
+      fileUrl,
+      time: "Now",
+    };
+
+    setThreads((current) => ({
+      ...current,
+      [activeConversation.id]: [...(current[activeConversation.id] ?? []), newMessage],
+    }));
   }
 
   return (
@@ -112,22 +162,38 @@ export function DashboardMessages({ role }: DashboardMessagesProps): ReactNode {
           </div>
         </div>
 
-        <form className="shrink-0 border-t border-border bg-page p-4 sm:p-5" onSubmit={sendMessage}>
+        <form className="shrink-0 border-t border-border bg-page px-4 py-5 sm:px-8" onSubmit={sendMessage}>
           <div className="flex items-center gap-3">
-            <label htmlFor={`message-${activeConversation.id}`} className="sr-only">
-              Message {activeConversation.name}
-            </label>
-            <input
-              id={`message-${activeConversation.id}`}
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              placeholder="Type a message..."
-              className="h-11 min-w-0 flex-1 rounded-full border border-border bg-surface px-5 text-sm text-ink placeholder:text-muted/75 sm:text-base"
-            />
+            <div className="relative min-w-0 flex-1">
+              <label htmlFor={`message-${activeConversation.id}`} className="sr-only">
+                Message {activeConversation.name}
+              </label>
+              <input
+                id={`message-${activeConversation.id}`}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                placeholder="Type a message..."
+                className="h-12 w-full rounded-[20px] border border-border bg-surface pl-6 pr-14 text-sm text-ink placeholder:text-muted sm:text-base"
+              />
+              <button
+                type="button"
+                aria-label="Attach file"
+                onClick={() => fileInputRef.current?.click()}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted transition-colors hover:text-brand-500"
+              >
+                <FiLink className="size-5" aria-hidden="true" />
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                className="hidden"
+                onChange={handleAttachFile}
+              />
+            </div>
             <button
               type="submit"
               disabled={!draft.trim()}
-              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-500 px-5 font-medium text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50 sm:px-6"
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-[20px] bg-brand-500 px-6 font-medium text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50 sm:w-[72px] sm:px-0"
             >
               <span className="hidden sm:inline">Send</span>
               <FiSend className="size-4 sm:hidden" aria-hidden="true" />
@@ -197,6 +263,42 @@ function MessageItem({ message }: { message: ChatMessage }): ReactNode {
     );
   }
 
+  if (message.kind === "file") {
+    const outgoing = message.sender === "outgoing";
+    return (
+      <div className={cn("flex flex-col", outgoing ? "items-end" : "items-start")}>
+        <a
+          href={message.fileUrl}
+          target="_blank"
+          rel="noreferrer"
+          className={cn(
+            "flex max-w-[22.5rem] items-center gap-3 rounded-card px-4 py-3 transition-opacity hover:opacity-90",
+            outgoing
+              ? "rounded-br-md bg-brand-500 text-white"
+              : "rounded-bl-md border border-border bg-surface text-ink",
+          )}
+        >
+          <span
+            className={cn(
+              "flex size-10 shrink-0 items-center justify-center rounded-tile",
+              outgoing ? "bg-white/15 text-white" : "bg-brand-50 text-brand-600",
+            )}
+          >
+            <FiPaperclip className="size-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-medium">{message.fileName}</span>
+            <span className={cn("mt-0.5 block text-xs", outgoing ? "text-white/70" : "text-muted")}>
+              {message.fileSize}
+            </span>
+          </span>
+          <FiDownload className="size-4 shrink-0" aria-hidden="true" />
+        </a>
+        {message.time ? <time className="mt-1.5 px-1 text-xs text-muted">{message.time}</time> : null}
+      </div>
+    );
+  }
+
   const outgoing = message.sender === "outgoing";
   return (
     <div className={cn("flex flex-col", outgoing ? "items-end" : "items-start")}>
@@ -211,4 +313,20 @@ function MessageItem({ message }: { message: ChatMessage }): ReactNode {
       {message.time ? <time className="mt-1.5 px-1 text-xs text-muted">{message.time}</time> : null}
     </div>
   );
+}
+
+/** Human-readable size for an attachment chip, e.g. `"248 KB"`. */
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+
+  const units = ["KB", "MB", "GB", "TB"];
+  let value = bytes / 1024;
+  let unit = 0;
+
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+
+  return `${value >= 10 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
 }

@@ -12,6 +12,17 @@ export type ChatMessage =
       title: string;
       detail: string;
       actionLabel: string;
+    }
+  | {
+      id: string;
+      kind: "file";
+      sender: "incoming" | "outgoing";
+      fileName: string;
+      /** Human-readable size, e.g. `"248 KB"`. */
+      fileSize: string;
+      /** Object URL (local attach) or remote URL the chip opens. */
+      fileUrl: string;
+      time?: string;
     };
 
 export interface MessageConversation {

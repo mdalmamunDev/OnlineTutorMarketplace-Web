@@ -36,7 +36,7 @@ export const ROLE_OPTIONS: readonly RoleOption[] = [
     id: "school",
     glyph: "🏫",
     title: "I'm a School / Test Center",
-    description: "Promote admissions, list programs, and offer tutoring services.",
+    description: "Sign up to get visibility, sell Exams/lesson, recruit students, and get booking.",
     signupHint: "After signing up you will add your organisation details and programs.",
     signUpAsText: 'Sign up as a School/Test Center.'
   },
