@@ -63,7 +63,9 @@ export default async function DashboardSectionPage({ params }: DashboardSectionP
       return <SchoolOrganizationProfile />;
     }
 
-    return <DashboardProfile role={role} />;
+    // The key drops this screen's local state when the viewer switches role,
+    // so the profile card always seeds from the role they are looking at.
+    return <DashboardProfile key={role} role={role} />;
   }
 
   if (role === "student" && section === "bookings") {

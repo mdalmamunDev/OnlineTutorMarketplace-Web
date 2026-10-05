@@ -7,11 +7,13 @@ import { SurfaceCard } from "@/components/ui";
 import type { DashboardRole } from "@/config";
 import { cn } from "@/lib/utils";
 import { DashboardAddPaymentMethodModal } from "./dashboard-add-payment-method-modal";
+import { DashboardEditProfileModal } from "./dashboard-edit-profile-modal";
 import {
   DASHBOARD_NOTIFICATIONS,
   DASHBOARD_PAYMENT_METHODS,
   DASHBOARD_PROFILE_DETAILS,
   type DashboardNotification,
+  type DashboardProfileDraft,
 } from "../data/dashboard-profile";
 
 /**
@@ -21,14 +23,27 @@ import {
  * summary, payment methods and notification preferences into one screen.
  */
 export function DashboardProfile({ role }: { role: DashboardRole }): ReactNode {
-  const profile = DASHBOARD_PROFILE_DETAILS[role];
+  /*
+   * The profile starts from the role's mock record and is then held in local
+   * state, so the Edit Profile dialog has something to write to. The route
+   * remounts this screen per role, so the seed only has to happen once.
+   */
+  const [profile, setProfile] = useState(DASHBOARD_PROFILE_DETAILS[role]);
   const [notifications, setNotifications] = useState<readonly DashboardNotification[]>(DASHBOARD_NOTIFICATIONS);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
 
   function toggleNotification(id: string): void {
     setNotifications((current) =>
       current.map((item) => (item.id === id ? { ...item, enabled: !item.enabled } : item)),
     );
+  }
+
+  /** Joins the two name boxes back into the single display name the card shows. */
+  function handleProfileSave(draft: DashboardProfileDraft): void {
+    const name = [draft.firstName, draft.lastName].filter(Boolean).join(" ");
+
+    setProfile((current) => ({ ...current, name, email: draft.email, avatarAlt: name }));
   }
 
   return (
@@ -55,17 +70,27 @@ export function DashboardProfile({ role }: { role: DashboardRole }): ReactNode {
               <p className="mt-1 text-sm text-muted">{profile.email}</p>
             </div>
 
-            {/*
-              The edit form is not built yet, so this control has no handler -
-              it exists to match the design and to host that flow later.
-            */}
             <button
               type="button"
+              onClick={() => setEditProfileOpen(true)}
               className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface px-5 text-sm text-ink transition-colors hover:bg-surface-muted"
             >
               Edit Profile
             </button>
           </div>
+
+          {/*
+            The key remounts the dialog whenever the saved profile changes, so
+            the form re-seeds its draft and never reopens showing the values
+            from the previous session.
+          */}
+          <DashboardEditProfileModal
+            key={`${profile.name}|${profile.email}`}
+            open={editProfileOpen}
+            onClose={() => setEditProfileOpen(false)}
+            profile={profile}
+            onSubmit={handleProfileSave}
+          />
         </SurfaceCard>
 
         <SurfaceCard className="px-7 py-6">

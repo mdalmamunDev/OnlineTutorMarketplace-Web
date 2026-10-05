@@ -5,6 +5,7 @@ export {
   getDashboardRoleConfig,
 } from "./data/dashboard-navigation";
 export { DashboardAddPaymentMethodModal } from "./components/dashboard-add-payment-method-modal";
+export { DashboardEditProfileModal } from "./components/dashboard-edit-profile-modal";
 export { DashboardMessages } from "./components/dashboard-messages";
 export { DashboardProfile } from "./components/dashboard-profile";
 export { DashboardShell } from "./components/dashboard-shell";

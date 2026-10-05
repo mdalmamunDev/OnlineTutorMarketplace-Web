@@ -43,6 +43,50 @@ export const DASHBOARD_PROFILE_DETAILS: Record<DashboardRole, DashboardProfileDe
   },
 };
 
+/** Values the Edit Profile dialog collects, before they become a saved profile. */
+export interface DashboardProfileDraft {
+  /** "First Name" input. */
+  firstName: string;
+  /** "Last Name" input. */
+  lastName: string;
+  /** "Email" input. */
+  email: string;
+  /** "Current Password" input, required only when changing the password. */
+  currentPassword: string;
+  /** "New Password" input. Left empty to keep the current password. */
+  newPassword: string;
+  /** "Confirm Password" input. */
+  confirmPassword: string;
+}
+
+export const EMPTY_PROFILE_DRAFT: DashboardProfileDraft = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  currentPassword: "",
+  newPassword: "",
+  confirmPassword: "",
+};
+
+/**
+ * Seeds the dialog from the saved profile.
+ *
+ * The comp edits the name as two boxes while the profile stores it as one
+ * display name, so the split happens here: everything after the first word is
+ * the last name, which round-trips names like "ABC International" intact.
+ * Passwords always start empty - they are never read back out of a profile.
+ */
+export function profileDraftFrom(profile: DashboardProfileDetails): DashboardProfileDraft {
+  const [firstName = "", ...rest] = profile.name.trim().split(/\s+/);
+
+  return {
+    ...EMPTY_PROFILE_DRAFT,
+    firstName,
+    lastName: rest.join(" "),
+    email: profile.email,
+  };
+}
+
 export const DASHBOARD_PAYMENT_METHODS: readonly DashboardPaymentMethod[] = [
   {
     id: "visa-4242",
