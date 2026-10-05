@@ -1,14 +1,11 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { FiMenu, FiX } from "react-icons/fi";
+import { FiX } from "react-icons/fi";
 import { ROUTES, type DashboardRole } from "@/config";
-import { HomeIcon } from "@/components/icons";
-import { getDashboardNavItem, getDashboardRoleConfig } from "../data/dashboard-navigation";
-import { DashboardSwitcher } from "./dashboard-switcher";
+import { getDashboardNavItem } from "../data/dashboard-navigation";
+import { DashboardHeader } from "./dashboard-header";
 import { SidebarContent } from "./dashboard-sidebar";
 
 interface DashboardShellProps {
@@ -20,7 +17,6 @@ interface DashboardShellProps {
 export function DashboardShell({ role, children }: DashboardShellProps): ReactNode {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
-  const config = getDashboardRoleConfig(role);
   const sectionSlug = pathname?.split("/").pop() ?? "";
   const isRoleSection = (slug: string) => pathname === ROUTES.dashboardSection(role, slug);
   const isStudentSection = (slug: string) =>
@@ -74,74 +70,15 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
       ) : null}
 
       <div className="lg:pl-60">
-        {headerlessPage ? (
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-surface/95 px-5 backdrop-blur lg:hidden">
-            <button
-              type="button"
-              aria-label="Open dashboard navigation"
-              className="flex size-11 items-center justify-center rounded-control border border-border text-ink"
-              onClick={() => setSidebarOpen(true)}
-            >
-              <FiMenu className="size-5" />
-            </button>
-            <Link
-              href={ROUTES.home}
-              aria-label="Back to OnTimeTutor home"
-              className="flex size-11 items-center justify-center rounded-control border border-border text-ink transition-colors hover:border-brand-300 hover:text-brand-600"
-            >
-              <HomeIcon className="size-5" />
-            </Link>
-            <span className="ml-2 font-display text-lg font-bold text-ink">
-              {headerlessTitle}
-            </span>
-          </header>
-        ) : (
-          <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
-            <div className="mx-auto flex h-20 max-w-[90rem] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
-              <div className="flex items-center gap-2 lg:hidden">
-                <button
-                  type="button"
-                  aria-label="Open dashboard navigation"
-                  className="flex size-11 items-center justify-center rounded-control border border-border text-ink"
-                  onClick={() => setSidebarOpen(true)}
-                >
-                  <FiMenu className="size-5" />
-                </button>
-
-                {/* The sidebar's "Go to Landing page" is hidden behind the drawer
-                    on small screens, so mobile needs its own way home. */}
-                <Link
-                  href={ROUTES.home}
-                  aria-label="Back to OnTimeTutor home"
-                  className="flex size-11 items-center justify-center rounded-control border border-border text-ink transition-colors hover:border-brand-300 hover:text-brand-600"
-                >
-                  <HomeIcon className="size-5" />
-                </Link>
-              </div>
-              <div className="hidden min-w-0 lg:block">
-                <p className="text-sm text-muted">Welcome back</p>
-                <p className="truncate font-display text-xl font-bold text-ink">Your learning space</p>
-              </div>
-              <div className="ml-auto flex items-center gap-3">
-                <DashboardSwitcher role={role} />
-                <Link
-                  href={ROUTES.dashboardSection(role, "profile")}
-                  aria-label={`Open ${config.details.label} profile`}
-                  className="flex items-center gap-2 rounded-full border border-border bg-surface p-1 pr-3 transition-colors hover:border-brand-300"
-                >
-                  <Image
-                    src={config.details.avatar}
-                    alt=""
-                    width={40}
-                    height={40}
-                    className="size-10 rounded-full object-cover"
-                  />
-                  <span className="hidden max-w-28 truncate text-sm text-body sm:block">{config.details.label}</span>
-                </Link>
-              </div>
-            </div>
-          </header>
-        )}
+        <DashboardHeader
+          role={role}
+          onOpenNavigation={() => setSidebarOpen(true)}
+          variant={
+            headerlessPage
+              ? { kind: "compact", title: headerlessTitle }
+              : { kind: "default" }
+          }
+        />
 
         <main
           className={

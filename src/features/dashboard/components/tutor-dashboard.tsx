@@ -8,6 +8,7 @@ import {
   TUTOR_NEXT_CLASS,
   type TutorBookingRequest,
 } from "../data/tutor-dashboard";
+import { FaStar } from "react-icons/fa";
 
 /**
  * Tutor dashboard landing content.
@@ -25,7 +26,14 @@ export function TutorDashboard(): ReactNode {
             key={stat.id}
             className="flex min-h-[6.5625rem] flex-col justify-center rounded-card border border-border bg-surface px-6 shadow-card"
           >
-            <p className="font-display text-[2rem] leading-none font-bold tracking-tight text-ink">{stat.value}</p>
+            <p className="flex gap-2 font-display text-[2rem] leading-none font-bold tracking-tight text-ink">
+              {stat.value}
+              {
+                stat.label === 'Rating' && (
+                  <FaStar className="text-amber-500"/>
+                )
+              }
+            </p>
             <p className="mt-2.5 text-sm text-muted">{stat.label}</p>
           </div>
         ))}

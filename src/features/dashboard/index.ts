@@ -6,6 +6,7 @@ export {
 } from "./data/dashboard-navigation";
 export { DashboardAddPaymentMethodModal } from "./components/dashboard-add-payment-method-modal";
 export { DashboardEditProfileModal } from "./components/dashboard-edit-profile-modal";
+export { DashboardHeader, type DashboardHeaderVariant } from "./components/dashboard-header";
 export { DashboardMessages } from "./components/dashboard-messages";
 export { DashboardProfile } from "./components/dashboard-profile";
 export { DashboardShell } from "./components/dashboard-shell";
