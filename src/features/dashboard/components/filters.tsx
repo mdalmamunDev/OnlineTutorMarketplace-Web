@@ -1,12 +1,16 @@
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
-export function Filters() {
+interface FiltersProps {
+  options?: string[];
+}
+
+export function Filters({ options }: FiltersProps) {
   const [activeFilter, setActiveFilter] = useState('All');
 
   return (
     <div className="mt-8 flex w-fit max-w-full overflow-x-auto rounded-tile border border-border bg-surface" role="tablist" aria-label="Booking status">
-      {['All', 'Upcoming', 'Past(12)', 'Cancelled(1)'].map((filter, index) => {
+      {(options || ['All', 'Upcoming', 'Past(12)', 'Cancelled(1)']).map((filter, index) => {
         const isActive = filter === activeFilter;
 
         return (

@@ -98,7 +98,7 @@ function PurchasedCourseCard({ course }: PurchasedCourseCardProps): ReactNode {
           className={buttonStyles({
             variant: "outline",
             size: "sm",
-            className: "mt-1.5 h-8 px-4 text-xs",
+            className: "mt-1.5",
           })}
         >
           Resume

@@ -14,6 +14,7 @@ import { FiArrowLeft, FiDownload, FiLink, FiPaperclip, FiSend } from "react-icon
 import { ROUTES, type DashboardRole } from "@/config";
 import { cn } from "@/lib/utils";
 import { MESSAGE_CONVERSATIONS, type ChatMessage } from "../data/dashboard-messages";
+import { Button } from "@/components/ui";
 
 interface DashboardMessagesProps {
   role: DashboardRole;
@@ -190,15 +191,14 @@ export function DashboardMessages({ role }: DashboardMessagesProps): ReactNode {
                 onChange={handleAttachFile}
               />
             </div>
-            <button
+            <Button
               type="submit"
               disabled={!draft.trim()}
-              className="inline-flex h-11 shrink-0 items-center justify-center rounded-[20px] bg-brand-500 px-6 font-medium text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50 sm:w-[72px] sm:px-0"
             >
               <span className="hidden sm:inline">Send</span>
               <FiSend className="size-4 sm:hidden" aria-hidden="true" />
               <span className="sr-only sm:hidden">Send message</span>
-            </button>
+            </Button>
           </div>
         </form>
       </section>

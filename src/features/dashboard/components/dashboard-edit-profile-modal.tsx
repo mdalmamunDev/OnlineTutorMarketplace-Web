@@ -101,7 +101,7 @@ export function DashboardEditProfileModal({
       <form className="grid gap-[1.125rem]" onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
           <div className="grid content-start gap-5">
-            <FormField id={PROFILE_FIELD_IDS.firstName} label="First Name">
+            <FormField id={PROFILE_FIELD_IDS.firstName} label="Full Name">
               <TextInput
                 id={PROFILE_FIELD_IDS.firstName}
                 name="firstName"
@@ -114,19 +114,17 @@ export function DashboardEditProfileModal({
               />
             </FormField>
 
-            <FormField id={PROFILE_FIELD_IDS.lastName} label="Last Name">
+            <FormField id="dateOfBirth" label="Date Of Birth">
               <TextInput
-                id={PROFILE_FIELD_IDS.lastName}
-                name="lastName"
-                autoComplete="family-name"
-                placeholder="Doe"
-                value={draft.lastName}
-                onChange={(event) => setField("lastName", event.target.value)}
+                id="dateOfBirth"
+                name="dateOfBirth"
+                type="date"
+                value="dateOfBirth"
+                // onChange={(event) => setField("dateOfBirth", event.target.value)}
                 className={PROFILE_INPUT_CLASS}
               />
             </FormField>
-
-            <FormField id={PROFILE_FIELD_IDS.email} label="Email">
+            <FormField id={PROFILE_FIELD_IDS.email} label="Parent / Guardian Full Name">
               <TextInput
                 id={PROFILE_FIELD_IDS.email}
                 name="email"
@@ -140,6 +138,9 @@ export function DashboardEditProfileModal({
                 className={PROFILE_INPUT_CLASS}
               />
             </FormField>
+
+
+            <Button>Update Profile</Button>
           </div>
 
           <div className="grid content-start gap-5">
@@ -191,17 +192,9 @@ export function DashboardEditProfileModal({
                 className={PROFILE_INPUT_CLASS}
               />
             </FormField>
+
+            <Button variant="outline">Reset Password</Button>
           </div>
-        </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-          <Button variant="secondary" className="w-full sm:w-auto" onClick={handleClose}>
-            Cancel
-          </Button>
-
-          <Button type="submit" className="w-full sm:w-auto">
-            Save Change
-          </Button>
         </div>
       </form>
     </Modal>

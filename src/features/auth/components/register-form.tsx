@@ -100,18 +100,6 @@ export function RegisterForm({ initialRole }: RegisterFormProps): ReactNode {
         />
       </FormField>
 
-      {requiresParentDetails(values.role) ? (
-        <fieldset className="mt-1">
-          {/* `autoComplete` is off deliberately: a browser that sees two bare
-              name inputs here would happily overwrite them with the student's
-              own name. */}
-          <legend className="text-sm font-medium text-body">Parent / Guardian</legend>
-          <p className="mt-1 text-sm text-muted">
-            We contact your parent or guardian about this account.
-          </p>
-        </fieldset>
-      ) : null}
-
       <FormField id={REGISTER_FIELD_IDS.email} label="Email" error={errors.email}>
         <TextInput
           id={REGISTER_FIELD_IDS.email}

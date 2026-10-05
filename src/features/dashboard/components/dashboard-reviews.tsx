@@ -9,6 +9,7 @@ import {
   type GivenStudentReview,
   type PendingStudentReview,
 } from "../data/student-reviews";
+import { buttonStyles } from "@/components/ui";
 
 const MAX_RATING = 5;
 
@@ -65,7 +66,7 @@ function PendingReviewCard({ review }: PendingReviewCardProps): ReactNode {
       */}
       <Link
         href={ROUTES.dashboardSection("student", "bookings")}
-        className="inline-flex h-8 shrink-0 items-center justify-center rounded-full bg-brand-500 px-4 text-xs font-medium text-white transition-colors hover:bg-brand-600"
+        className={buttonStyles({size: 'sm'})}
       >
         Write Review
       </Link>

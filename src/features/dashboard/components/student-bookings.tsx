@@ -12,6 +12,7 @@ import {
   type StudentBookingTone,
 } from "../data/student-bookings";
 import { Filters } from "./filters";
+import { buttonStyles } from "@/components/ui";
 
 const STATUS_STYLES: Record<StudentBookingTone, string> = {
   confirmed: "bg-brand-50 text-brand-600",
@@ -77,14 +78,14 @@ function BookingCard({ booking }: BookingCardProps): ReactNode {
       <div className="flex shrink-0 items-center gap-3 sm:pl-0">
         <Link
           href={ROUTES.dashboardSection("student", "messages")}
-          className="inline-flex h-8 items-center justify-center rounded-full border border-border-strong bg-surface px-4 text-xs font-medium text-body transition-colors hover:border-brand-300 hover:text-brand-600"
+          className={buttonStyles({ variant: 'secondary', size: 'sm' })}
         >
           Message
         </Link>
         {booking.action ? (
           <Link
             href={booking.action === "book" ? ROUTES.tutors : ROUTES.dashboardSection("student", "bookings")}
-            className="inline-flex h-8 items-center justify-center rounded-full bg-brand-500 px-4 text-xs font-medium text-white transition-colors hover:bg-brand-600"
+            className={buttonStyles({ size: 'sm' })}
           >
             {booking.action === "book" ? "Book again" : "Join Class"}
           </Link>

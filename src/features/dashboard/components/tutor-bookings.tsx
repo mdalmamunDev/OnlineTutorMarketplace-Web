@@ -4,12 +4,12 @@ import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import {
-  TUTOR_BOOKING_FILTERS,
   TUTOR_BOOKINGS,
   type TutorBookingFilter,
   type TutorBooking,
 } from "../data/tutor-bookings";
 import { Filters } from "./filters";
+import { Button } from "@/components/ui";
 
 const STATUS_STYLES = {
   pending: "bg-brand-50 text-brand-600",
@@ -38,7 +38,7 @@ export function TutorBookings(): ReactNode {
         Bookings
       </h1>
 
-      <Filters />
+      <Filters options={["All", "Pending", "Upcoming", "Completed", "Cancelled"]} />
 
       <div className="mt-[1.375rem] space-y-3">
         {bookings.map((booking) => (
@@ -90,27 +90,11 @@ function BookingRow({
 
       {booking.action === "accept" ? (
         <div className="flex shrink-0 gap-2.5">
-          <button
-            type="button"
-            className="inline-flex h-8 items-center justify-center rounded-full border border-border px-4 text-xs font-medium text-body hover:border-brand-300 hover:text-brand-600"
-          >
-            Decline
-          </button>
-
-          <button
-            type="button"
-            className="inline-flex h-8 items-center justify-center rounded-full bg-brand-500 px-4 text-xs font-medium text-white hover:bg-brand-600"
-          >
-            Accept
-          </button>
+          <Button variant="outline" size="sm">Decline</Button>
+          <Button size="sm">Accept</Button>
         </div>
       ) : booking.action === "message" ? (
-        <button
-          type="button"
-          className="inline-flex h-8 shrink-0 items-center justify-center rounded-full border border-border-strong px-4 text-xs font-medium text-body hover:border-brand-300 hover:text-brand-600"
-        >
-          Message
-        </button>
+        <Button variant="secondary" size="sm">Message</Button>
       ) : null}
     </article>
   );

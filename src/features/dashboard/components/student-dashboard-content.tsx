@@ -57,9 +57,7 @@ export function StudentDashboardContent() {
               </div>
             </div>
             <p className="mt-3 text-sm text-gray-400">27 / 35 lessons</p>
-            <button className="mt-4 rounded-full border border-brand-500 bg-white px-5 py-1.5 text-sm font-medium text-brand-500 transition hover:bg-brand-500 hover:text-white">
-              Continue
-            </button>
+            <Button size="sm" variant="outline" className="mt-2">Continue</Button>
           </div>
         </div>
 
