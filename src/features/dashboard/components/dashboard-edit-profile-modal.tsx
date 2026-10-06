@@ -129,10 +129,10 @@ export function DashboardEditProfileModal({
                 id={PROFILE_FIELD_IDS.email}
                 name="email"
                 type="email"
-                inputMode="email"
+                inputMode="text"
                 required
                 autoComplete="email"
-                placeholder="name@email.com"
+                placeholder="Parent Name"
                 value={draft.email}
                 onChange={(event) => setField("email", event.target.value)}
                 className={PROFILE_INPUT_CLASS}
