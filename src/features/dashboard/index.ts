@@ -15,6 +15,7 @@ export { SchoolAdmissions } from "./components/school-admissions";
 export { SchoolAnalytics } from "./components/school-analytics";
 export { SchoolDashboard } from "./components/school-dashboard";
 export { SchoolOrganizationProfile } from "./components/school-organization-profile";
+export { SchoolOrganizationProfileEdit } from "./components/school-organization-profile-edit";
 export { SchoolPrograms } from "./components/school-programs";
 export { StudentBookings } from "./components/student-bookings";
 export { StudentDashboard } from "./components/student-dashboard";

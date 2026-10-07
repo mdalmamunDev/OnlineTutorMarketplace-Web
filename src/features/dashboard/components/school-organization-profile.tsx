@@ -1,8 +1,20 @@
+"use client";
+
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ROUTES } from "@/config";
-import { buttonStyles } from "@/components/ui";
-import { SCHOOL_ORGANIZATION_PROFILE_FIELDS } from "../data/school-organization-profile";
+import { Button, buttonStyles } from "@/components/ui";
+import { cn } from "@/lib/utils";
+import {
+  AVAILABLE_DAY_OPTIONS,
+  DEFAULT_SCHOOL_ORGANIZATION_PROFILE,
+  type SchoolOrganizationProfileData,
+} from "../data/school-organization-profile";
+import { SchoolOrganizationProfileEdit } from "./school-organization-profile-edit";
+
+const ROW_CLASS =
+  "flex flex-col justify-center gap-3 rounded-card border border-border bg-surface px-5 py-4 shadow-card sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-6";
+
 
 /**
  * Organization profile screen, implemented from
@@ -12,6 +24,42 @@ import { SCHOOL_ORGANIZATION_PROFILE_FIELDS } from "../data/school-organization-
  * gutters; this renders the heading row plus one card per profile field.
  */
 export function SchoolOrganizationProfile(): ReactNode {
+  /*
+   * TODO: load the school profile from the API once it exists. Until then the
+   * view seeds from the mock record and the edit form writes back to local
+   * state, so a save shows up immediately but does not survive a reload.
+   */
+  const [profile, setProfile] = useState<SchoolOrganizationProfileData>(
+    DEFAULT_SCHOOL_ORGANIZATION_PROFILE,
+  );
+  const [editing, setEditing] = useState(false);
+
+  if (editing) {
+    return (
+      <SchoolOrganizationProfileEdit
+        key={`${profile.organizationName}-${profile.contactEmail}`}
+        profile={profile}
+        onCancel={() => setEditing(false)}
+        onSave={(next) => {
+          setProfile(next);
+          setEditing(false);
+        }}
+      />
+    );
+  }
+
+  const introFields = [
+    { label: "Organization Name", value: profile.organizationName },
+    { label: "About", value: profile.about },
+    { label: "Organization Type", value: profile.organizationType },
+  ];
+  const contactFields = [
+    { label: "Address", value: profile.address },
+    {
+      label: "Contact",
+      value: [profile.contactEmail, profile.contactPhone].filter(Boolean).join(" · "),
+    },
+  ];
   return (
     <section aria-labelledby="school-organization-profile-title">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -33,28 +81,92 @@ export function SchoolOrganizationProfile(): ReactNode {
       </div>
 
       <ul className="mt-8 space-y-5">
-        {SCHOOL_ORGANIZATION_PROFILE_FIELDS.map((field) => (
-          <li
-            key={field.id}
-            className="flex min-h-[4.6875rem] flex-col justify-center gap-3 rounded-card border border-border bg-surface px-5 py-4 shadow-card sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-6"
-          >
+        {introFields.map(({ label, value }) => (
+          <li key={label} className={ROW_CLASS}>
             <div className="min-w-0 flex-1">
-              <p className="text-sm text-muted">{field.label}</p>
-              <p className="mt-1.5 text-base text-ink">{field.value}</p>
+              <p className="text-sm text-muted">{label}</p>
+              <p className="mt-1.5 text-base text-ink">{value}</p>
             </div>
-
-            {/*
-              The edit form is not built yet, so this control has no handler -
-              it exists to match the design and to host that flow later.
-            */}
-            <button
-              type="button"
-              className="inline-flex h-8 shrink-0 items-center justify-center self-start rounded-full border border-border bg-surface px-4 text-xs font-medium text-body transition-colors hover:border-brand-300 hover:text-brand-600 sm:self-center"
-            >
-              Edit
-            </button>
           </li>
         ))}
+
+        <li className={ROW_CLASS}>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-muted">Exam</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {profile.exams.map((item) => (
+                <span key={item} className={buttonStyles({ variant: "secondary", size: "sm" })}>
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+        </li>
+
+        <li className={ROW_CLASS}>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-muted">Program</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {profile.programs.map((item) => (
+                <span key={item} className={buttonStyles({ variant: "secondary", size: "sm" })}>
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+        </li>
+
+        <li className={ROW_CLASS}>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-muted">Available Days</p>
+            <div className="mt-2 flex gap-2">
+              {AVAILABLE_DAY_OPTIONS.map((option) => {
+                const isActive = profile.availableDays.includes(option.label);
+
+                return (
+                  <span
+                    key={option.label}
+                    title={option.label}
+                    className={cn(
+                      "flex h-10 w-10 items-center justify-center rounded-xl text-lg",
+                      isActive ? "bg-brand-100 text-brand-500" : "text-gray-400",
+                    )}
+                  >
+                    {option.shortLabel}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        </li>
+
+        {contactFields.map(({ label, value }) => (
+          <li key={label} className={ROW_CLASS}>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-muted">{label}</p>
+              <p className="mt-1.5 text-base text-ink">{value}</p>
+            </div>
+          </li>
+        ))}
+
+        <li className={ROW_CLASS}>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-muted">Facilities</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {profile.facilities.map((item) => (
+                <span key={item} className={buttonStyles({ variant: "secondary", size: "sm" })}>
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+        </li>
+
+        <li className="flex justify-end">
+          <Button variant="secondary" size="md" className="px-10" onClick={() => setEditing(true)}>
+            Edit
+          </Button>
+        </li>
       </ul>
     </section>
   );
