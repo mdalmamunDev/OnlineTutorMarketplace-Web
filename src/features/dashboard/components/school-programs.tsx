@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { FiPlus } from "react-icons/fi";
-import { Button } from "@/components/ui";
+import { Button, FormField, Modal, TextInput } from "@/components/ui";
 import { SCHOOL_PROGRAMS, type SchoolProgram } from "../data/school-programs";
 
 /**
@@ -16,20 +16,14 @@ import { SCHOOL_PROGRAMS, type SchoolProgram } from "../data/school-programs";
 export function SchoolPrograms(): ReactNode {
   const [programs, setPrograms] = useState<readonly SchoolProgram[]>(SCHOOL_PROGRAMS);
 
-  function handleAdd(): void {
-    /*
-     * TODO: open the program builder once its design lands. Until then the
-     * button inserts a draft row so the flow still works end to end in the
-     * browser; the row is local state and does not survive a reload.
-     */
-    const draft: SchoolProgram = {
-      id: `program-${Date.now()}`,
-      title: "New Program",
-      description: "Describe grades, curriculum, and schedule.",
-      students: 0,
-    };
+  const [openModal, setOpenModal] = useState(false);
 
-    setPrograms((current) => [draft, ...current]);
+  function handleAdd(): void {
+    setOpenModal(true);
+  }
+
+  function handleClose(): void {
+    setOpenModal(false);
   }
 
   return (
@@ -50,6 +44,45 @@ export function SchoolPrograms(): ReactNode {
           <ProgramRow key={program.id} program={program} />
         ))}
       </ul>
+
+
+      <Modal
+        open={openModal}
+        onClose={handleClose}
+        title="Add Program"
+        className="max-w-[32.4375rem]"
+      >
+        <form className="grid gap-[1.125rem]" onSubmit={handleClose}>
+          <FormField id='modalTitle' label="Title">
+            <TextInput
+              id='modalTitle'
+              name="title"
+              autoComplete="cc-name"
+              placeholder="Enter the title of the program here"
+            />
+          </FormField>
+
+          <FormField id='modalDescription' label="Description">
+            <TextInput
+              id='modalDescription'
+              name="description"
+              autoComplete="cc-description"
+              placeholder="Enter description of the Program"
+            />
+          </FormField>
+
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Button variant="secondary" className="w-full" onClick={handleClose}>
+              Cancel
+            </Button>
+
+            <Button type="submit" className="w-full">
+              Save Card
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </section>
   );
 }
@@ -68,7 +101,7 @@ function ProgramRow({ program }: { program: SchoolProgram }): ReactNode {
         The program builder is not built yet, so this control has no handler -
         it exists to match the design and to host that flow later.
       */}
-      <Button variant="secondary" size="sm">
+      <Button variant="secondary">
         Edit
       </Button>
     </li>
