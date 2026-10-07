@@ -76,6 +76,7 @@ export const DASHBOARD_ROLE_CONFIG: DashboardRoleConfig = {
       item("test-center", "Organization Profile", "profile", FiUser),
       item("test-center", "Admissions", "admissions", FiFileText),
       item("test-center", "Programs", "programs", FiBookOpen),
+      item("test-center", "Exams", "exams", FiBookOpen),
       item("test-center", "Tutoring Services", "tutoring-services", FiBriefcase),
       item("test-center", "Teachers", "teachers", FiUsers),
       item("test-center", "Bookings", "bookings", FiCalendar),
