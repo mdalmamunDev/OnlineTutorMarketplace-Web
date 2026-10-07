@@ -20,6 +20,7 @@ export interface SchoolOrganizationProfileData {
   /** Full day names (e.g. "Monday") the organization is available. */
   availableDays: readonly string[];
   address: string;
+  contactWeb: string;
   contactEmail: string;
   contactPhone: string;
   facilities: readonly string[];
@@ -34,6 +35,7 @@ export type SchoolOrganizationProfileDraft = {
   programs: readonly string[];
   availableDays: readonly string[];
   address: string;
+  contactWeb: string;
   contactEmail: string;
   contactPhone: string;
   facilities: readonly string[];
@@ -90,6 +92,7 @@ export const DEFAULT_SCHOOL_ORGANIZATION_PROFILE: SchoolOrganizationProfileData 
   programs: ["K-12 General Curriculum", "IB Diploma Programme", "SAT / IELTS Prep Track"],
   availableDays: ["Monday", "Wednesday", "Friday"],
   address: "14 Adeola Odeku Street, Victoria Island, Lagos, Nigeria",
+  contactWeb: "https://aabcinternational.edu.ng ",
   contactEmail: "admissions@abcinternational.edu.ng",
   contactPhone: "+234 801 234 5678",
   facilities: [

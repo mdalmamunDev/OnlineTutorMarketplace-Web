@@ -170,6 +170,20 @@ export function SchoolOrganizationProfile(): ReactNode {
 
       <Section title="Contact">
         <Field label="Address">{profile.address || <Empty />}</Field>
+        <Field label="Website">
+          {profile.contactWeb ? (
+            <a
+              href={profile.contactWeb}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-brand-500 underline-offset-2 hover:underline focus-visible:underline"
+            >
+              {profile.contactWeb}
+            </a>
+          ) : (
+            <Empty />
+          )}
+        </Field>
         <Field label="Email">
           {profile.contactEmail ? (
             <a

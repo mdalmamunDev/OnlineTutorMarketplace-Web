@@ -262,20 +262,6 @@ function ProviderContactRail({
         <ContactLink Icon={MdEmail} href={`mailto:${provider.email}`}>{provider.email}</ContactLink>
         <ContactLink Icon={FaPhoneAlt} href={`tel:${provider.phone.replace(/\s/g, "")}`}>{provider.phone}</ContactLink>
       </dl>
-
-      {provider.facts.length > 0 ? (
-        <>
-          <h2 className="mt-6 border-t border-border pt-5 text-base font-bold text-ink">At a glance</h2>
-          <dl className="mt-3 divide-y divide-border">
-            {provider.facts.map(([label, value]) => (
-              <div key={label} className="flex items-start justify-between gap-4 py-3">
-                <dt className="text-sm text-muted">{label}</dt>
-                <dd className="text-right text-sm font-semibold text-ink">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </>
-      ) : null}
     </aside>
   );
 }
