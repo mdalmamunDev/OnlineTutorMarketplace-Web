@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { FiPlus, FiTrash2 } from "react-icons/fi";
-import { SurfaceCard } from "@/components/ui";
+import { Button, Modal, SurfaceCard } from "@/components/ui";
 import type { DashboardRole } from "@/config";
 import { cn } from "@/lib/utils";
 import { DashboardAddPaymentMethodModal } from "./dashboard-add-payment-method-modal";
@@ -32,6 +32,7 @@ export function DashboardProfile({ role }: { role: DashboardRole }): ReactNode {
   const [notifications, setNotifications] = useState<readonly DashboardNotification[]>(DASHBOARD_NOTIFICATIONS);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   function toggleNotification(id: string): void {
     setNotifications((current) =>
@@ -153,6 +154,18 @@ export function DashboardProfile({ role }: { role: DashboardRole }): ReactNode {
             ))}
           </div>
         </SurfaceCard>
+
+        <div>
+          <Button variant="outline" onClick={() => setShowDeleteModal(true)}>Delete Account Permanently</Button>
+
+          <Modal open={showDeleteModal} onClose={() => setShowDeleteModal(false)} title="Delete Account Permanently" className="max-w-[40rem]">
+            <p>Are you sure you want to delete the account permanently</p>
+            <div className="grid grid-cols-2 gap-2 mt-3">
+              <Button variant="outline" onClick={() => setShowDeleteModal(false)}>No</Button>
+              <Button onClick={() => setShowDeleteModal(false)}>Yes, Delete my account</Button>
+            </div>
+          </Modal>
+        </div>
       </div>
     </section>
   );
