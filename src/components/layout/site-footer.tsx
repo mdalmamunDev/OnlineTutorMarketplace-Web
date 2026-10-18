@@ -6,7 +6,8 @@ import { Container } from "./container";
 import { FaInstagram } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { FiFacebook } from "react-icons/fi";
-import { Logo, LogoLg } from "../ui/logo";
+import { Logo } from "../ui/logo";
+import { RiYoutubeLine } from "react-icons/ri";
 
 /**
  * The social marks the mockup shows.
@@ -18,6 +19,7 @@ const SOCIAL_ICONS = [
   { name: "Facebook", Icon: FiFacebook },
   { name: "Instagram", Icon: FaInstagram },
   { name: "X", Icon: FaXTwitter },
+  { name: "YouTube", Icon: RiYoutubeLine },
 ];
 
 /** The mockup pins the year; bump it when the year rolls over. */
