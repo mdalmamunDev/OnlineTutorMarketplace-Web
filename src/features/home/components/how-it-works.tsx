@@ -1,31 +1,50 @@
-import type { ReactNode } from "react";
+"use client"
+
+import { useState, type ReactNode } from "react";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
 import { Container } from "@/components/layout";
-import { HOW_IT_WORKS_AUDIENCE, HOW_IT_WORKS_STEPS } from "../data/steps";
 import { SectionHeading } from "./section-heading";
+import {
+  HOW_IT_WORKS_AUDIENCES,
+  HOW_IT_WORKS_STEPS,
+  type HowItWorksAudience,
+} from "../data/steps";
+
+const SUBTITLES: Record<HowItWorksAudience, string> = {
+  Student: "Three simple steps to start learning",
+  Tutor: "Three simple steps to start teaching",
+  "School/Test Center": "Three simple steps to reach more students",
+};
 
 /**
  * "How It Works": three steps plus the audience switcher.
  *
- * The switcher is presentation only. The mockup only supplies the student copy,
- * so the arrows are decorative and the current audience is printed as text.
- * TODO: make it a real Student / Tutor / School switcher once those three copy
- * sets are signed off - it is deliberately not a disabled button, so as not to
- * leave a dead affordance in the page.
+ * Arrows cycle Student / Tutor / School/Test Center and swap the step cards.
  */
 export function HowItWorks(): ReactNode {
+  const [selected, setSelected] = useState<HowItWorksAudience>("Student");
+  const steps = HOW_IT_WORKS_STEPS[selected];
+
+  function cycle(direction: -1 | 1) {
+    const index = HOW_IT_WORKS_AUDIENCES.indexOf(selected);
+    const next =
+      (index + direction + HOW_IT_WORKS_AUDIENCES.length) %
+      HOW_IT_WORKS_AUDIENCES.length;
+    setSelected(HOW_IT_WORKS_AUDIENCES[next]);
+  }
+
   return (
     <section
       id="how-it-works"
       className="scroll-mt-[5rem] bg-linear-to-b from-page to-sand-100 py-16 lg:py-20"
     >
       <Container size="landing" className="flex flex-col gap-12">
-        <SectionHeading title="How It Works" subtitle="Three simple steps to start learning" />
+        <SectionHeading title="How It Works" subtitle={SUBTITLES[selected]} />
 
         <ul className="grid gap-5 lg:grid-cols-3 lg:gap-8">
-          {HOW_IT_WORKS_STEPS.map((step) => (
+          {steps.map((step) => (
             <li
-              key={step.step}
+              key={`${selected}-${step.step}`}
               className="rounded-feature bg-linear-to-br from-amber-500 to-brand-500 p-[1px] shadow-card"
             >
               <div className="flex h-full flex-col gap-4 rounded-[calc(1.25rem-1px)] bg-surface p-7">
@@ -40,19 +59,23 @@ export function HowItWorks(): ReactNode {
         </ul>
 
         <div className="flex items-center justify-end gap-4">
-          <span
-            aria-hidden="true"
-            className="flex size-10 items-center justify-center rounded-full bg-surface text-brand-500 shadow-card"
+          <button
+            type="button"
+            aria-label="Previous audience"
+            onClick={() => cycle(-1)}
+            className="flex size-10 items-center justify-center rounded-full bg-surface text-brand-500 shadow-card transition-colors hover:text-brand-600"
           >
             <ArrowLeftIcon className="size-5" />
-          </span>
-          <span className="font-display text-base font-semibold text-ink">{HOW_IT_WORKS_AUDIENCE}</span>
-          <span
-            aria-hidden="true"
-            className="flex size-10 items-center justify-center rounded-full bg-surface text-brand-500 shadow-card"
+          </button>
+          <span className="font-display text-base font-semibold text-ink">{selected}</span>
+          <button
+            type="button"
+            aria-label="Next audience"
+            onClick={() => cycle(1)}
+            className="flex size-10 items-center justify-center rounded-full bg-surface text-brand-500 shadow-card transition-colors hover:text-brand-600"
           >
             <ArrowRightIcon className="size-5" />
-          </span>
+          </button>
         </div>
       </Container>
     </section>

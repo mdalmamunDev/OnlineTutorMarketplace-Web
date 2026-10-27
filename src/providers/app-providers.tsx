@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { VisitTracker } from "@/features/analytics";
 
 /**
  * Single composition point for every client-side provider.
@@ -12,8 +15,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
   // unless they are nested explicitly.
   const providers: React.ComponentType<{ children: ReactNode }>[] = [];
 
-  return providers.reduceRight<ReactNode>(
-    (acc, Provider) => <Provider>{acc}</Provider>,
-    children,
+  return (
+    <>
+      <VisitTracker />
+      {providers.reduceRight<ReactNode>(
+        (acc, Provider) => <Provider>{acc}</Provider>,
+        children,
+      )}
+    </>
   );
 }
