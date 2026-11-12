@@ -26,8 +26,23 @@ interface BackendEnvelope {
   code?: unknown;
   message?: unknown;
   data?: unknown;
+  pagination?: unknown;
   fieldErrors?: unknown;
   extra?: unknown;
+}
+
+/** Pagination block returned alongside list endpoints. */
+export interface ApiPagination {
+  totalCount: number;
+  totalPages: number;
+  currentPage: number;
+  itemsPerPage: number;
+}
+
+export interface ApiEnvelope<TData> {
+  data: TData;
+  message?: string;
+  pagination?: ApiPagination;
 }
 
 function resolveUrl(path: string): string {
@@ -195,6 +210,75 @@ export async function apiRequest<TResponse>(
 
     const payload: unknown = await response.json();
     return { ok: true, data: unwrapResponseData<TResponse>(payload) };
+  } catch (cause) {
+    return { ok: false, error: toApiError(cause) };
+  }
+}
+
+function normalizePagination(value: unknown): ApiPagination | undefined {
+  if (typeof value !== "object" || value === null) {
+    return undefined;
+  }
+
+  const pagination = value as Record<string, unknown>;
+  const totalCount = pagination.totalCount;
+  const totalPages = pagination.totalPages;
+  const currentPage = pagination.currentPage;
+  const itemsPerPage = pagination.itemsPerPage;
+
+  if (
+    typeof totalCount !== "number" ||
+    typeof totalPages !== "number" ||
+    typeof currentPage !== "number" ||
+    typeof itemsPerPage !== "number"
+  ) {
+    return undefined;
+  }
+
+  return { totalCount, totalPages, currentPage, itemsPerPage };
+}
+
+/**
+ * Like `apiRequest`, but keeps the Backend pagination block for list endpoints
+ * such as `GET /subjects?q=&page=&limit=`.
+ */
+export async function apiRequestEnvelope<TData>(
+  path: string,
+  options: ApiRequestOptions = {},
+): Promise<Result<ApiEnvelope<TData>>> {
+  const { accessToken, onUnauthorized, ...requestOptions } = options;
+
+  try {
+    let response = await executeRequest(path, requestOptions, accessToken);
+
+    if (response.status === 401 && onUnauthorized) {
+      const nextAccessToken = await onUnauthorized();
+
+      if (nextAccessToken) {
+        response = await executeRequest(path, requestOptions, nextAccessToken);
+      }
+    }
+
+    if (!response.ok) {
+      return { ok: false, error: await parseError(response) };
+    }
+
+    if (response.status === 204) {
+      return { ok: true, data: { data: undefined as TData } };
+    }
+
+    const payload: unknown = await response.json();
+    const data = unwrapResponseData<TData>(payload);
+    const pagination =
+      isBackendEnvelope(payload) && "pagination" in payload
+        ? normalizePagination(payload.pagination)
+        : undefined;
+    const message =
+      isBackendEnvelope(payload) && typeof payload.message === "string"
+        ? payload.message
+        : undefined;
+
+    return { ok: true, data: { data, pagination, message } };
   } catch (cause) {
     return { ok: false, error: toApiError(cause) };
   }

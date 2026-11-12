@@ -37,13 +37,18 @@ export {
 } from "./lib/role";
 export { authApiRequest } from "./lib/auth-request";
 export {
+  isAllowedOnboardingPath,
   isOnboardingPath,
+  maxReachableTutorStep,
   needsOnboarding,
   nextOnboardingStep,
   onboardingRoute,
+  tutorStepIdFromPath,
+  tutorStepRoute,
   type OnboardingStep,
   type OrganizationOnboardingStep,
   type TutorOnboardingStep,
+  type TutorStepperStepId,
 } from "./lib/onboarding";
 export {
   loginDestination,

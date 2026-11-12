@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
-import { OnboardingShell } from "@/features/onboarding";
+import { TutorServiceForm } from "@/features/onboarding";
 
 export const metadata: Metadata = {
-  title: "Create your first service",
-  description: "Add your first bookable tutoring service to finish setup.",
+  title: "Services & Availability",
+  description: "Add your first bookable tutoring service and weekly availability.",
 };
 
-/** Route: `/onboarding/tutor/first-service` — Backend tutor services create. */
+/** Route: `/onboarding/tutor/first-service` — service create + availability. */
 export default function TutorFirstServiceOnboardingPage() {
-  return (
-    <OnboardingShell
-      stepLabel="Tutor profile · Step 3 of 3"
-      title="Create your first service"
-      subtitle="List at least one bookable service so students can book you."
-    />
-  );
+  return <TutorServiceForm />;
 }

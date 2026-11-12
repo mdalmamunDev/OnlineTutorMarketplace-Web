@@ -17,7 +17,16 @@ export type OnboardingStep =
   | { kind: "tutor"; step: TutorOnboardingStep }
   | { kind: "organization"; step: OrganizationOnboardingStep };
 
+/** Mockup stepper ids 1–4 (verification is reserved, not routed yet). */
+export type TutorStepperStepId = 1 | 2 | 3 | 4;
+
 type AccountLike = Pick<AuthUser, "roles" | "tutorProfile" | "organization"> | LoggedInAccount;
+
+const TUTOR_STEP_ROUTES: Record<1 | 2 | 3, Route> = {
+  1: ROUTES.onboardingTutorIntro,
+  2: ROUTES.onboardingTutorExpertise,
+  3: ROUTES.onboardingTutorService,
+};
 
 function tutorFlags(account: AccountLike): TutorOnboardingFlags | null {
   return account.tutorProfile ?? null;
@@ -25,6 +34,52 @@ function tutorFlags(account: AccountLike): TutorOnboardingFlags | null {
 
 function organizationFlags(account: AccountLike): OrganizationOnboardingFlags | null {
   return account.organization ?? null;
+}
+
+/** Maps a tutor onboarding pathname onto the mockup step id (1–3). */
+export function tutorStepIdFromPath(
+  pathname: string | null | undefined,
+): 1 | 2 | 3 | null {
+  if (!pathname) {
+    return null;
+  }
+  if (pathname === ROUTES.onboardingTutorIntro) {
+    return 1;
+  }
+  if (pathname === ROUTES.onboardingTutorExpertise) {
+    return 2;
+  }
+  if (pathname === ROUTES.onboardingTutorService) {
+    return 3;
+  }
+  return null;
+}
+
+/**
+ * Furthest tutor step the account may open.
+ * Completed steps stay reachable so the user can go back via the stepper.
+ */
+export function maxReachableTutorStep(account: AccountLike): 1 | 2 | 3 {
+  if (!account.roles.includes("tutor")) {
+    return 1;
+  }
+
+  const tutor = tutorFlags(account);
+  if (!tutor?.introSubmitted) {
+    return 1;
+  }
+  if (!tutor.expertiseSubmitted) {
+    return 2;
+  }
+  return 3;
+}
+
+/** Route for a clickable tutor stepper tab (verification has no page yet). */
+export function tutorStepRoute(stepId: TutorStepperStepId): Route | null {
+  if (stepId === 4) {
+    return null;
+  }
+  return TUTOR_STEP_ROUTES[stepId];
 }
 
 /**
@@ -100,4 +155,22 @@ export function isOnboardingPath(pathname: string | null | undefined): boolean {
 /** True when the account still owes tutor / organisation onboarding. */
 export function needsOnboarding(account: AccountLike): boolean {
   return nextOnboardingStep(account) !== null;
+}
+
+/** True when this onboarding URL is allowed for the account’s progress. */
+export function isAllowedOnboardingPath(
+  pathname: string | null | undefined,
+  account: AccountLike,
+): boolean {
+  if (!pathname) {
+    return false;
+  }
+
+  const tutorStep = tutorStepIdFromPath(pathname);
+  if (tutorStep !== null) {
+    return account.roles.includes("tutor") && tutorStep <= maxReachableTutorStep(account);
+  }
+
+  const required = nextOnboardingStep(account);
+  return required !== null && onboardingRoute(required) === pathname;
 }

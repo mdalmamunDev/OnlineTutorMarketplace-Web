@@ -11,15 +11,25 @@ import {
 } from "@/features/auth";
 import { ROUTES } from "@/config";
 import type { AsyncStatus } from "@/types/common";
-import { saveTutorIntro, uploadIntroVideo } from "../services/tutor-onboarding.service";
+import {
+  saveTutorIntro,
+  saveTutorProfileImage,
+  uploadIntroVideo,
+  uploadProfileImage,
+} from "../services/tutor-onboarding.service";
 
 export interface TutorIntroFormValues {
   name: string;
   about: string;
   introVideo: string;
+  profileImage: string;
 }
 
-export type TutorIntroFormErrors = Partial<Record<keyof TutorIntroFormValues | "videoFile", string>>;
+export type TutorIntroFormErrors = Partial<
+  Record<keyof TutorIntroFormValues | "videoFile" | "imageFile", string>
+>;
+
+export type TutorIntroUploadKind = "image" | "video" | null;
 
 export interface UseTutorIntroFormResult {
   values: TutorIntroFormValues;
@@ -27,9 +37,10 @@ export interface UseTutorIntroFormResult {
   status: AsyncStatus;
   formError: string | null;
   isSubmitting: boolean;
-  isUploading: boolean;
+  uploadingKind: TutorIntroUploadKind;
   videoFileName: string | null;
   setField: <K extends keyof TutorIntroFormValues>(field: K, value: TutorIntroFormValues[K]) => void;
+  handleImageChange: (file: File | null) => Promise<void>;
   handleVideoChange: (file: File | null) => Promise<void>;
   handleSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
 }
@@ -53,12 +64,16 @@ function validate(values: TutorIntroFormValues): TutorIntroFormErrors {
     errors.introVideo = "That video path is too long.";
   }
 
+  if (values.profileImage.trim().length > 500) {
+    errors.profileImage = "That image path is too long.";
+  }
+
   return errors;
 }
 
 /**
- * Tutor onboarding step 1 — `PUT /tutors/me/onboarding/intro`.
- * On success refreshes `/user/profile` flags and routes to the next gate.
+ * Tutor onboarding step 1 — profile image (`PUT /user/profile`) +
+ * `PUT /tutors/me/onboarding/intro`.
  */
 export function useTutorIntroForm(): UseTutorIntroFormResult {
   const router = useRouter();
@@ -67,11 +82,12 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
     name: session?.name ?? "",
     about: "",
     introVideo: "",
+    profileImage: session?.profileImage ?? "",
   });
   const [errors, setErrors] = useState<TutorIntroFormErrors>({});
   const [status, setStatus] = useState<AsyncStatus>("idle");
   const [formError, setFormError] = useState<string | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
+  const [uploadingKind, setUploadingKind] = useState<TutorIntroUploadKind>(null);
   const [videoFileName, setVideoFileName] = useState<string | null>(null);
 
   const setField = useCallback(
@@ -90,13 +106,38 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
     [],
   );
 
+  const handleImageChange = useCallback(async (file: File | null) => {
+    if (!file) {
+      return;
+    }
+
+    setUploadingKind("image");
+    setFormError(null);
+    setErrors((current) => {
+      const next = { ...current };
+      delete next.imageFile;
+      delete next.profileImage;
+      return next;
+    });
+
+    const result = await uploadProfileImage(file);
+    setUploadingKind(null);
+
+    if (!result.ok) {
+      setErrors((current) => ({ ...current, imageFile: result.error.message }));
+      return;
+    }
+
+    setValues((current) => ({ ...current, profileImage: result.data }));
+  }, []);
+
   const handleVideoChange = useCallback(async (file: File | null) => {
     if (!file) {
       setVideoFileName(null);
       return;
     }
 
-    setIsUploading(true);
+    setUploadingKind("video");
     setFormError(null);
     setErrors((current) => {
       const next = { ...current };
@@ -106,7 +147,7 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
     });
 
     const result = await uploadIntroVideo(file);
-    setIsUploading(false);
+    setUploadingKind(null);
 
     if (!result.ok) {
       setErrors((current) => ({ ...current, videoFile: result.error.message }));
@@ -131,6 +172,21 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
 
       setStatus("pending");
       setFormError(null);
+
+      const profileImage = values.profileImage.trim();
+      const initialImage = (session?.profileImage ?? "").trim();
+      if (profileImage && profileImage !== initialImage) {
+        const imageResult = await saveTutorProfileImage(profileImage);
+        if (!imageResult.ok) {
+          setStatus("error");
+          setFormError(imageResult.error.message);
+          setErrors((current) => ({
+            ...current,
+            profileImage: imageResult.error.message,
+          }));
+          return;
+        }
+      }
 
       const payload = {
         about: values.about.trim(),
@@ -158,7 +214,7 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
 
       router.replace(ROUTES.onboardingTutorExpertise);
     },
-    [router, values],
+    [router, session?.profileImage, values],
   );
 
   return {
@@ -167,9 +223,10 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
     status,
     formError,
     isSubmitting: status === "pending",
-    isUploading,
+    uploadingKind,
     videoFileName,
     setField,
+    handleImageChange,
     handleVideoChange,
     handleSubmit,
   };

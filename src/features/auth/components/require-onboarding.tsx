@@ -3,7 +3,12 @@
 import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuthSession } from "../hooks/use-auth-session";
-import { isOnboardingPath, nextOnboardingStep, onboardingRoute } from "../lib/onboarding";
+import {
+  isAllowedOnboardingPath,
+  isOnboardingPath,
+  nextOnboardingStep,
+  onboardingRoute,
+} from "../lib/onboarding";
 import { postAuthDestination } from "../lib/redirect";
 
 interface RequireOnboardingCompleteProps {
@@ -52,8 +57,8 @@ interface RequireCurrentOnboardingStepProps {
 }
 
 /**
- * Onboarding gate: keeps the user on the first incomplete step, or sends them
- * to the dashboard once every required flag is true.
+ * Onboarding gate: allows completed tutor steps so the stepper can go back,
+ * otherwise keeps the user on the first incomplete step (or dashboard when done).
  */
 export function RequireCurrentOnboardingStep({
   children,
@@ -73,9 +78,8 @@ export function RequireCurrentOnboardingStep({
       return;
     }
 
-    const expected = onboardingRoute(step);
-    if (expected !== pathname) {
-      router.replace(expected);
+    if (!isAllowedOnboardingPath(pathname, session)) {
+      router.replace(onboardingRoute(step));
     }
   }, [isReady, isLoggedIn, session, pathname, router]);
 
@@ -92,7 +96,7 @@ export function RequireCurrentOnboardingStep({
   }
 
   const step = nextOnboardingStep(session);
-  if (!step || onboardingRoute(step) !== pathname) {
+  if (!step || !isAllowedOnboardingPath(pathname, session)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-page text-sm text-muted">
         Continuing profile setup…

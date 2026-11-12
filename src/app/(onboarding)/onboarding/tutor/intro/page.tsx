@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { OnboardingShell, TutorIntroForm } from "@/features/onboarding";
+import { TutorIntroForm } from "@/features/onboarding";
 
 export const metadata: Metadata = {
   title: "Tutor intro",
@@ -8,13 +8,5 @@ export const metadata: Metadata = {
 
 /** Route: `/onboarding/tutor/intro` — Backend `PUT /tutors/me/onboarding/intro`. */
 export default function TutorIntroOnboardingPage() {
-  return (
-    <OnboardingShell
-      stepLabel="Tutor profile · Step 1 of 3"
-      title="Introduce yourself"
-      subtitle="Add a short about section and intro video so students know who you are."
-    >
-      <TutorIntroForm />
-    </OnboardingShell>
-  );
+  return <TutorIntroForm />;
 }
