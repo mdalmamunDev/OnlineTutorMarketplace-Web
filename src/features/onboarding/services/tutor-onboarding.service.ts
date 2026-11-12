@@ -1,11 +1,31 @@
 import { authApiRequest, authService, getAccessToken } from "@/features/auth";
 import { apiRequestEnvelope } from "@/lib/http/api-client";
 import { uploadFile } from "@/lib/http/upload-client";
+import { store } from "@/store";
+import {
+  clearTutorProfile,
+  setTutorProfile,
+  tutorProfileError,
+  tutorProfileLoading,
+} from "@/store/tutor-profile-slice";
 import type { Result } from "@/types/common";
 import type { TutorExperience, TutorMode } from "../data/tutor-expertise-options";
 import type { AvailabilitySlotInput, ServiceMode } from "../data/tutor-service-options";
+import type {
+  CatalogOption,
+  MyTutorProfileResponse,
+  TutorAvailabilitySnapshot,
+  TutorServiceSnapshot,
+} from "../types";
 
 export const CATALOG_PAGE_SIZE = 20;
+
+export type {
+  CatalogOption,
+  MyTutorProfileResponse,
+  TutorAvailabilitySnapshot,
+  TutorServiceSnapshot,
+} from "../types";
 
 export interface TutorIntroInput {
   name?: string;
@@ -20,12 +40,6 @@ export interface TutorExpertiseInput {
   examIds?: number[];
 }
 
-export interface CatalogOption {
-  id: number;
-  name: string;
-  code?: string;
-}
-
 export interface TutorProfileSnapshot {
   introSubmitted?: boolean;
   expertiseSubmitted?: boolean;
@@ -34,6 +48,234 @@ export interface TutorProfileSnapshot {
   introVideo?: string | null;
   mode?: string | null;
   experience?: string | null;
+}
+
+function asCatalogOptions(rows: unknown): CatalogOption[] {
+  if (!Array.isArray(rows)) {
+    return [];
+  }
+  return rows.flatMap((row) => {
+    if (typeof row !== "object" || row === null) {
+      return [];
+    }
+    const item = row as Record<string, unknown>;
+    if (typeof item.id !== "number" || typeof item.name !== "string") {
+      return [];
+    }
+    return [
+      {
+        id: item.id,
+        name: item.name,
+        code: typeof item.code === "string" ? item.code : undefined,
+      },
+    ];
+  });
+}
+
+function asServices(rows: unknown): TutorServiceSnapshot[] {
+  if (!Array.isArray(rows)) {
+    return [];
+  }
+  return rows.flatMap((row) => {
+    if (typeof row !== "object" || row === null) {
+      return [];
+    }
+    const item = row as Record<string, unknown>;
+    if (
+      typeof item.id !== "number" ||
+      typeof item.title !== "string" ||
+      typeof item.mode !== "string" ||
+      typeof item.durationHours !== "number"
+    ) {
+      return [];
+    }
+    const price = item.pricePerHour;
+    if (typeof price !== "string" && typeof price !== "number") {
+      return [];
+    }
+    return [
+      {
+        id: item.id,
+        title: item.title,
+        description: typeof item.description === "string" ? item.description : null,
+        mode: item.mode,
+        durationHours: item.durationHours,
+        pricePerHour: price,
+      },
+    ];
+  });
+}
+
+function asAvailability(rows: unknown): TutorAvailabilitySnapshot[] {
+  if (!Array.isArray(rows)) {
+    return [];
+  }
+  return rows.flatMap((row) => {
+    if (typeof row !== "object" || row === null) {
+      return [];
+    }
+    const item = row as Record<string, unknown>;
+    if (
+      typeof item.weekday !== "string" ||
+      typeof item.startTime !== "string" ||
+      typeof item.endTime !== "string"
+    ) {
+      return [];
+    }
+    return [
+      {
+        weekday: item.weekday,
+        startTime: item.startTime,
+        endTime: item.endTime,
+      },
+    ];
+  });
+}
+
+function parseMyTutorProfile(raw: unknown): Result<MyTutorProfileResponse> {
+  if (typeof raw !== "object" || raw === null) {
+    return {
+      ok: false,
+      error: {
+        status: 0,
+        code: "invalid_response",
+        message: "Tutor profile response was empty.",
+      },
+    };
+  }
+
+  const envelope = raw as Record<string, unknown>;
+  const userRaw = envelope.user;
+  const profileRaw = envelope.profile;
+
+  if (typeof userRaw !== "object" || userRaw === null) {
+    return {
+      ok: false,
+      error: {
+        status: 0,
+        code: "invalid_response",
+        message: "Tutor profile response was missing the user.",
+      },
+    };
+  }
+
+  const user = userRaw as Record<string, unknown>;
+  if (typeof user.id !== "number" || typeof user.name !== "string") {
+    return {
+      ok: false,
+      error: {
+        status: 0,
+        code: "invalid_response",
+        message: "Tutor profile user fields were invalid.",
+      },
+    };
+  }
+
+  let profile: MyTutorProfileResponse["profile"] = null;
+  if (typeof profileRaw === "object" && profileRaw !== null) {
+    const p = profileRaw as Record<string, unknown>;
+    profile = {
+      about: typeof p.about === "string" ? p.about : null,
+      introVideo: typeof p.introVideo === "string" ? p.introVideo : null,
+      mode: typeof p.mode === "string" ? p.mode : null,
+      experience: typeof p.experience === "string" ? p.experience : null,
+      introSubmitted: p.introSubmitted === true,
+      expertiseSubmitted: p.expertiseSubmitted === true,
+      firstServiceCreated: p.firstServiceCreated === true,
+      subjects: asCatalogOptions(p.subjects),
+      exams: asCatalogOptions(p.exams),
+      services: asServices(p.services),
+      availability: asAvailability(p.availability),
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      user: {
+        id: user.id,
+        name: user.name,
+        profileImage:
+          typeof user.profileImage === "string" ? user.profileImage : null,
+        emailVerified: user.emailVerified === true,
+      },
+      profile,
+    },
+  };
+}
+
+function currentAuthUserId(): number | null {
+  return store.getState().auth.user?.id ?? null;
+}
+
+/** Drop the Redux me-profile cache after a write (Backend Redis is invalidated server-side). */
+export function invalidateMyTutorProfileCache(): void {
+  store.dispatch(clearTutorProfile());
+}
+
+export interface FetchMyTutorProfileOptions {
+  /** Bypass Redux and hit the network (e.g. after a write). */
+  force?: boolean;
+}
+
+/**
+ * `GET /tutors/me/profile` — serves from Redux when warm, otherwise fetches
+ * and stores the result. Backend may also serve from Redis (`extra.cached`).
+ */
+export async function fetchMyTutorProfile(
+  options: FetchMyTutorProfileOptions = {},
+): Promise<Result<MyTutorProfileResponse>> {
+  const userId = currentAuthUserId();
+  if (userId === null) {
+    return {
+      ok: false,
+      error: {
+        status: 401,
+        code: "unauthenticated",
+        message: "Sign in to load your tutor profile.",
+      },
+    };
+  }
+
+  const cached = store.getState().tutorProfile;
+  if (
+    !options.force &&
+    cached.status === "ready" &&
+    cached.userId === userId &&
+    cached.data
+  ) {
+    return { ok: true, data: cached.data };
+  }
+
+  store.dispatch(tutorProfileLoading({ userId }));
+
+  const result = await authApiRequest<unknown>("/tutors/me/profile", {
+    method: "GET",
+  });
+
+  if (!result.ok) {
+    store.dispatch(
+      tutorProfileError({ userId, message: result.error.message }),
+    );
+    return result;
+  }
+
+  const parsed = parseMyTutorProfile(result.data);
+  if (!parsed.ok) {
+    store.dispatch(
+      tutorProfileError({ userId, message: parsed.error.message }),
+    );
+    return parsed;
+  }
+
+  store.dispatch(
+    setTutorProfile({
+      userId,
+      data: parsed.data,
+    }),
+  );
+
+  return parsed;
 }
 
 async function uploadAuthenticatedFile(
@@ -61,20 +303,34 @@ async function uploadAuthenticatedFile(
 export async function saveTutorIntro(
   input: TutorIntroInput,
 ): Promise<Result<TutorProfileSnapshot>> {
-  return authApiRequest<TutorProfileSnapshot>("/tutors/me/onboarding/intro", {
-    method: "PUT",
-    body: input,
-  });
+  const result = await authApiRequest<TutorProfileSnapshot>(
+    "/tutors/me/onboarding/intro",
+    {
+      method: "PUT",
+      body: input,
+    },
+  );
+  if (result.ok) {
+    invalidateMyTutorProfileCache();
+  }
+  return result;
 }
 
 /** `PUT /tutors/me/onboarding/expertise` */
 export async function saveTutorExpertise(
   input: TutorExpertiseInput,
 ): Promise<Result<TutorProfileSnapshot>> {
-  return authApiRequest<TutorProfileSnapshot>("/tutors/me/onboarding/expertise", {
-    method: "PUT",
-    body: input,
-  });
+  const result = await authApiRequest<TutorProfileSnapshot>(
+    "/tutors/me/onboarding/expertise",
+    {
+      method: "PUT",
+      body: input,
+    },
+  );
+  if (result.ok) {
+    invalidateMyTutorProfileCache();
+  }
+  return result;
 }
 
 export type CatalogKind = "subjects" | "exams";
@@ -165,10 +421,14 @@ export async function fetchCatalogPage(
 export async function saveTutorProfileImage(
   profileImage: string,
 ): Promise<Result<unknown>> {
-  return authApiRequest("/user/profile", {
+  const result = await authApiRequest("/user/profile", {
     method: "PUT",
     body: { profileImage },
   });
+  if (result.ok) {
+    invalidateMyTutorProfileCache();
+  }
+  return result;
 }
 
 /** `POST /upload/image` → relative path for `profileImage`. */
@@ -193,18 +453,41 @@ export interface TutorServiceInput {
 export async function createTutorService(
   input: TutorServiceInput,
 ): Promise<Result<unknown>> {
-  return authApiRequest("/tutor-services", {
+  const result = await authApiRequest("/tutor-services", {
     method: "POST",
     body: input,
   });
+  if (result.ok) {
+    invalidateMyTutorProfileCache();
+  }
+  return result;
+}
+
+/** `PUT /tutor-services/:id` — update an existing service when revisiting step 3. */
+export async function updateTutorService(
+  serviceId: number,
+  input: TutorServiceInput,
+): Promise<Result<unknown>> {
+  const result = await authApiRequest(`/tutor-services/${serviceId}`, {
+    method: "PUT",
+    body: input,
+  });
+  if (result.ok) {
+    invalidateMyTutorProfileCache();
+  }
+  return result;
 }
 
 /** `PUT /availability/mine` — replace weekly availability slots. */
 export async function saveTutorAvailability(
   slots: AvailabilitySlotInput[],
 ): Promise<Result<unknown>> {
-  return authApiRequest("/availability/mine", {
+  const result = await authApiRequest("/availability/mine", {
     method: "PUT",
     body: { slots },
   });
+  if (result.ok) {
+    invalidateMyTutorProfileCache();
+  }
+  return result;
 }

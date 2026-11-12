@@ -3,10 +3,12 @@ import { apiRequest } from "@/lib/http/api-client";
 import type { ApiError, Result } from "@/types/common";
 import { normalizeAuthUser } from "../lib/normalize-auth-user";
 import { isUserRole, normalizeUserRoles } from "../lib/role";
+import { store } from "@/store";
 import {
   clearAuthSession,
   getAccessToken,
   getRefreshToken,
+  getStoredAuthUser,
   saveAuthSession,
   saveAuthTokens,
   saveAuthUser,
@@ -318,10 +320,19 @@ export const authService = {
     return resendOtpRequest(input);
   },
   /**
-   * Always calls the real backend `GET /user/profile` and updates Redux.
-   * On `401` / `403` (after one refresh attempt) clears tokens + auth session.
+   * `GET /user/profile` — serves from Redux `auth.user` when warm unless `force`.
+   * Backend may also serve from Redis (`extra.cached`). On `401` / `403`
+   * (after one refresh attempt) clears tokens + auth session.
    */
-  async fetchProfile(): Promise<Result<AuthUser>> {
+  async fetchProfile(options: { force?: boolean } = {}): Promise<Result<AuthUser>> {
+    if (!options.force) {
+      const cached = getStoredAuthUser();
+      const token = store.getState().auth.token;
+      if (cached && token) {
+        return { ok: true, data: cached };
+      }
+    }
+
     const result = await fetchProfileRequest();
     if (result.ok) {
       saveAuthUser(result.data);

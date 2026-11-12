@@ -30,6 +30,7 @@ export function TutorIntroForm(): ReactNode {
     values,
     errors,
     formError,
+    isLoading,
     isSubmitting,
     uploadingKind,
     videoFileName,
@@ -39,14 +40,15 @@ export function TutorIntroForm(): ReactNode {
     handleSubmit,
   } = useTutorIntroForm();
 
-  const busy = isSubmitting || uploadingKind !== null;
+  const busy = isLoading || isSubmitting || uploadingKind !== null;
   const previewUrl = resolveUploadUrl(values.profileImage || null);
 
   return (
     <form noValidate onSubmit={handleSubmit}>
       <TutorOnboardingFrame
-        activeStep={1}
-        title="Introduce yourself"
+        activeStep={3}
+        title="Become a Tutor"
+        subtitle="Add your intro video and about section to continue."
         footer={
           <Button type="submit" size="lg" className="w-full" disabled={busy}>
             {isSubmitting ? (
@@ -61,48 +63,76 @@ export function TutorIntroForm(): ReactNode {
         }
       >
         <div className="flex flex-col gap-5">
+          {isLoading ? (
+            <p className="flex items-center gap-2 text-sm text-muted">
+              <Spinner className="size-4" label="Loading saved intro" />
+              Loading your saved details…
+            </p>
+          ) : null}
           {formError ? <FormAlert message={formError} /> : null}
 
-          <FormField
-            id={FIELD_IDS.profileImage}
-            label="Profile photo"
-            hint="Optional — upload a clear photo students will see on your profile."
-            error={errors.imageFile ?? errors.profileImage}
-          >
-            <div className="flex items-center gap-4">
+          <div className="flex flex-col items-center gap-2">
+            <label
+              className={cn(
+                "relative block size-28 cursor-pointer overflow-hidden rounded-full border border-border bg-surface-muted shadow-sm transition-opacity",
+                "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-500",
+                busy ? "pointer-events-none opacity-70" : "hover:opacity-95",
+              )}
+            >
+              <span className="sr-only">Profile photo</span>
+              <input
+                id={FIELD_IDS.profileImage}
+                name="profileImageFile"
+                type="file"
+                accept="image/*"
+                disabled={busy}
+                aria-describedby={describedBy(
+                  FIELD_IDS.profileImage,
+                  Boolean(errors.imageFile ?? errors.profileImage),
+                  true,
+                )}
+                onChange={(event) => {
+                  const file = event.target.files?.[0] ?? null;
+                  void handleImageChange(file);
+                }}
+                className="sr-only"
+              />
               {/* eslint-disable-next-line @next/next/no-img-element -- remote upload preview URL */}
               <img
                 src={previewUrl}
                 alt=""
-                className="size-16 shrink-0 rounded-full border border-border object-cover bg-surface-muted"
+                className="size-full object-cover"
               />
-              <div className="min-w-0 flex-1">
-                <input
-                  id={FIELD_IDS.profileImage}
-                  name="profileImageFile"
-                  type="file"
-                  accept="image/*"
-                  disabled={busy}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0] ?? null;
-                    void handleImageChange(file);
-                  }}
-                  className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-brand-700"
-                />
-                {uploadingKind === "image" ? (
-                  <p className="mt-2 flex items-center gap-2 text-sm text-muted">
-                    <Spinner className="size-4" label="Uploading photo" />
-                    Uploading photo…
-                  </p>
-                ) : null}
-              </div>
-            </div>
-          </FormField>
+              <span className="absolute inset-x-0 bottom-0 bg-ink/55 py-1.5 text-center text-xs font-medium text-white">
+                {uploadingKind === "image" ? "Uploading…" : "Change photo"}
+              </span>
+              {uploadingKind === "image" ? (
+                <span className="absolute inset-0 flex items-center justify-center bg-surface/50">
+                  <Spinner className="size-6" label="Uploading photo" />
+                </span>
+              ) : null}
+            </label>
+            {errors.imageFile || errors.profileImage ? (
+              <p
+                id={`${FIELD_IDS.profileImage}-error`}
+                role="alert"
+                className="text-center text-sm text-danger"
+              >
+                {errors.imageFile ?? errors.profileImage}
+              </p>
+            ) : (
+              <p
+                id={`${FIELD_IDS.profileImage}-hint`}
+                className="text-center text-sm text-muted"
+              >
+                Optional — tap the photo to upload
+              </p>
+            )}
+          </div>
 
           <FormField
             id={FIELD_IDS.name}
-            label="Display name"
-            hint="Optional — leave blank to keep your current name."
+            label="Full name"
             error={errors.name}
           >
             <TextInput
@@ -119,8 +149,7 @@ export function TutorIntroForm(): ReactNode {
 
           <FormField
             id={FIELD_IDS.about}
-            label="About you"
-            hint="Tell students what you teach and how you help."
+            label="About me"
             error={errors.about}
           >
             <textarea
@@ -136,7 +165,7 @@ export function TutorIntroForm(): ReactNode {
                 "placeholder:text-muted/70 focus:border-brand-500 disabled:cursor-not-allowed disabled:bg-surface-muted",
                 errors.about ? "border-danger" : "border-border-strong",
               )}
-              placeholder="I help students prepare for…"
+              placeholder="Tell students what you teach and how you help..."
             />
           </FormField>
 

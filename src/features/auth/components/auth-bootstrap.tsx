@@ -22,7 +22,7 @@ export function AuthBootstrap({ children }: { children: ReactNode }): ReactNode 
         return;
       }
 
-      await authService.fetchProfile();
+      await authService.fetchProfile({ force: true });
       if (!cancelled) {
         dispatch(setAuthReady());
       }

@@ -17,15 +17,21 @@ export type OnboardingStep =
   | { kind: "tutor"; step: TutorOnboardingStep }
   | { kind: "organization"; step: OrganizationOnboardingStep };
 
-/** Mockup stepper ids 1–4 (verification is reserved, not routed yet). */
-export type TutorStepperStepId = 1 | 2 | 3 | 4;
+/**
+ * Full mockup stepper ids 1–6.
+ * 1–2 are shared (register / email), 3–6 are tutor complete-profile.
+ */
+export type TutorStepperStepId = 1 | 2 | 3 | 4 | 5 | 6;
+
+/** Tutor steps that have routes today (verification is reserved). */
+export type TutorRoutableStepId = 3 | 4 | 5;
 
 type AccountLike = Pick<AuthUser, "roles" | "tutorProfile" | "organization"> | LoggedInAccount;
 
-const TUTOR_STEP_ROUTES: Record<1 | 2 | 3, Route> = {
-  1: ROUTES.onboardingTutorIntro,
-  2: ROUTES.onboardingTutorExpertise,
-  3: ROUTES.onboardingTutorService,
+const TUTOR_STEP_ROUTES: Record<TutorRoutableStepId, Route> = {
+  3: ROUTES.onboardingTutorIntro,
+  4: ROUTES.onboardingTutorExpertise,
+  5: ROUTES.onboardingTutorService,
 };
 
 function tutorFlags(account: AccountLike): TutorOnboardingFlags | null {
@@ -36,21 +42,21 @@ function organizationFlags(account: AccountLike): OrganizationOnboardingFlags | 
   return account.organization ?? null;
 }
 
-/** Maps a tutor onboarding pathname onto the mockup step id (1–3). */
+/** Maps a tutor onboarding pathname onto the mockup step id (3–5). */
 export function tutorStepIdFromPath(
   pathname: string | null | undefined,
-): 1 | 2 | 3 | null {
+): TutorRoutableStepId | null {
   if (!pathname) {
     return null;
   }
   if (pathname === ROUTES.onboardingTutorIntro) {
-    return 1;
+    return 3;
   }
   if (pathname === ROUTES.onboardingTutorExpertise) {
-    return 2;
+    return 4;
   }
   if (pathname === ROUTES.onboardingTutorService) {
-    return 3;
+    return 5;
   }
   return null;
 }
@@ -59,24 +65,24 @@ export function tutorStepIdFromPath(
  * Furthest tutor step the account may open.
  * Completed steps stay reachable so the user can go back via the stepper.
  */
-export function maxReachableTutorStep(account: AccountLike): 1 | 2 | 3 {
+export function maxReachableTutorStep(account: AccountLike): TutorRoutableStepId {
   if (!account.roles.includes("tutor")) {
-    return 1;
+    return 3;
   }
 
   const tutor = tutorFlags(account);
   if (!tutor?.introSubmitted) {
-    return 1;
+    return 3;
   }
   if (!tutor.expertiseSubmitted) {
-    return 2;
+    return 4;
   }
-  return 3;
+  return 5;
 }
 
-/** Route for a clickable tutor stepper tab (verification has no page yet). */
+/** Route for a clickable tutor stepper tab (shared + verification have no back-nav). */
 export function tutorStepRoute(stepId: TutorStepperStepId): Route | null {
-  if (stepId === 4) {
+  if (stepId === 1 || stepId === 2 || stepId === 6) {
     return null;
   }
   return TUTOR_STEP_ROUTES[stepId];

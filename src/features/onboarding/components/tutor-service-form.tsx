@@ -32,6 +32,7 @@ export function TutorServiceForm(): ReactNode {
     values,
     errors,
     formError,
+    isLoading,
     isSubmitting,
     setField,
     toggleDay,
@@ -42,10 +43,15 @@ export function TutorServiceForm(): ReactNode {
   return (
     <form noValidate onSubmit={handleSubmit}>
       <TutorOnboardingFrame
-        activeStep={3}
+        activeStep={5}
         title="Services & Availability"
         footer={
-          <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            disabled={isLoading || isSubmitting}
+          >
             {isSubmitting ? (
               <>
                 <Spinner className="text-white" label="Saving service" />
@@ -58,6 +64,12 @@ export function TutorServiceForm(): ReactNode {
         }
       >
         <div className="flex flex-col gap-7">
+          {isLoading ? (
+            <p className="flex items-center gap-2 text-sm text-muted">
+              <Spinner className="size-4" label="Loading saved service" />
+              Loading your saved service…
+            </p>
+          ) : null}
           {formError ? <FormAlert message={formError} /> : null}
 
           <FormField id={FIELD_IDS.title} label="Service title" error={errors.title}>

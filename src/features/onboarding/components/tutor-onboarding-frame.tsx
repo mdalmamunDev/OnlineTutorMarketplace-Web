@@ -6,6 +6,7 @@ import { TutorOnboardingStepper } from "./tutor-onboarding-stepper";
 interface TutorOnboardingFrameProps {
   activeStep: TutorOnboardingStepId;
   title: string;
+  subtitle: string;
   /** Fields inside the white card. */
   children: ReactNode;
   /** Primary action rendered under the card (e.g. Continue). */
@@ -18,6 +19,7 @@ interface TutorOnboardingFrameProps {
 export function TutorOnboardingFrame({
   activeStep,
   title,
+  subtitle,
   children,
   footer,
 }: TutorOnboardingFrameProps): ReactNode {
@@ -25,11 +27,12 @@ export function TutorOnboardingFrame({
     <main className="relative flex flex-1 flex-col items-center px-4 py-8 sm:px-6 sm:py-12">
       <div className="flex w-full max-w-[44rem] flex-col gap-6 sm:gap-8">
         <TutorOnboardingStepper activeStep={activeStep} />
-
-        <h1 className="text-center font-display text-3xl font-bold tracking-tight text-ink sm:text-[2rem]">
-          {title}
-        </h1>
-
+        <div className="">
+          <h1 className="font-display text-3xltracking-tight text-ink sm:text-[3rem]">
+            {title}
+          </h1>
+          <p className="text-sm text-muted sm:text-base">{subtitle}</p>
+        </div>
         <SurfaceCard className="px-5 py-6 sm:px-8 sm:py-8">{children}</SurfaceCard>
 
         {footer ? <div className="w-full">{footer}</div> : null}

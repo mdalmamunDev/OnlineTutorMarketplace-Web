@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { Route } from "next";
 import { authService, nextOnboardingStep, onboardingRoute } from "@/features/auth";
@@ -15,7 +15,9 @@ import {
 } from "../data/tutor-service-options";
 import {
   createTutorService,
+  fetchMyTutorProfile,
   saveTutorAvailability,
+  updateTutorService,
 } from "../services/tutor-onboarding.service";
 
 export interface DayAvailability {
@@ -42,6 +44,7 @@ export interface UseTutorServiceFormResult {
   errors: TutorServiceFormErrors;
   status: AsyncStatus;
   formError: string | null;
+  isLoading: boolean;
   isSubmitting: boolean;
   setField: <K extends keyof Omit<TutorServiceFormValues, "days">>(
     field: K,
@@ -68,6 +71,35 @@ function emptyDays(): Record<Weekday, DayAvailability> {
     sat: { ...DEFAULT_DAY },
     sun: { ...DEFAULT_DAY },
   };
+}
+
+function toHhMm(value: string): string {
+  return value.slice(0, 5);
+}
+
+function asServiceMode(value: string | null | undefined): ServiceMode | "" {
+  if (value && (SERVICE_MODES as readonly string[]).includes(value)) {
+    return value as ServiceMode;
+  }
+  return "";
+}
+
+function daysFromAvailability(
+  slots: { weekday: string; startTime: string; endTime: string }[],
+): Record<Weekday, DayAvailability> {
+  const days = emptyDays();
+  for (const slot of slots) {
+    if (!(WEEKDAYS as readonly string[]).includes(slot.weekday)) {
+      continue;
+    }
+    const day = slot.weekday as Weekday;
+    days[day] = {
+      enabled: true,
+      startTime: toHhMm(slot.startTime),
+      endTime: toHhMm(slot.endTime),
+    };
+  }
+  return days;
 }
 
 function validate(values: TutorServiceFormValues): TutorServiceFormErrors {
@@ -120,7 +152,8 @@ function toSlots(values: TutorServiceFormValues): AvailabilitySlotInput[] {
 }
 
 /**
- * Tutor onboarding step 3 — create first service + optional weekly availability.
+ * Tutor onboarding step 3 — create/update first service + optional weekly availability.
+ * Prefills from `GET /tutors/me/profile`.
  */
 export function useTutorServiceForm(): UseTutorServiceFormResult {
   const router = useRouter();
@@ -132,9 +165,51 @@ export function useTutorServiceForm(): UseTutorServiceFormResult {
     pricePerHour: "",
     days: emptyDays(),
   });
+  const [existingServiceId, setExistingServiceId] = useState<number | null>(null);
   const [errors, setErrors] = useState<TutorServiceFormErrors>({});
   const [status, setStatus] = useState<AsyncStatus>("idle");
   const [formError, setFormError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      setIsLoading(true);
+      const result = await fetchMyTutorProfile();
+      if (cancelled) {
+        return;
+      }
+
+      if (result.ok && result.data.profile) {
+        const profile = result.data.profile;
+        const service = profile.services?.[0];
+        if (service) {
+          setExistingServiceId(service.id);
+          setValues({
+            title: service.title,
+            description: service.description?.trim() || "",
+            mode: asServiceMode(service.mode),
+            durationHours: String(service.durationHours || 1),
+            pricePerHour: String(service.pricePerHour ?? ""),
+            days: daysFromAvailability(profile.availability ?? []),
+          });
+        } else if ((profile.availability?.length ?? 0) > 0) {
+          setValues((current) => ({
+            ...current,
+            days: daysFromAvailability(profile.availability ?? []),
+          }));
+        }
+      }
+
+      setIsLoading(false);
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const setField = useCallback(
     <K extends keyof Omit<TutorServiceFormValues, "days">>(
@@ -211,7 +286,7 @@ export function useTutorServiceForm(): UseTutorServiceFormResult {
       setStatus("pending");
       setFormError(null);
 
-      const serviceResult = await createTutorService({
+      const payload = {
         title: values.title.trim(),
         mode: values.mode as ServiceMode,
         durationHours: Number(values.durationHours),
@@ -219,7 +294,11 @@ export function useTutorServiceForm(): UseTutorServiceFormResult {
         ...(values.description.trim()
           ? { description: values.description.trim() }
           : {}),
-      });
+      };
+
+      const serviceResult = existingServiceId
+        ? await updateTutorService(existingServiceId, payload)
+        : await createTutorService(payload);
 
       if (!serviceResult.ok) {
         setStatus("error");
@@ -228,18 +307,17 @@ export function useTutorServiceForm(): UseTutorServiceFormResult {
       }
 
       const slots = toSlots(values);
-      if (slots.length > 0) {
+      if (slots.length > 0 || existingServiceId !== null) {
         const availabilityResult = await saveTutorAvailability(slots);
         if (!availabilityResult.ok) {
           setStatus("error");
           setFormError(
             `Service saved, but availability failed: ${availabilityResult.error.message}`,
           );
-          // Still refresh + continue — firstServiceCreated is already true.
         }
       }
 
-      const profile = await authService.fetchProfile();
+      const profile = await authService.fetchProfile({ force: true });
       setStatus("success");
 
       if (profile.ok) {
@@ -252,7 +330,7 @@ export function useTutorServiceForm(): UseTutorServiceFormResult {
 
       router.replace(ROUTES.dashboard("tutor"));
     },
-    [router, values],
+    [existingServiceId, router, values],
   );
 
   return {
@@ -260,6 +338,7 @@ export function useTutorServiceForm(): UseTutorServiceFormResult {
     errors,
     status,
     formError,
+    isLoading,
     isSubmitting: status === "pending",
     setField,
     toggleDay,

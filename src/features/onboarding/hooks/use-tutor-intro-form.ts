@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { Route } from "next";
 import {
@@ -12,6 +12,7 @@ import {
 import { ROUTES } from "@/config";
 import type { AsyncStatus } from "@/types/common";
 import {
+  fetchMyTutorProfile,
   saveTutorIntro,
   saveTutorProfileImage,
   uploadIntroVideo,
@@ -36,6 +37,7 @@ export interface UseTutorIntroFormResult {
   errors: TutorIntroFormErrors;
   status: AsyncStatus;
   formError: string | null;
+  isLoading: boolean;
   isSubmitting: boolean;
   uploadingKind: TutorIntroUploadKind;
   videoFileName: string | null;
@@ -73,7 +75,7 @@ function validate(values: TutorIntroFormValues): TutorIntroFormErrors {
 
 /**
  * Tutor onboarding step 1 — profile image (`PUT /user/profile`) +
- * `PUT /tutors/me/onboarding/intro`.
+ * `PUT /tutors/me/onboarding/intro`. Prefills from `GET /tutors/me/profile`.
  */
 export function useTutorIntroForm(): UseTutorIntroFormResult {
   const router = useRouter();
@@ -87,8 +89,41 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
   const [errors, setErrors] = useState<TutorIntroFormErrors>({});
   const [status, setStatus] = useState<AsyncStatus>("idle");
   const [formError, setFormError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [uploadingKind, setUploadingKind] = useState<TutorIntroUploadKind>(null);
   const [videoFileName, setVideoFileName] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      setIsLoading(true);
+      const result = await fetchMyTutorProfile();
+      if (cancelled) {
+        return;
+      }
+
+      if (result.ok) {
+        const { user, profile } = result.data;
+        setValues({
+          name: user.name || session?.name || "",
+          about: profile?.about?.trim() || "",
+          introVideo: profile?.introVideo?.trim() || "",
+          profileImage: user.profileImage?.trim() || session?.profileImage || "",
+        });
+        if (profile?.introVideo?.trim()) {
+          setVideoFileName(profile.introVideo.trim().split("/").pop() ?? null);
+        }
+      }
+
+      setIsLoading(false);
+    }
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.name, session?.profileImage]);
 
   const setField = useCallback(
     <K extends keyof TutorIntroFormValues>(field: K, value: TutorIntroFormValues[K]) => {
@@ -201,7 +236,7 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
         return;
       }
 
-      const profile = await authService.fetchProfile();
+      const profile = await authService.fetchProfile({ force: true });
       setStatus("success");
 
       if (profile.ok) {
@@ -222,6 +257,7 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
     errors,
     status,
     formError,
+    isLoading,
     isSubmitting: status === "pending",
     uploadingKind,
     videoFileName,

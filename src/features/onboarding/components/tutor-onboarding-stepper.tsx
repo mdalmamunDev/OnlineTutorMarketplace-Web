@@ -13,49 +13,112 @@ interface TutorOnboardingStepperProps {
   activeStep: TutorOnboardingStepId;
 }
 
-/** Horizontal pill stepper — previous / current-max steps are links. */
+/** Horizontal progress stepper — tutor steps stay filled by furthest reach. */
 export function TutorOnboardingStepper({
   activeStep,
 }: TutorOnboardingStepperProps): ReactNode {
   const { session } = useAuthSession();
-  const maxReachable = session ? maxReachableTutorStep(session) : 1;
+  /** Furthest tutor step unlocked; shared steps 1–2 are always behind this. */
+  const maxReachable = session ? maxReachableTutorStep(session) : 3;
+  const progressStep = Math.max(activeStep, maxReachable);
+  const totalSteps = TUTOR_ONBOARDING_STEPS.length;
+  const progressRatio =
+    totalSteps > 1 ? (progressStep - 1) / (totalSteps - 1) : 0;
 
   return (
-    <nav aria-label="Tutor onboarding progress" className="w-full">
-      <ol className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-        {TUTOR_ONBOARDING_STEPS.map((step) => {
+    <nav aria-label="Tutor onboarding progress" className="relative w-full">
+      <div
+        aria-hidden
+        className="absolute top-4 right-4 left-4 h-0.5 bg-border"
+      />
+      <div
+        aria-hidden
+        className="absolute top-4 left-4 h-0.5 bg-brand-500 transition-[width] duration-300 ease-out"
+        style={{ width: `calc((100% - 2rem) * ${progressRatio})` }}
+      />
+
+      <ol className="relative flex w-full justify-between">
+        {TUTOR_ONBOARDING_STEPS.map((step, index) => {
           const active = step.id === activeStep;
+          const completed = step.id < progressStep;
+          const reached = step.id <= progressStep;
           const href = tutorStepRoute(step.id);
           const clickable =
             href !== null && step.id <= maxReachable && step.id !== activeStep;
+          const isFirst = index === 0;
+          const isLast = index === totalSteps - 1;
 
-          const className = cn(
-            "inline-flex h-10 items-center rounded-full px-4 text-sm font-medium transition-colors sm:px-5",
-            active
+          const markerClass = cn(
+            "relative z-10 flex size-8 items-center justify-center rounded-full text-sm font-semibold transition-colors",
+            reached
               ? "bg-brand-500 text-white shadow-sm"
-              : clickable
-                ? "border border-border bg-surface text-body hover:border-brand-300 hover:text-brand-700"
-                : "border border-border bg-surface text-muted",
+              : "border-2 border-border bg-surface text-muted",
+            active && "ring-4 ring-brand-100",
+          );
+
+          const labelClass = cn(
+            "mt-2 max-w-[4.5rem] text-xs font-medium sm:max-w-none sm:text-sm",
+            isFirst ? "text-left" : isLast ? "text-right" : "text-center",
+            active ? "text-brand-700" : reached ? "text-body" : "text-muted",
+          );
+
+          const alignClass = isFirst
+            ? "items-start"
+            : isLast
+              ? "items-end"
+              : "items-center";
+
+          const content = (
+            <>
+              <span className={markerClass}>
+                {completed && !active ? (
+                  <CheckIcon className="size-4" />
+                ) : (
+                  step.id
+                )}
+              </span>
+              <span className={labelClass}>{step.label}</span>
+            </>
           );
 
           return (
-            <li key={step.id}>
+            <li key={step.id} className={cn("flex flex-col", alignClass)}>
               {clickable && href ? (
-                <Link href={href} className={className}>
-                  {step.label}
+                <Link
+                  href={href}
+                  className={cn(
+                    "relative z-10 flex flex-col rounded-tile outline-offset-4 transition-opacity hover:opacity-90",
+                    alignClass,
+                  )}
+                >
+                  {content}
                 </Link>
               ) : (
-                <span
+                <div
                   aria-current={active ? "step" : undefined}
-                  className={className}
+                  className={cn("relative z-10 flex flex-col", alignClass)}
                 >
-                  {step.label}
-                </span>
+                  {content}
+                </div>
               )}
             </li>
           );
         })}
       </ol>
     </nav>
+  );
+}
+
+function CheckIcon({ className }: { className?: string }): ReactNode {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden className={className}>
+      <path
+        d="M3.5 8.5 6.5 11.5 12.5 4.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

@@ -21,6 +21,7 @@ export function TutorExpertiseForm(): ReactNode {
     values,
     errors,
     formError,
+    isLoading,
     isSubmitting,
     setMode,
     setExperience,
@@ -32,10 +33,15 @@ export function TutorExpertiseForm(): ReactNode {
   return (
     <form noValidate onSubmit={handleSubmit}>
       <TutorOnboardingFrame
-        activeStep={2}
+        activeStep={4}
         title="Your Expertise"
         footer={
-          <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            disabled={isLoading || isSubmitting}
+          >
             {isSubmitting ? (
               <>
                 <Spinner className="text-white" label="Saving expertise" />
@@ -48,6 +54,12 @@ export function TutorExpertiseForm(): ReactNode {
         }
       >
         <div className="flex flex-col gap-7">
+          {isLoading ? (
+            <p className="flex items-center gap-2 text-sm text-muted">
+              <Spinner className="size-4" label="Loading saved expertise" />
+              Loading your saved expertise…
+            </p>
+          ) : null}
           {formError ? <FormAlert message={formError} /> : null}
 
           <SearchableMultiSelect
