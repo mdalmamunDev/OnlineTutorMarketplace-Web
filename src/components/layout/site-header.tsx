@@ -1,11 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { ChevronDownIcon, MenuIcon } from "@/components/icons";
-import { appConfig, PRIMARY_NAV, ROUTES, SWITCH_ROLE_LINK } from "@/config";
+import { MenuIcon } from "@/components/icons";
+import { appConfig, PRIMARY_NAV, ROUTES } from "@/config";
 import { cn } from "@/lib/utils";
 import { Container } from "./container";
 import { LogoLg } from "../ui/logo";
@@ -25,21 +24,34 @@ function isActiveRoute(
   return href === pathname || pathname.startsWith(`${href}/`);
 }
 
+interface SiteHeaderProps {
+  /**
+   * Right-side account controls for desktop / tablet (sign-in buttons or the
+   * logged-in avatar cluster). Provided by the marketing layout so this file
+   * never imports from `features/`.
+   */
+  desktopActions?: ReactNode;
+  /**
+   * Extra mobile-menu rows for account actions (sign-in links or dashboard).
+   * Rendered after the primary nav items inside the disclosure panel.
+   */
+  mobileAccountItem?: ReactNode;
+}
+
 /**
  * Responsive marketing site header.
  *
  * Desktop:
  * - Logo
  * - Center navigation
- * - Role switcher
- * - Student avatar
+ * - Account actions (slot)
  *
  * Mobile / Tablet:
  * - Logo
- * - Role switcher when space allows
+ * - Account actions when space allows
  * - Menu button
  */
-export function SiteHeader(): ReactNode {
+export function SiteHeader({ desktopActions, mobileAccountItem }: SiteHeaderProps = {}): ReactNode {
   const pathname = usePathname();
 
   return (
@@ -53,28 +65,15 @@ export function SiteHeader(): ReactNode {
         )}
       >
         {/* Logo */}
-        <Link
-          href={ROUTES.home}
-          aria-label={appConfig.name}
-          className="min-w-0 shrink-0"
-        >
-          <LogoLg
-            priority
-            className="w-[6.5rem] sm:w-[7.5rem] lg:w-[10rem]"
-          />
+        <Link href={ROUTES.home} aria-label={appConfig.name} className="min-w-0 shrink-0">
+          <LogoLg priority className="w-[6.5rem] sm:w-[7.5rem] lg:w-[10rem]" />
         </Link>
 
         {/* Desktop Navigation */}
-        <nav
-          aria-label="Main"
-          className="hidden min-w-0 flex-1 justify-center lg:flex"
-        >
-          <ul className="flex items-center gap-5 xl:gap-7 text-sm xl:text-[0.9375rem] text-body">
+        <nav aria-label="Main" className="hidden min-w-0 flex-1 justify-center lg:flex">
+          <ul className="flex items-center gap-5 text-sm text-body xl:gap-7 xl:text-[0.9375rem]">
             {PRIMARY_NAV.map((item) => {
-              const href =
-                typeof item.href === "string"
-                  ? item.href
-                  : item.href.pathname;
+              const href = typeof item.href === "string" ? item.href : item.href.pathname;
 
               const isActive = isActiveRoute(href, pathname);
 
@@ -84,9 +83,7 @@ export function SiteHeader(): ReactNode {
                     href={item.href}
                     className={cn(
                       "whitespace-nowrap transition-colors hover:text-brand-600",
-                      isActive
-                        ? "font-semibold text-brand-600"
-                        : "text-body",
+                      isActive ? "font-semibold text-brand-600" : "text-body",
                     )}
                   >
                     {item.label}
@@ -99,52 +96,7 @@ export function SiteHeader(): ReactNode {
 
         {/* Right Actions */}
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3 lg:ml-0 lg:gap-4">
-          {/* Switch Role */}
-          <Link
-            href={SWITCH_ROLE_LINK.href}
-            className={cn(
-              "items-center gap-2 whitespace-nowrap",
-              "text-sm xl:text-[0.9375rem]",
-              "transition-colors hover:text-brand-700",
-              "hidden sm:flex",
-              "lg:flex",
-            )}
-          >
-            <Image
-              src="/icons/user-switch.svg"
-              alt=""
-              width={26}
-              height={26}
-              className="size-6 xl:size-[26px]"
-            />
-
-            <span className="hidden md:inline">
-              {SWITCH_ROLE_LINK.label}
-            </span>
-          </Link>
-
-          {/* Student Dashboard */}
-          <Link
-            href={ROUTES.dashboard("student")}
-            aria-label="Open student dashboard"
-            className={cn(
-              "hidden lg:flex",
-              "items-center gap-1",
-              "rounded-full border border-border bg-surface",
-              "p-1 pr-1.5",
-              "transition-colors hover:border-brand-300",
-            )}
-          >
-            <Image
-              src="/images/home/avatar-student.jpg"
-              alt=""
-              width={40}
-              height={40}
-              className="size-10 rounded-full object-cover"
-            />
-
-            <ChevronDownIcon className="size-5 text-muted" />
-          </Link>
+          {desktopActions}
 
           {/* Mobile / Tablet Menu */}
           <details className="group relative lg:hidden">
@@ -185,9 +137,7 @@ export function SiteHeader(): ReactNode {
                         "text-sm sm:text-base",
                         "transition-colors",
                         "hover:bg-surface-muted hover:text-brand-600",
-                        pathname === ROUTES.home
-                          ? "font-semibold text-brand-600"
-                          : "text-body",
+                        pathname === ROUTES.home ? "font-semibold text-brand-600" : "text-body",
                       )}
                     >
                       Home
@@ -195,10 +145,7 @@ export function SiteHeader(): ReactNode {
                   </li>
 
                   {PRIMARY_NAV.map((item) => {
-                    const href =
-                      typeof item.href === "string"
-                        ? item.href
-                        : item.href.pathname;
+                    const href = typeof item.href === "string" ? item.href : item.href.pathname;
 
                     const isActive = isActiveRoute(href, pathname);
 
@@ -212,9 +159,7 @@ export function SiteHeader(): ReactNode {
                             "text-sm sm:text-base",
                             "transition-colors",
                             "hover:bg-surface-muted hover:text-brand-600",
-                            isActive
-                              ? "font-semibold text-brand-600"
-                              : "text-body",
+                            isActive ? "font-semibold text-brand-600" : "text-body",
                           )}
                         >
                           {item.label}
@@ -223,41 +168,7 @@ export function SiteHeader(): ReactNode {
                     );
                   })}
 
-                  {/* Mobile Role Switch */}
-                  <li className="mt-1 border-t border-border pt-1 sm:hidden">
-                    <Link
-                      href={SWITCH_ROLE_LINK.href}
-                      className="flex items-center gap-2 rounded-control px-3 py-2.5 text-sm text-body transition-colors hover:bg-surface-muted hover:text-brand-600"
-                    >
-                      <Image
-                        src="/icons/user-switch.svg"
-                        alt=""
-                        width={24}
-                        height={24}
-                        className="size-6"
-                      />
-
-                      {SWITCH_ROLE_LINK.label}
-                    </Link>
-                  </li>
-
-                  {/* Mobile Dashboard */}
-                  <li className="border-t border-border pt-1 lg:hidden">
-                    <Link
-                      href={ROUTES.dashboard("student")}
-                      className="flex items-center gap-3 rounded-control px-3 py-2.5 text-sm text-body transition-colors hover:bg-surface-muted hover:text-brand-600"
-                    >
-                      <Image
-                        src="/images/home/avatar-student.jpg"
-                        alt=""
-                        width={32}
-                        height={32}
-                        className="size-8 rounded-full object-cover"
-                      />
-
-                      <span>Student Dashboard</span>
-                    </Link>
-                  </li>
+                  {mobileAccountItem}
                 </ul>
               </nav>
             </div>

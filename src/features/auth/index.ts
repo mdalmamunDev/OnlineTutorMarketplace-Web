@@ -5,12 +5,21 @@
  * folders - so the structure inside this feature stays free to change.
  */
 export { AuthCard } from "./components/auth-card";
+export { HeaderAuthActions } from "./components/header-auth-actions";
 export { LoginForm } from "./components/login-form";
+export { LogoutButton } from "./components/logout-button";
 export { RegisterForm } from "./components/register-form";
 export { RoleSelector } from "./components/role-selector";
 export { type RoleOption } from "./data/role-options";
 export { isUserRole, parseUserRole } from "./lib/role";
+export { authApiRequest } from "./lib/auth-request";
 export { loginDestination, registerDestination } from "./lib/redirect";
+export {
+  clearAuthSession,
+  getAccessToken,
+  getAuthSession,
+  getRefreshToken,
+} from "./lib/session";
 export { authService } from "./services/auth.service";
 export {
   EMPTY_LOGIN_FORM,
@@ -39,6 +48,8 @@ export {
 } from "./schemas/register.schema";
 export {
   USER_ROLES,
+  type AuthTokens,
+  type AuthUser,
   type LoggedInAccount,
   type LoginAccountInput,
   type LoginFormErrors,

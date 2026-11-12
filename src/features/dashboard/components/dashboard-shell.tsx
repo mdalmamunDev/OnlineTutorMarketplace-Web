@@ -11,10 +11,12 @@ import { SidebarContent } from "./dashboard-sidebar";
 interface DashboardShellProps {
   role: DashboardRole;
   children: ReactNode;
+  /** Rendered at the bottom of the sidebar (desktop + mobile drawer). */
+  sidebarFooter?: ReactNode;
 }
 
 /** Shared responsive shell for every dashboard role. */
-export function DashboardShell({ role, children }: DashboardShellProps): ReactNode {
+export function DashboardShell({ role, children, sidebarFooter }: DashboardShellProps): ReactNode {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
   const sectionSlug = pathname?.split("/").pop() ?? "";
@@ -44,7 +46,7 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
   return (
     <div className="min-h-screen bg-page text-ink">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border bg-surface lg:flex">
-        <SidebarContent role={role} pathname={pathname} />
+        <SidebarContent role={role} pathname={pathname} footer={sidebarFooter} />
       </aside>
 
       {sidebarOpen ? (
@@ -64,7 +66,12 @@ export function DashboardShell({ role, children }: DashboardShellProps): ReactNo
             >
               <FiX className="size-5" />
             </button>
-            <SidebarContent role={role} pathname={pathname} onNavigate={() => setSidebarOpen(false)} />
+            <SidebarContent
+              role={role}
+              pathname={pathname}
+              onNavigate={() => setSidebarOpen(false)}
+              footer={sidebarFooter}
+            />
           </aside>
         </div>
       ) : null}

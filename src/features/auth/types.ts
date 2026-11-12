@@ -65,8 +65,30 @@ export interface LoginAccountInput {
   password: string;
 }
 
-/** Successful log-in response. */
-export interface LoggedInAccount {
+/** JWT pair returned by sign-in / refresh / verify-email. */
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
+/**
+ * Public user fields the auth API returns (password stripped server-side).
+ * Only the fields the web client needs are typed; extra keys are ignored.
+ */
+export interface AuthUser {
+  id: number;
+  name: string;
+  email: string;
+  roles: string[];
+  emailVerified: boolean;
+  status: string;
+  profileImage?: string | null;
+}
+
+/** Successful log-in (or refresh) session the UI works with. */
+export interface LoggedInAccount extends AuthTokens {
   accountId: string;
   email: string;
+  name: string;
+  roles: string[];
 }

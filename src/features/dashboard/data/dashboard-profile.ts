@@ -49,6 +49,8 @@ export interface DashboardProfileDraft {
   firstName: string;
   /** "Last Name" input. */
   lastName: string;
+  /** ISO `YYYY-MM-DD` from the date-of-birth control. */
+  dateOfBirth: string;
   /** "Email" input. */
   email: string;
   /** "Current Password" input, required only when changing the password. */
@@ -62,6 +64,7 @@ export interface DashboardProfileDraft {
 export const EMPTY_PROFILE_DRAFT: DashboardProfileDraft = {
   firstName: "",
   lastName: "",
+  dateOfBirth: "",
   email: "",
   currentPassword: "",
   newPassword: "",

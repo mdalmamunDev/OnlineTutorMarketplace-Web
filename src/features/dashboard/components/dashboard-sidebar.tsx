@@ -1,22 +1,28 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { FiArrowLeft } from "react-icons/fi";
+import { LogoLg } from "@/components/ui/logo";
 import { ROUTES, type DashboardRole } from "@/config";
 import { cn } from "@/lib/utils";
 import { getDashboardRoleConfig } from "../data/dashboard-navigation";
-import { LogoLg } from "@/components/ui/logo";
 
 interface SidebarContentProps {
   role: DashboardRole;
   pathname: string | null;
   onNavigate?: () => void;
+  /**
+   * Bottom-of-sidebar actions (e.g. Log out). Passed in from the app layout so
+   * this feature never imports `@/features/auth`.
+   */
+  footer?: ReactNode;
 }
 
 /** Sidebar navigation shared by desktop and mobile dashboard shells. */
-export function SidebarContent({ role, pathname, onNavigate }: SidebarContentProps) {
+export function SidebarContent({ role, pathname, onNavigate, footer }: SidebarContentProps) {
   const config = getDashboardRoleConfig(role);
 
   return (
-    <>
+    <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="flex h-28 items-center px-5">
         <Link href={ROUTES.home} aria-label="OnTimeTutor home" onClick={onNavigate}>
           <LogoLg className="w-[10.5rem]" />
@@ -34,7 +40,7 @@ export function SidebarContent({ role, pathname, onNavigate }: SidebarContentPro
         </Link>
       </div>
 
-      <nav aria-label={`${config.details.label} dashboard`} className="flex-1 px-5">
+      <nav aria-label={`${config.details.label} dashboard`} className="min-h-0 flex-1 overflow-y-auto px-5">
         <ul className="space-y-1.5">
           {config.navigation.map((item) => {
             const Icon = item.icon;
@@ -63,6 +69,8 @@ export function SidebarContent({ role, pathname, onNavigate }: SidebarContentPro
           })}
         </ul>
       </nav>
-    </>
+
+      {footer ? <div className="mt-auto border-t border-border px-5 py-4">{footer}</div> : null}
+    </div>
   );
 }

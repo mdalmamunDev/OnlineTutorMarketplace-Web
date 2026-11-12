@@ -120,8 +120,9 @@ export function useLoginForm(): UseLoginFormResult {
 
       // `replace`, not `push`: Back should not return to a form that has already
       // been submitted. The success panel stays mounted as the fallback link
-      // while the client-side navigation is in flight.
-      router.replace(loginDestination());
+      // while the client-side navigation is in flight. Tokens are already in
+      // localStorage from `authService.loginAccount`.
+      router.replace(loginDestination(result.data));
     },
     [router, values],
   );

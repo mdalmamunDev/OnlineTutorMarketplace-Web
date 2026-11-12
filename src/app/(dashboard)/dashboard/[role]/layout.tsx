@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { LogoutButton } from "@/features/auth";
 import { DashboardShell, isDashboardRole } from "@/features/dashboard";
 
 /** Shared role-aware dashboard shell. */
@@ -9,5 +10,9 @@ export default async function DashboardRoleLayout({ children, params }: LayoutPr
     notFound();
   }
 
-  return <DashboardShell role={role}>{children}</DashboardShell>;
+  return (
+    <DashboardShell role={role} sidebarFooter={<LogoutButton />}>
+      {children}
+    </DashboardShell>
+  );
 }

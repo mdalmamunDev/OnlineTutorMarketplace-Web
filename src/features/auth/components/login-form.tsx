@@ -100,7 +100,7 @@ function LoginSuccess({ account }: { account: LoggedInAccount }): ReactNode {
         Taking you to your dashboard...
       </p>
 
-      <Link href={loginDestination()} className={buttonStyles({ className: "w-full" })}>
+      <Link href={loginDestination(account)} className={buttonStyles({ className: "w-full" })}>
         Go to dashboard
       </Link>
 

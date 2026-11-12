@@ -9,7 +9,7 @@
  */
 
 const DEFAULT_APP_URL = "http://localhost:3004";
-const DEFAULT_API_BASE_URL = "/api";
+const DEFAULT_API_BASE_URL = "http://localhost:8080/api/v1";
 
 function withDefault(value: string | undefined, fallback: string): string {
   const trimmed = value?.trim();
@@ -19,10 +19,13 @@ function withDefault(value: string | undefined, fallback: string): string {
 export const publicEnv = {
   /** Absolute origin the app is served from (port 3004 in development). */
   appUrl: withDefault(process.env.NEXT_PUBLIC_APP_URL, DEFAULT_APP_URL),
-  /** Base URL for backend calls. `/api` means same-origin route handlers. */
+  /** Backend base URL including `/api/v1` (e.g. http://localhost:8080/api/v1). */
   apiBaseUrl: withDefault(process.env.NEXT_PUBLIC_API_BASE_URL, DEFAULT_API_BASE_URL),
-  /** While `true`, `features/auth` resolves against an in-memory mock. */
-  authMockEnabled: withDefault(process.env.NEXT_PUBLIC_AUTH_MOCK, "true") !== "false",
+  /**
+   * While `true`, register still uses an in-memory mock.
+   * Sign-in and refresh always call the real backend.
+   */
+  authMockEnabled: withDefault(process.env.NEXT_PUBLIC_AUTH_MOCK, "false") !== "false",
 } as const;
 
 export type PublicEnv = typeof publicEnv;

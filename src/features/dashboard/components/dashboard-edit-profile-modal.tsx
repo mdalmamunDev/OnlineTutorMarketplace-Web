@@ -13,6 +13,7 @@ import {
 const PROFILE_FIELD_IDS = {
   firstName: "profile-first-name",
   lastName: "profile-last-name",
+  dateOfBirth: "profile-date-of-birth",
   email: "profile-email",
   currentPassword: "profile-current-password",
   newPassword: "profile-new-password",
@@ -114,13 +115,14 @@ export function DashboardEditProfileModal({
               />
             </FormField>
 
-            <FormField id="dateOfBirth" label="Date Of Birth">
+            <FormField id={PROFILE_FIELD_IDS.dateOfBirth} label="Date Of Birth">
               <TextInput
-                id="dateOfBirth"
+                id={PROFILE_FIELD_IDS.dateOfBirth}
                 name="dateOfBirth"
                 type="date"
-                value="dateOfBirth"
-                // onChange={(event) => setField("dateOfBirth", event.target.value)}
+                autoComplete="bday"
+                value={draft.dateOfBirth}
+                onChange={(event) => setField("dateOfBirth", event.target.value)}
                 className={PROFILE_INPUT_CLASS}
               />
             </FormField>

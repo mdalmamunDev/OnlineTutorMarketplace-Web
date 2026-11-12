@@ -12,6 +12,22 @@ interface ApiRequestOptions {
   timeoutMs?: number;
   /** Pass the abort signal of an outer operation (e.g. a cancelled form submit). */
   signal?: AbortSignal;
+  /** When set, sent as `Authorization: Bearer …`. */
+  accessToken?: string | null;
+  /**
+   * Called once when the server responds `401`. Return a fresh access token to
+   * retry the request, or `null` to surface the original failure.
+   */
+  onUnauthorized?: () => Promise<string | null>;
+}
+
+/** Backend success / error envelope (`sendResponse` / `formatError`). */
+interface BackendEnvelope {
+  code?: unknown;
+  message?: unknown;
+  data?: unknown;
+  fieldErrors?: unknown;
+  extra?: unknown;
 }
 
 function resolveUrl(path: string): string {
@@ -26,6 +42,28 @@ function isFieldErrorMap(value: unknown): value is Record<string, string> {
   }
 
   return Object.values(value).every((entry) => typeof entry === "string");
+}
+
+function isBackendEnvelope(value: unknown): value is BackendEnvelope {
+  return typeof value === "object" && value !== null && "code" in value;
+}
+
+/** Pulls `data` out of `{ code, message, data }` when the API uses that shape. */
+function unwrapResponseData<TResponse>(payload: unknown): TResponse {
+  if (isBackendEnvelope(payload) && "data" in payload) {
+    return payload.data as TResponse;
+  }
+
+  return payload as TResponse;
+}
+
+function reasonFromExtra(extra: unknown): string | undefined {
+  if (typeof extra !== "object" || extra === null) {
+    return undefined;
+  }
+
+  const reason = (extra as Record<string, unknown>).reason;
+  return typeof reason === "string" ? reason : undefined;
 }
 
 /** Converts any thrown value into the normalised `ApiError` shape. */
@@ -78,11 +116,12 @@ async function parseError(response: Response): Promise<ApiError> {
       return fallback;
     }
 
-    const { code, message, fieldErrors } = payload as Record<string, unknown>;
+    const { code, message, fieldErrors, extra } = payload as BackendEnvelope;
+    const reason = reasonFromExtra(extra);
 
     return {
       status: response.status,
-      code: typeof code === "string" ? code : fallback.code,
+      code: reason ?? (typeof code === "string" ? code : fallback.code),
       message: typeof message === "string" ? message : fallback.message,
       fieldErrors: isFieldErrorMap(fieldErrors) ? fieldErrors : undefined,
     };
@@ -91,11 +130,37 @@ async function parseError(response: Response): Promise<ApiError> {
   }
 }
 
+async function executeRequest(
+  path: string,
+  options: ApiRequestOptions,
+  accessToken: string | null | undefined,
+): Promise<Response> {
+  const { method = "GET", body, headers, timeoutMs = API_REQUEST_TIMEOUT_MS, signal } = options;
+
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  const combinedSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+
+  return fetch(resolveUrl(path), {
+    method,
+    signal: combinedSignal,
+    headers: {
+      Accept: "application/json",
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      ...headers,
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
 /**
  * Thin typed wrapper around `fetch` used by every feature service.
  *
  * Never throws: failures come back as `{ ok: false, error }` so callers can
  * render them without try/catch noise.
+ *
+ * Successful bodies that match the backend `{ code, data }` envelope are
+ * unwrapped to `data` before being returned.
  *
  * @example
  * const result = await apiRequest<{ id: string }>("/tutors", {
@@ -107,22 +172,18 @@ export async function apiRequest<TResponse>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<Result<TResponse>> {
-  const { method = "GET", body, headers, timeoutMs = API_REQUEST_TIMEOUT_MS, signal } = options;
-
-  const timeoutSignal = AbortSignal.timeout(timeoutMs);
-  const combinedSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+  const { accessToken, onUnauthorized, ...requestOptions } = options;
 
   try {
-    const response = await fetch(resolveUrl(path), {
-      method,
-      signal: combinedSignal,
-      headers: {
-        Accept: "application/json",
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-        ...headers,
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    let response = await executeRequest(path, requestOptions, accessToken);
+
+    if (response.status === 401 && onUnauthorized) {
+      const nextAccessToken = await onUnauthorized();
+
+      if (nextAccessToken) {
+        response = await executeRequest(path, requestOptions, nextAccessToken);
+      }
+    }
 
     if (!response.ok) {
       return { ok: false, error: await parseError(response) };
@@ -132,8 +193,8 @@ export async function apiRequest<TResponse>(
       return { ok: true, data: undefined as TResponse };
     }
 
-    const data = (await response.json()) as TResponse;
-    return { ok: true, data };
+    const payload: unknown = await response.json();
+    return { ok: true, data: unwrapResponseData<TResponse>(payload) };
   } catch (cause) {
     return { ok: false, error: toApiError(cause) };
   }

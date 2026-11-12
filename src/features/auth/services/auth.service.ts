@@ -1,7 +1,16 @@
 import { publicEnv } from "@/config/env";
 import { apiRequest } from "@/lib/http/api-client";
 import type { ApiError, Result } from "@/types/common";
+import {
+  clearAuthSession,
+  getRefreshToken,
+  saveAuthSession,
+  saveAuthTokens,
+  toLoggedInAccount,
+} from "../lib/session";
 import type {
+  AuthTokens,
+  AuthUser,
   LoggedInAccount,
   LoginAccountInput,
   RegisterAccountInput,
@@ -9,20 +18,23 @@ import type {
 } from "../types";
 
 /**
- * Simulated backend latency so the pending state is actually visible.
- * Removed when `NEXT_PUBLIC_AUTH_MOCK=false`.
+ * Simulated backend latency for the register mock only.
+ * Sign-in / refresh always hit the real API.
  */
 const MOCK_LATENCY_MS = 700;
 
-/** Emails "already registered" during this browser session. */
+/** Emails "already registered" during this browser session (register mock only). */
 const mockRegisteredEmails = new Set<string>();
 
+interface SignInApiData {
+  accessToken: string;
+  refreshToken: string;
+  user: AuthUser;
+}
+
 /**
- * In-memory stand-in for `POST /auth/register`.
- *
- * It exists so the sign-up screen can be built, reviewed and tested before the
- * API is available. Registering the same email twice in one session returns the
- * same 409 the real endpoint will, which keeps the error state exercised.
+ * In-memory stand-in for sign-up while `/auth/sign-up` is not wired on the web
+ * client yet. Sign-in does not use this.
  */
 async function registerAccountMock(input: RegisterAccountInput): Promise<Result<RegisteredAccount>> {
   await new Promise((resolve) => {
@@ -54,51 +66,83 @@ async function registerAccountMock(input: RegisterAccountInput): Promise<Result<
   };
 }
 
-/** Real implementation, used as soon as `NEXT_PUBLIC_AUTH_MOCK=false`. */
+/** Placeholder until register is mapped onto `POST /auth/sign-up`. */
 async function registerAccountRequest(
   input: RegisterAccountInput,
 ): Promise<Result<RegisteredAccount>> {
   return apiRequest<RegisteredAccount>("/auth/register", { method: "POST", body: input });
 }
 
-/**
- * In-memory stand-in for `POST /auth/login`.
- *
- * It accepts any well-formed credentials so the log-in screen can be built,
- * reviewed and tested before the API is available. An unknown, never-registered
- * email returns the same 401 the real endpoint will, which keeps the error
- * state exercised.
- */
-async function loginAccountMock(input: LoginAccountInput): Promise<Result<LoggedInAccount>> {
-  await new Promise((resolve) => {
-    setTimeout(resolve, MOCK_LATENCY_MS);
+/** `POST /api/v1/auth/sign-in` → tokens + user; persists the session on success. */
+async function loginAccountRequest(input: LoginAccountInput): Promise<Result<LoggedInAccount>> {
+  const result = await apiRequest<SignInApiData>("/auth/sign-in", {
+    method: "POST",
+    body: { email: input.email, password: input.password },
   });
 
-  const email = input.email.trim().toLowerCase();
-
-  if (!mockRegisteredEmails.has(email)) {
-    const error: ApiError = {
-      status: 401,
-      code: "invalid_credentials",
-      message: "We couldn't log you in with those details. Check your email and password and try again.",
-      fieldErrors: { email: "No account uses this email yet." },
-    };
-
-    return { ok: false, error };
+  if (!result.ok) {
+    return result;
   }
 
-  return {
-    ok: true,
-    data: {
-      accountId: "mock_session",
-      email,
-    },
-  };
+  const account = toLoggedInAccount(result.data.user, {
+    accessToken: result.data.accessToken,
+    refreshToken: result.data.refreshToken,
+  });
+
+  saveAuthSession(account);
+  return { ok: true, data: account };
 }
 
-/** Real implementation, used as soon as `NEXT_PUBLIC_AUTH_MOCK=false`. */
-async function loginAccountRequest(input: LoginAccountInput): Promise<Result<LoggedInAccount>> {
-  return apiRequest<LoggedInAccount>("/auth/login", { method: "POST", body: input });
+/**
+ * `POST /api/v1/auth/refresh` — rotates the stored refresh token.
+ * Clears the session when rotation fails so a dead token cannot linger.
+ */
+async function refreshSessionRequest(): Promise<Result<AuthTokens>> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) {
+    return {
+      ok: false,
+      error: {
+        status: 401,
+        code: "invalid_refresh_token",
+        message: "Your session has expired. Please log in again.",
+      },
+    };
+  }
+
+  const result = await apiRequest<AuthTokens>("/auth/refresh", {
+    method: "POST",
+    body: { refreshToken },
+  });
+
+  if (!result.ok) {
+    clearAuthSession();
+    return result;
+  }
+
+  saveAuthTokens(result.data);
+  return result;
+}
+
+/**
+ * `POST /api/v1/auth/sign-out` — revokes the refresh token server-side.
+ * Always clears local storage afterward, even if the network call fails.
+ */
+async function signOutRequest(): Promise<Result<void>> {
+  const refreshToken = getRefreshToken();
+
+  if (!refreshToken) {
+    clearAuthSession();
+    return { ok: true, data: undefined };
+  }
+
+  const result = await apiRequest<undefined>("/auth/sign-out", {
+    method: "POST",
+    body: { refreshToken },
+  });
+
+  clearAuthSession();
+  return result.ok ? { ok: true, data: undefined } : result;
 }
 
 /**
@@ -111,7 +155,19 @@ export const authService = {
   registerAccount(input: RegisterAccountInput): Promise<Result<RegisteredAccount>> {
     return publicEnv.authMockEnabled ? registerAccountMock(input) : registerAccountRequest(input);
   },
+  /** Always calls the real backend `POST /auth/sign-in`. */
   loginAccount(input: LoginAccountInput): Promise<Result<LoggedInAccount>> {
-    return publicEnv.authMockEnabled ? loginAccountMock(input) : loginAccountRequest(input);
+    return loginAccountRequest(input);
+  },
+  /** Always calls the real backend `POST /auth/refresh`. */
+  refreshSession(): Promise<Result<AuthTokens>> {
+    return refreshSessionRequest();
+  },
+  /** Always calls the real backend `POST /auth/sign-out`, then clears local tokens. */
+  signOut(): Promise<Result<void>> {
+    return signOutRequest();
+  },
+  clearSession(): void {
+    clearAuthSession();
   },
 };
