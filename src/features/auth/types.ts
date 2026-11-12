@@ -3,8 +3,8 @@
  * Only this feature imports them; shared types live in `@/types`.
  */
 
-/** Roles a user can pick after signing up. */
-export const USER_ROLES = ["student", "tutor", "school"] as const;
+/** Atomic roles an account can hold. Combinations are validated separately. */
+export const USER_ROLES = ["student", "tutor", "school", "center"] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];
 
@@ -18,13 +18,13 @@ export interface RegisterFormValues {
   guardianConsent: boolean;
   /**
    * Parent or guardian's first name.
-   * Only collected for the `student` role; left blank for every other role.
+   * Only collected when the selection includes `student`; left blank otherwise.
    */
   parentFirstName: string;
   /** Parent or guardian's last name. Same student-only rule as the first name. */
   parentLastName: string;
   /** Optional at this stage: chosen on `/register/choose-role`. */
-  role: UserRole | null;
+  roles: UserRole[];
 }
 /** Field-keyed validation messages, ready to render next to each input. */
 export type RegisterFormErrors = Partial<Record<keyof RegisterFormValues, string>>;
@@ -36,18 +36,18 @@ export interface RegisterAccountInput {
   email: string;
   password: string;
   guardianConsent: boolean;
-  /** Empty unless the `student` role was chosen. */
+  /** Empty unless the selection includes `student`. */
   parentFirstName: string;
-  /** Empty unless the `student` role was chosen. */
+  /** Empty unless the selection includes `student`. */
   parentLastName: string;
-  role: UserRole | null;
+  roles: UserRole[];
 }
 
 /** Successful sign-up response. */
 export interface RegisteredAccount {
   accountId: string;
   email: string;
-  role: UserRole | null;
+  roles: UserRole[];
 }
 
 /** Shape of the log-in form. */

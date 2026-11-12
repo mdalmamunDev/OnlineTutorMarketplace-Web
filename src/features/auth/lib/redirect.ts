@@ -1,14 +1,14 @@
 import type { Route } from "next";
 import { ROUTES, type DashboardRole } from "@/config";
-import { isUserRole } from "./role";
+import { isValidRoleSelection } from "./role";
 import type { LoggedInAccount, RegisteredAccount } from "../types";
 
 /**
  * Which dashboard serves each account role.
  *
  * The two vocabularies are deliberately different: an account signs up as a
- * `school`, but schools and test centers share one organisation dashboard, so
- * that role lands on `test-center`. Backend `center` maps the same way.
+ * `school` or `center`, but both share one organisation dashboard, so those
+ * roles land on `test-center`.
  */
 const DASHBOARD_BY_ROLE: Record<string, DashboardRole> = {
   student: "student",
@@ -43,14 +43,30 @@ export function loginDestination(account?: LoggedInAccount | null): Route {
 }
 
 /**
+ * Accepts only same-origin relative paths from a `?next=` query (open-redirect safe).
+ */
+export function safeNextPath(raw: string | null | undefined): Route | null {
+  if (!raw) {
+    return null;
+  }
+
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("://")) {
+    return null;
+  }
+
+  return trimmed as Route;
+}
+
+/**
  * Where a user lands after creating an account.
  *
- * Someone who chose a role on `/register/choose-role` goes straight to that
+ * Someone who chose a path on `/register/choose-role` goes straight to that
  * dashboard. Someone who arrived at `/register` without one still has to pick,
  * so they go back to the role picker.
  */
 export function registerDestination(account: RegisteredAccount): Route {
-  const role = account.role;
+  const roles = account.roles;
 
-  return isUserRole(role) ? ROUTES.dashboard(DASHBOARD_BY_ROLE[role]) : ROUTES.chooseRole;
+  return isValidRoleSelection(roles) ? dashboardForRoles(roles) : ROUTES.chooseRole;
 }

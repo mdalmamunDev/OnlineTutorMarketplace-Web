@@ -64,7 +64,7 @@ async function registerAccountMock(input: RegisterAccountInput): Promise<Result<
     data: {
       accountId: `mock_${mockRegisteredEmails.size.toString(36)}`,
       email,
-      role: input.role,
+      roles: input.roles,
     },
   };
 }

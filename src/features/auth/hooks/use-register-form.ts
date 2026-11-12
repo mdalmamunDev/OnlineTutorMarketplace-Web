@@ -65,11 +65,11 @@ function toFormErrors(fieldErrors: Record<string, string> | undefined): Register
  * Keeping it in a hook means the JSX stays declarative and the same logic can
  * be reused by the future login form.
  */
-export function useRegisterForm(initialRole: UserRole | null): UseRegisterFormResult {
+export function useRegisterForm(initialRoles: UserRole[]): UseRegisterFormResult {
   const router = useRouter();
   const [values, setValues] = useState<RegisterFormValues>({
     ...EMPTY_REGISTER_FORM,
-    role: initialRole,
+    roles: initialRoles,
   });
   const [errors, setErrors] = useState<RegisterFormErrors>({});
   const [status, setStatus] = useState<AsyncStatus>("idle");

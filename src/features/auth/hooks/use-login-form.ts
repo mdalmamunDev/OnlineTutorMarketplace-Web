@@ -4,7 +4,7 @@ import { useCallback, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { AsyncStatus } from "@/types/common";
 import { authService } from "../services/auth.service";
-import { loginDestination } from "../lib/redirect";
+import { loginDestination, safeNextPath } from "../lib/redirect";
 import { EMPTY_LOGIN_FORM, toLoginAccountInput } from "../schemas/login.payload";
 import {
   LOGIN_VALIDATABLE_FIELDS,
@@ -122,7 +122,12 @@ export function useLoginForm(): UseLoginFormResult {
       // been submitted. The success panel stays mounted as the fallback link
       // while the client-side navigation is in flight. Tokens are already in
       // localStorage from `authService.loginAccount`.
-      router.replace(loginDestination(result.data));
+      const nextFromQuery =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("next")
+          : null;
+      const nextPath = safeNextPath(nextFromQuery);
+      router.replace(nextPath ?? loginDestination(result.data));
     },
     [router, values],
   );

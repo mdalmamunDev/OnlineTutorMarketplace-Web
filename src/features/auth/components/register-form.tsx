@@ -13,17 +13,18 @@ import {
   TextInput,
 } from "@/components/ui";
 import { ROUTES } from "@/config";
-import { isUserRole } from "../lib/role";
+import { findRoleOption } from "../data/role-options";
+import { isValidRoleSelection } from "../lib/role";
 import { registerDestination } from "../lib/redirect";
 import { SIGNUP_RULES } from "@/lib/constants";
 import { isoDateYearsAgo, todayIso } from "@/lib/utils";
 import { useRegisterForm } from "../hooks/use-register-form";
-import { REGISTER_FIELD_HINTS, REGISTER_FIELD_IDS, requiresParentDetails } from "../schemas/register.schema";
+import { REGISTER_FIELD_HINTS, REGISTER_FIELD_IDS } from "../schemas/register.schema";
 import type { RegisteredAccount, UserRole } from "../types";
 
 interface RegisterFormProps {
-  /** Role carried over from `/register/choose-role`, if the user picked one. */
-  initialRole: UserRole | null;
+  /** Roles carried over from `/register/choose-role`, if the user picked a path. */
+  initialRoles: UserRole[];
 }
 
 /**
@@ -32,7 +33,7 @@ interface RegisterFormProps {
  * Client Component: it owns form state, validation and submission. That logic
  * lives in `useRegisterForm` so this file stays markup-focused.
  */
-export function RegisterForm({ initialRole }: RegisterFormProps): ReactNode {
+export function RegisterForm({ initialRoles }: RegisterFormProps): ReactNode {
   const {
     values,
     errors,
@@ -43,26 +44,22 @@ export function RegisterForm({ initialRole }: RegisterFormProps): ReactNode {
     setField,
     blurField,
     handleSubmit,
-  } = useRegisterForm(initialRole);
+  } = useRegisterForm(initialRoles);
 
   if (status === "success" && account) {
     return <RegisterSuccess account={account} />;
   }
 
   const passwordHint = REGISTER_FIELD_HINTS.password;
-  function getSignUpAsText(role: UserRole) {
-    if (role == 'student') return "Sign up as a Student"
-    if (role == 'tutor') return "Sign up as a Tutor"
-    if (role == 'school') return "Sign up as a School / Test Center"
-  }
+  const selectedPath = findRoleOption(values.roles);
 
   return (
     <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
       {formError ? <FormAlert message={formError} /> : null}
 
-      {values.role ? (
+      {selectedPath ? (
         <p className="rounded-control bg-brand-50 px-4 py-3 text-sm text-brand-800">
-          {getSignUpAsText(values.role as UserRole)}
+          {selectedPath.signUpAsText}
         </p>
       ) : null}
 
@@ -147,7 +144,6 @@ export function RegisterForm({ initialRole }: RegisterFormProps): ReactNode {
         I confirm I have permission from my parent or legal guardian to use this platform.
       </CheckboxField>
 
-
       <FormField
         id={REGISTER_FIELD_IDS.parentFirstName}
         label="Parent / Guardian Full Name"
@@ -193,7 +189,7 @@ export function RegisterForm({ initialRole }: RegisterFormProps): ReactNode {
  * mirrors the same destination, so it reads correctly either way.
  */
 function RegisterSuccess({ account }: { account: RegisteredAccount }): ReactNode {
-  const needsRole = !isUserRole(account.role);
+  const needsRole = !isValidRoleSelection(account.roles);
 
   return (
     <div className="flex flex-col items-center gap-4 text-center">

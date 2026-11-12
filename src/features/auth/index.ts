@@ -4,15 +4,31 @@
  * Route files import from `@/features/auth` only - never from the internal
  * folders - so the structure inside this feature stays free to change.
  */
+export { AccountMenu } from "./components/account-menu";
 export { AuthBootstrap } from "./components/auth-bootstrap";
 export { AuthCard } from "./components/auth-card";
 export { HeaderAuthActions } from "./components/header-auth-actions";
 export { LoginForm } from "./components/login-form";
 export { LogoutButton } from "./components/logout-button";
 export { RegisterForm } from "./components/register-form";
+export { RequireAuth } from "./components/require-auth";
 export { RoleSelector } from "./components/role-selector";
-export { type RoleOption } from "./data/role-options";
-export { isUserRole, parseUserRole } from "./lib/role";
+export { useAuthSession } from "./hooks/use-auth-session";
+export {
+  findRoleOption,
+  ROLE_OPTION_GROUPS,
+  ROLE_OPTIONS,
+  type RoleOption,
+  type RoleOptionGroup,
+} from "./data/role-options";
+export {
+  isUserRole,
+  isValidRoleSelection,
+  normalizeUserRoles,
+  parseUserRole,
+  parseUserRoles,
+  serializeUserRoles,
+} from "./lib/role";
 export { authApiRequest } from "./lib/auth-request";
 export { loginDestination, registerDestination } from "./lib/redirect";
 export {

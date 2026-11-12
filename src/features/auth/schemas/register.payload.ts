@@ -10,19 +10,19 @@ export const EMPTY_REGISTER_FORM: RegisterFormValues = {
   email: "",
   password: "",
   guardianConsent: false,
-  role: null,
+  roles: [],
 };
 
 /**
- * Trims user input and drops the (optional) role from the request payload.
- * Call this immediately before sending, never on the form state itself: the
- * user keeps seeing exactly what they typed.
+ * Trims user input before sending. Call this immediately before the request,
+ * never on the form state itself: the user keeps seeing exactly what they typed.
  *
- * The parent/guardian names are blanked for non-student roles, so a tutor or
- * school sign-up never sends empty fields the API would have to guess about.
+ * Parent/guardian names are blanked unless the selection includes `student`,
+ * so a tutor or organisation sign-up never sends empty fields the API would
+ * have to guess about.
  */
 export function toRegisterAccountInput(values: RegisterFormValues): RegisterAccountInput {
-  const isStudent = requiresParentDetails(values.role);
+  const isStudent = requiresParentDetails(values.roles);
 
   return {
     fullName: values.fullName.trim(),
@@ -32,6 +32,6 @@ export function toRegisterAccountInput(values: RegisterFormValues): RegisterAcco
     email: values.email.trim(),
     password: values.password,
     guardianConsent: values.guardianConsent,
-    role: values.role,
+    roles: values.roles,
   };
 }

@@ -44,12 +44,12 @@ const HAS_DIGIT = /\d/;
 /**
  * Whether this sign-up collects a parent or guardian.
  *
- * Only students do - a tutor or a school signing up has no guardian on the
- * account. The form renders the two name inputs and their validators both read
- * this, so the rule lives in exactly one place.
+ * Only when the selection includes `student` - a tutor-only or organisation
+ * sign-up has no guardian on the account. The form validators read this, so
+ * the rule lives in exactly one place.
  */
-export function requiresParentDetails(role: UserRole | null): boolean {
-  return role === "student";
+export function requiresParentDetails(roles: readonly UserRole[]): boolean {
+  return roles.includes("student");
 }
 
 /**
@@ -63,7 +63,7 @@ function validateParentName(
   label: string,
   values: RegisterFormValues,
 ): string | undefined {
-  if (!requiresParentDetails(values.role)) {
+  if (!requiresParentDetails(values.roles)) {
     return undefined;
   }
 
