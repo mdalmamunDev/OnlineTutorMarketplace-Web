@@ -1,4 +1,8 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type {
+  OrganizationOnboardingFlags,
+  TutorOnboardingFlags,
+} from "@/features/auth/types";
 
 /** Public user fields kept in the auth store (matches backend `toPublicUser`). */
 export interface AuthUserState {
@@ -9,6 +13,8 @@ export interface AuthUserState {
   emailVerified: boolean;
   status: string;
   profileImage?: string | null;
+  tutorProfile?: TutorOnboardingFlags | null;
+  organization?: OrganizationOnboardingFlags | null;
 }
 
 export interface AuthState {

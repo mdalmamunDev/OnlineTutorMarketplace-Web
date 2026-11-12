@@ -30,6 +30,9 @@ export function useAuthSession(): UseAuthSessionResult {
           name: user.name,
           roles: user.roles,
           profileImage: user.profileImage,
+          emailVerified: user.emailVerified,
+          tutorProfile: user.tutorProfile ?? null,
+          organization: user.organization ?? null,
           accessToken: token,
           refreshToken,
         }

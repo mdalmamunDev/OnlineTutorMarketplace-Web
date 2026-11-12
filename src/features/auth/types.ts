@@ -93,6 +93,19 @@ export interface AuthTokens {
   refreshToken: string;
 }
 
+/** Onboarding flags from Backend `TutorProfile` (`GET /user/profile`). */
+export interface TutorOnboardingFlags {
+  introSubmitted: boolean;
+  expertiseSubmitted: boolean;
+  firstServiceCreated: boolean;
+}
+
+/** Onboarding flags from Backend `Organization` (`GET /user/profile`). */
+export interface OrganizationOnboardingFlags {
+  detailsSubmitted: boolean;
+  programSubmitted: boolean;
+}
+
 /**
  * Public user fields the auth API returns (password stripped server-side).
  * Kept structurally identical to `AuthUserState` in the Redux auth slice.
@@ -105,6 +118,8 @@ export interface AuthUser {
   emailVerified: boolean;
   status: string;
   profileImage?: string | null;
+  tutorProfile?: TutorOnboardingFlags | null;
+  organization?: OrganizationOnboardingFlags | null;
 }
 
 /** Successful log-in (or refresh) session the UI works with. */
@@ -115,4 +130,7 @@ export interface LoggedInAccount extends AuthTokens {
   roles: string[];
   /** Relative upload path from the API (e.g. `def/user.png`). */
   profileImage?: string | null;
+  emailVerified: boolean;
+  tutorProfile?: TutorOnboardingFlags | null;
+  organization?: OrganizationOnboardingFlags | null;
 }

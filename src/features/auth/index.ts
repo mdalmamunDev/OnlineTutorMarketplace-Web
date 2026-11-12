@@ -13,6 +13,10 @@ export { LogoutButton } from "./components/logout-button";
 export { RegisterForm } from "./components/register-form";
 export { RequireAuth } from "./components/require-auth";
 export { RequireGuest } from "./components/require-guest";
+export {
+  RequireCurrentOnboardingStep,
+  RequireOnboardingComplete,
+} from "./components/require-onboarding";
 export { RoleSelector } from "./components/role-selector";
 export { VerifyEmailForm } from "./components/verify-email-form";
 export { useAuthSession } from "./hooks/use-auth-session";
@@ -33,7 +37,17 @@ export {
 } from "./lib/role";
 export { authApiRequest } from "./lib/auth-request";
 export {
+  isOnboardingPath,
+  needsOnboarding,
+  nextOnboardingStep,
+  onboardingRoute,
+  type OnboardingStep,
+  type OrganizationOnboardingStep,
+  type TutorOnboardingStep,
+} from "./lib/onboarding";
+export {
   loginDestination,
+  postAuthDestination,
   registerDestination,
   verifiedDestination,
 } from "./lib/redirect";
@@ -91,11 +105,13 @@ export {
   type LoginAccountInput,
   type LoginFormErrors,
   type LoginFormValues,
+  type OrganizationOnboardingFlags,
   type RegisterAccountInput,
   type RegisterFormErrors,
   type RegisterFormValues,
   type RegisteredAccount,
   type ResendOtpInput,
+  type TutorOnboardingFlags,
   type UserRole,
   type VerifyEmailFormErrors,
   type VerifyEmailFormValues,

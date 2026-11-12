@@ -1,5 +1,6 @@
 import type { Route } from "next";
 import { ROUTES, type DashboardRole } from "@/config";
+import { nextOnboardingStep, onboardingRoute } from "./onboarding";
 import type { LoggedInAccount, RegisteredAccount } from "../types";
 
 /**
@@ -32,13 +33,31 @@ function dashboardForRoles(roles: readonly string[] | null | undefined): Route {
 }
 
 /**
+ * Where a signed-in user should land after login / verify / session restore.
+ *
+ * Tutors and organisations finish required profile steps before any dashboard.
+ * Students (with no incomplete provider onboarding) go straight to the dashboard.
+ */
+export function postAuthDestination(account?: LoggedInAccount | null): Route {
+  if (!account) {
+    return ROUTES.dashboardLanding;
+  }
+
+  const step = nextOnboardingStep(account);
+  if (step) {
+    return onboardingRoute(step);
+  }
+
+  return dashboardForRoles(account.roles);
+}
+
+/**
  * Where a user lands after logging in.
  *
- * Prefers the first marketplace role on the account; falls back to
- * `/dashboard` when the role is unknown or missing.
+ * Prefers incomplete onboarding, then the first marketplace role dashboard.
  */
 export function loginDestination(account?: LoggedInAccount | null): Route {
-  return dashboardForRoles(account?.roles);
+  return postAuthDestination(account);
 }
 
 /**
@@ -68,7 +87,10 @@ export function registerDestination(account: RegisteredAccount): Route {
   return `${ROUTES.verifyEmail}?${params.toString()}` as Route;
 }
 
-/** Where a user lands after verifying email (same as a successful login). */
+/**
+ * Where a user lands after verifying email.
+ * Same gate as login: onboarding first, then dashboard.
+ */
 export function verifiedDestination(account: LoggedInAccount): Route {
-  return dashboardForRoles(account.roles);
+  return postAuthDestination(account);
 }

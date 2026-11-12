@@ -1,7 +1,11 @@
 import type { ReactNode } from "react";
-import { RequireAuth } from "@/features/auth";
+import { RequireAuth, RequireOnboardingComplete } from "@/features/auth";
 
-/** Every `/dashboard` route requires a signed-in session. */
+/** Every `/dashboard` route requires a signed-in, onboarding-complete session. */
 export default function DashboardGroupLayout({ children }: { children: ReactNode }) {
-  return <RequireAuth>{children}</RequireAuth>;
+  return (
+    <RequireAuth>
+      <RequireOnboardingComplete>{children}</RequireOnboardingComplete>
+    </RequireAuth>
+  );
 }

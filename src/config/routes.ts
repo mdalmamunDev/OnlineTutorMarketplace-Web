@@ -20,6 +20,13 @@ export const ROUTES = {
   login: "/login",
   verifyEmail: "/verify-email",
 
+  /* Onboarding - route group `(onboarding)` */
+  onboardingTutorIntro: "/onboarding/tutor/intro",
+  onboardingTutorExpertise: "/onboarding/tutor/expertise",
+  onboardingTutorService: "/onboarding/tutor/first-service",
+  onboardingOrgDetails: "/onboarding/organization/details",
+  onboardingOrgPrograms: "/onboarding/organization/programs",
+
   /* Dashboards - route group `(dashboard)` */
   dashboardLanding: "/dashboard",
   dashboard: (role: DashboardRole) => `/dashboard/${role}`,

@@ -6,7 +6,8 @@ import type { Route } from "next";
 import { ROUTES } from "@/config";
 import type { AsyncStatus } from "@/types/common";
 import { authService } from "../services/auth.service";
-import { loginDestination, safeNextPath } from "../lib/redirect";
+import { needsOnboarding } from "../lib/onboarding";
+import { loginDestination, postAuthDestination, safeNextPath } from "../lib/redirect";
 import { EMPTY_LOGIN_FORM, toLoginAccountInput } from "../schemas/login.payload";
 import {
   LOGIN_VALIDATABLE_FIELDS,
@@ -113,6 +114,7 @@ export function useLoginForm(): UseLoginFormResult {
 
       if (!result.ok) {
         if (result.error.code === "EMAIL_NOT_VERIFIED") {
+          // Backend already emailed a fresh OTP on this failure.
           const params = new URLSearchParams({ email: payload.email.trim().toLowerCase() });
           router.replace(`${ROUTES.verifyEmail}?${params.toString()}` as Route);
           return;
@@ -128,9 +130,13 @@ export function useLoginForm(): UseLoginFormResult {
       setStatus("success");
 
       // `replace`, not `push`: Back should not return to a form that has already
-      // been submitted. The success panel stays mounted as the fallback link
-      // while the client-side navigation is in flight. Tokens are already in
-      // localStorage from `authService.loginAccount`.
+      // been submitted. Incomplete tutor/org profiles always win over `?next=`.
+      const required = postAuthDestination(result.data);
+      if (needsOnboarding(result.data)) {
+        router.replace(required);
+        return;
+      }
+
       const nextFromQuery =
         typeof window !== "undefined"
           ? new URLSearchParams(window.location.search).get("next")
