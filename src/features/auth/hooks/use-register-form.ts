@@ -41,6 +41,12 @@ export interface UseRegisterFormResult {
  * Narrows the API's `fieldErrors` (arbitrary keys) onto our known form fields,
  * so a renamed field can never silently shadow a form error.
  */
+/** Maps Backend field names onto the register form keys. */
+const API_FIELD_ALIASES: Record<string, ValidatableField> = {
+  name: "fullName",
+  parentName: "parentFirstName",
+};
+
 function toFormErrors(fieldErrors: Record<string, string> | undefined): RegisterFormErrors {
   const errors: RegisterFormErrors = {};
 
@@ -48,11 +54,19 @@ function toFormErrors(fieldErrors: Record<string, string> | undefined): Register
     return errors;
   }
 
-  for (const field of VALIDATABLE_FIELDS) {
-    const message = fieldErrors[field];
+  for (const [key, message] of Object.entries(fieldErrors)) {
+    if (!message) {
+      continue;
+    }
 
-    if (message) {
-      errors[field] = message;
+    const aliased = API_FIELD_ALIASES[key];
+    if (aliased) {
+      errors[aliased] = message;
+      continue;
+    }
+
+    if ((VALIDATABLE_FIELDS as readonly string[]).includes(key)) {
+      errors[key as ValidatableField] = message;
     }
   }
 

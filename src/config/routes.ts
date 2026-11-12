@@ -18,6 +18,7 @@ export const ROUTES = {
   register: "/register",
   chooseRole: "/register/choose-role",
   login: "/login",
+  verifyEmail: "/verify-email",
 
   /* Dashboards - route group `(dashboard)` */
   dashboardLanding: "/dashboard",

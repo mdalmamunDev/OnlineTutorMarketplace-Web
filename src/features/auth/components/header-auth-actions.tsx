@@ -62,7 +62,7 @@ function DesktopGuestActions(): ReactNode {
           className: "hidden sm:inline-flex px-3 xl:px-4",
         })}
       >
-        Sign in
+        Log In
       </Link>
       <Link
         href={ROUTES.chooseRole}
@@ -72,7 +72,7 @@ function DesktopGuestActions(): ReactNode {
           className: "px-4 xl:px-5",
         })}
       >
-        Sign up
+        Sign Up Free
       </Link>
     </div>
   );
@@ -91,7 +91,7 @@ function MobileGuestItems(): ReactNode {
       </li>
       <li>
         <Link
-          href={ROUTES.register}
+          href={ROUTES.chooseRole}
           className="block rounded-control px-3 py-2.5 text-sm font-semibold text-brand-600 transition-colors hover:bg-surface-muted sm:py-3 sm:text-base"
         >
           Sign up

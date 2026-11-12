@@ -2,6 +2,7 @@ import { publicEnv } from "@/config/env";
 import { apiRequest } from "@/lib/http/api-client";
 import type { ApiError, Result } from "@/types/common";
 import { normalizeAuthUser } from "../lib/normalize-auth-user";
+import { isUserRole, normalizeUserRoles } from "../lib/role";
 import {
   clearAuthSession,
   getAccessToken,
@@ -11,6 +12,7 @@ import {
   saveAuthUser,
   toLoggedInAccount,
 } from "../lib/session";
+import { toSignUpApiBody } from "../schemas/register.payload";
 import type {
   AuthTokens,
   AuthUser,
@@ -18,11 +20,14 @@ import type {
   LoginAccountInput,
   RegisterAccountInput,
   RegisteredAccount,
+  ResendOtpInput,
+  UserRole,
+  VerifyEmailInput,
 } from "../types";
 
 /**
  * Simulated backend latency for the register mock only.
- * Sign-in / refresh always hit the real API.
+ * Sign-in / verify / refresh always hit the real API.
  */
 const MOCK_LATENCY_MS = 700;
 
@@ -32,12 +37,42 @@ const mockRegisteredEmails = new Set<string>();
 interface SignInApiData {
   accessToken: string;
   refreshToken: string;
-  user: AuthUser;
+  user: unknown;
+}
+
+interface SignUpApiData {
+  user: unknown;
+}
+
+function toRegisteredAccount(user: AuthUser): RegisteredAccount {
+  const roles = normalizeUserRoles(user.roles.filter(isUserRole));
+
+  return {
+    accountId: String(user.id),
+    email: user.email,
+    name: user.name,
+    roles: roles as UserRole[],
+    emailVerified: user.emailVerified,
+  };
+}
+
+function withEmailConflict(error: ApiError): ApiError {
+  if (error.status !== 409) {
+    return error;
+  }
+
+  return {
+    ...error,
+    fieldErrors: {
+      ...error.fieldErrors,
+      email: error.fieldErrors?.email ?? error.message,
+    },
+  };
 }
 
 /**
- * In-memory stand-in for sign-up while `/auth/sign-up` is not wired on the web
- * client yet. Sign-in does not use this.
+ * In-memory stand-in for sign-up when `NEXT_PUBLIC_AUTH_MOCK=true`.
+ * Sign-in / verify do not use this.
  */
 async function registerAccountMock(input: RegisterAccountInput): Promise<Result<RegisteredAccount>> {
   await new Promise((resolve) => {
@@ -50,8 +85,8 @@ async function registerAccountMock(input: RegisterAccountInput): Promise<Result<
     const error: ApiError = {
       status: 409,
       code: "email_taken",
-      message: "An account with this email already exists. Try logging in instead.",
-      fieldErrors: { email: "This email is already registered." },
+      message: "Email is already registered",
+      fieldErrors: { email: "Email is already registered" },
     };
 
     return { ok: false, error };
@@ -64,34 +99,50 @@ async function registerAccountMock(input: RegisterAccountInput): Promise<Result<
     data: {
       accountId: `mock_${mockRegisteredEmails.size.toString(36)}`,
       email,
+      name: input.fullName.trim(),
       roles: input.roles,
+      emailVerified: false,
     },
   };
 }
 
-/** Placeholder until register is mapped onto `POST /auth/sign-up`. */
+/** `POST /api/v1/auth/sign-up` → public user (unverified; no tokens). */
 async function registerAccountRequest(
   input: RegisterAccountInput,
 ): Promise<Result<RegisteredAccount>> {
-  return apiRequest<RegisteredAccount>("/auth/register", { method: "POST", body: input });
-}
-
-/** `POST /api/v1/auth/sign-in` → tokens + user; persists the session on success. */
-async function loginAccountRequest(input: LoginAccountInput): Promise<Result<LoggedInAccount>> {
-  const result = await apiRequest<SignInApiData>("/auth/sign-in", {
+  const result = await apiRequest<SignUpApiData>("/auth/sign-up", {
     method: "POST",
-    body: { email: input.email, password: input.password },
+    body: toSignUpApiBody(input),
   });
 
   if (!result.ok) {
-    return result;
+    return { ok: false, error: withEmailConflict(result.error) };
   }
 
-  const tokens = {
-    accessToken: result.data.accessToken,
-    refreshToken: result.data.refreshToken,
-  };
   const user = normalizeAuthUser(result.data.user);
+  if (!user) {
+    return {
+      ok: false,
+      error: {
+        status: 500,
+        code: "invalid_user_payload",
+        message: "Account created but the response was incomplete. Please try logging in.",
+      },
+    };
+  }
+
+  return { ok: true, data: toRegisteredAccount(user) };
+}
+
+/** Persist tokens + user the same way for sign-in and verify-email. */
+async function persistSessionFromAuthData(
+  data: SignInApiData,
+): Promise<Result<LoggedInAccount>> {
+  const tokens = {
+    accessToken: data.accessToken,
+    refreshToken: data.refreshToken,
+  };
+  const user = normalizeAuthUser(data.user);
 
   if (!user) {
     return {
@@ -106,7 +157,6 @@ async function loginAccountRequest(input: LoginAccountInput): Promise<Result<Log
 
   saveAuthSession(user, tokens);
 
-  // Same as Admin: refresh from `/user/profile` so avatar / profile fields are current.
   const profile = await fetchProfileRequest(tokens.accessToken);
   if (profile.ok) {
     saveAuthUser(profile.data);
@@ -114,6 +164,48 @@ async function loginAccountRequest(input: LoginAccountInput): Promise<Result<Log
   }
 
   return { ok: true, data: toLoggedInAccount(user, tokens) };
+}
+
+/** `POST /api/v1/auth/sign-in` → tokens + user; persists the session on success. */
+async function loginAccountRequest(input: LoginAccountInput): Promise<Result<LoggedInAccount>> {
+  const result = await apiRequest<SignInApiData>("/auth/sign-in", {
+    method: "POST",
+    body: { email: input.email, password: input.password },
+  });
+
+  if (!result.ok) {
+    return result;
+  }
+
+  return persistSessionFromAuthData(result.data);
+}
+
+/** `POST /api/v1/auth/verify-email` → tokens + user; persists the session on success. */
+async function verifyEmailRequest(input: VerifyEmailInput): Promise<Result<LoggedInAccount>> {
+  const result = await apiRequest<SignInApiData>("/auth/verify-email", {
+    method: "POST",
+    body: {
+      email: input.email.trim().toLowerCase(),
+      code: input.code.trim(),
+    },
+  });
+
+  if (!result.ok) {
+    return result;
+  }
+
+  return persistSessionFromAuthData(result.data);
+}
+
+/** `POST /api/v1/auth/resend-otp` — generic success even when the account is unknown. */
+async function resendOtpRequest(input: ResendOtpInput): Promise<Result<undefined>> {
+  return apiRequest<undefined>("/auth/resend-otp", {
+    method: "POST",
+    body: {
+      email: input.email.trim().toLowerCase(),
+      purpose: input.purpose,
+    },
+  });
 }
 
 /** `GET /api/v1/user/profile` — full account row (includes `profileImage`). */
@@ -216,6 +308,14 @@ export const authService = {
   /** Always calls the real backend `POST /auth/sign-in`. */
   loginAccount(input: LoginAccountInput): Promise<Result<LoggedInAccount>> {
     return loginAccountRequest(input);
+  },
+  /** Always calls the real backend `POST /auth/verify-email`. */
+  verifyEmail(input: VerifyEmailInput): Promise<Result<LoggedInAccount>> {
+    return verifyEmailRequest(input);
+  },
+  /** Always calls the real backend `POST /auth/resend-otp`. */
+  resendOtp(input: ResendOtpInput): Promise<Result<undefined>> {
+    return resendOtpRequest(input);
   },
   /**
    * Always calls the real backend `GET /user/profile` and updates Redux.

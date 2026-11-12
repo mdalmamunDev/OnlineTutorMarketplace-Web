@@ -14,12 +14,15 @@ import {
 } from "@/components/ui";
 import { ROUTES } from "@/config";
 import { findRoleOption } from "../data/role-options";
-import { isValidRoleSelection } from "../lib/role";
 import { registerDestination } from "../lib/redirect";
 import { SIGNUP_RULES } from "@/lib/constants";
 import { isoDateYearsAgo, todayIso } from "@/lib/utils";
 import { useRegisterForm } from "../hooks/use-register-form";
-import { REGISTER_FIELD_HINTS, REGISTER_FIELD_IDS } from "../schemas/register.schema";
+import {
+  REGISTER_FIELD_HINTS,
+  REGISTER_FIELD_IDS,
+  requiresGuardianDetails,
+} from "../schemas/register.schema";
 import type { RegisteredAccount, UserRole } from "../types";
 
 interface RegisterFormProps {
@@ -52,6 +55,7 @@ export function RegisterForm({ initialRoles }: RegisterFormProps): ReactNode {
 
   const passwordHint = REGISTER_FIELD_HINTS.password;
   const selectedPath = findRoleOption(values.roles);
+  const needsGuardian = requiresGuardianDetails(values.roles, values.dateOfBirth);
 
   return (
     <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
@@ -135,35 +139,39 @@ export function RegisterForm({ initialRoles }: RegisterFormProps): ReactNode {
         />
       </FormField>
 
-      <CheckboxField
-        id={REGISTER_FIELD_IDS.guardianConsent}
-        checked={values.guardianConsent}
-        onCheckedChange={(checked) => setField("guardianConsent", checked)}
-        error={errors.guardianConsent}
-      >
-        I confirm I have permission from my parent or legal guardian to use this platform.
-      </CheckboxField>
+      {needsGuardian ? (
+        <>
+          <CheckboxField
+            id={REGISTER_FIELD_IDS.guardianConsent}
+            checked={values.guardianConsent}
+            onCheckedChange={(checked) => setField("guardianConsent", checked)}
+            error={errors.guardianConsent}
+          >
+            I confirm I have permission from my parent or legal guardian to use this platform.
+          </CheckboxField>
 
-      <FormField
-        id={REGISTER_FIELD_IDS.parentFirstName}
-        label="Parent / Guardian Full Name"
-        error={errors.parentFirstName}
-      >
-        <TextInput
-          id={REGISTER_FIELD_IDS.parentFirstName}
-          name="parentFirstName"
-          type="text"
-          value={values.parentFirstName}
-          invalid={Boolean(errors.parentFirstName)}
-          describedById={describedBy(
-            REGISTER_FIELD_IDS.parentFirstName,
-            Boolean(errors.parentFirstName),
-            false,
-          )}
-          onChange={(event) => setField("parentFirstName", event.target.value)}
-          onBlur={() => blurField("parentFirstName")}
-        />
-      </FormField>
+          <FormField
+            id={REGISTER_FIELD_IDS.parentFirstName}
+            label="Parent / Guardian Full Name"
+            error={errors.parentFirstName}
+          >
+            <TextInput
+              id={REGISTER_FIELD_IDS.parentFirstName}
+              name="parentFirstName"
+              type="text"
+              value={values.parentFirstName}
+              invalid={Boolean(errors.parentFirstName)}
+              describedById={describedBy(
+                REGISTER_FIELD_IDS.parentFirstName,
+                Boolean(errors.parentFirstName),
+                false,
+              )}
+              onChange={(event) => setField("parentFirstName", event.target.value)}
+              onBlur={() => blurField("parentFirstName")}
+            />
+          </FormField>
+        </>
+      ) : null}
 
       <Button type="submit" size="lg" className="mt-1 w-full" disabled={isSubmitting}>
         {isSubmitting ? (
@@ -184,25 +192,22 @@ export function RegisterForm({ initialRoles }: RegisterFormProps): ReactNode {
 /**
  * Shown in place of the form once the account exists.
  *
- * The form already redirects on success, so this is what the user sees for the
- * moment the navigation takes, and where they land if it does not. The action
- * mirrors the same destination, so it reads correctly either way.
+ * Sign-up emails an OTP next, so this panel points at `/verify-email` while
+ * the automatic redirect is in flight.
  */
 function RegisterSuccess({ account }: { account: RegisteredAccount }): ReactNode {
-  const needsRole = !isValidRoleSelection(account.roles);
-
   return (
     <div className="flex flex-col items-center gap-4 text-center">
       <span className="flex size-12 items-center justify-center rounded-tile bg-success-soft text-success">
         <CheckCircleIcon className="size-6" />
       </span>
 
-      <h2 className="font-display text-xl font-medium text-ink">Account created</h2>
+      <h2 className="font-display text-xl font-medium text-ink">Check your email</h2>
 
       <p className="text-sm leading-relaxed text-muted">
-        Your account for <span className="font-medium break-all text-body">{account.email}</span> is
-        ready.{" "}
-        {needsRole ? "Choose how you want to use OnTimeTutor." : "Taking you to your dashboard..."}
+        We created an account for{" "}
+        <span className="font-medium break-all text-body">{account.email}</span> and sent a
+        verification code. Enter it to finish signing up.
       </p>
 
       <Link
@@ -210,11 +215,9 @@ function RegisterSuccess({ account }: { account: RegisteredAccount }): ReactNode
         className={buttonStyles({ className: "w-full" })}
         prefetch={false}
       >
-        {needsRole ? "Choose your role" : "Go to dashboard"}
+        Enter verification code
       </Link>
 
-      {/* The redirect is automatic; this is the explicit way out for anyone who
-          would rather stay on the marketing site. */}
       <Link
         href={ROUTES.home}
         className="text-sm text-muted transition-colors hover:text-brand-600"

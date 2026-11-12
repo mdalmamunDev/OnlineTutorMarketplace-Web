@@ -28,8 +28,9 @@ export const publicEnv = {
    */
   uploadBaseUrl: withDefault(process.env.NEXT_PUBLIC_UPLOAD_BASE_URL, DEFAULT_UPLOAD_BASE_URL),
   /**
-   * While `true`, register still uses an in-memory mock.
-   * Sign-in and refresh always call the real backend.
+   * While `true`, register uses an in-memory mock instead of `POST /auth/sign-up`.
+   * Sign-in, verify-email, and refresh always call the real backend.
+   * Defaults to off (`false` / unset).
    */
   authMockEnabled: withDefault(process.env.NEXT_PUBLIC_AUTH_MOCK, "false") !== "false",
 } as const;

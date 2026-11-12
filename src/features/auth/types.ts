@@ -43,11 +43,33 @@ export interface RegisterAccountInput {
   roles: UserRole[];
 }
 
-/** Successful sign-up response. */
+/** Successful sign-up response (email still unverified — no tokens yet). */
 export interface RegisteredAccount {
   accountId: string;
   email: string;
   roles: UserRole[];
+  name: string;
+  emailVerified: boolean;
+}
+
+/** Shape of the email-verification form. */
+export interface VerifyEmailFormValues {
+  email: string;
+  code: string;
+}
+
+export type VerifyEmailFormErrors = Partial<Record<keyof VerifyEmailFormValues, string>>;
+
+/** Payload for `POST /auth/verify-email`. */
+export interface VerifyEmailInput {
+  email: string;
+  code: string;
+}
+
+/** Payload for `POST /auth/resend-otp`. */
+export interface ResendOtpInput {
+  email: string;
+  purpose: "email_verify" | "password_reset" | "login";
 }
 
 /** Shape of the log-in form. */

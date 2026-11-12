@@ -1,6 +1,5 @@
 import type { Route } from "next";
 import { ROUTES, type DashboardRole } from "@/config";
-import { isValidRoleSelection } from "./role";
 import type { LoggedInAccount, RegisteredAccount } from "../types";
 
 /**
@@ -61,12 +60,15 @@ export function safeNextPath(raw: string | null | undefined): Route | null {
 /**
  * Where a user lands after creating an account.
  *
- * Someone who chose a path on `/register/choose-role` goes straight to that
- * dashboard. Someone who arrived at `/register` without one still has to pick,
- * so they go back to the role picker.
+ * Sign-up only creates the user and emails an OTP — tokens are issued after
+ * `POST /auth/verify-email`, so the next step is always the verify screen.
  */
 export function registerDestination(account: RegisteredAccount): Route {
-  const roles = account.roles;
+  const params = new URLSearchParams({ email: account.email });
+  return `${ROUTES.verifyEmail}?${params.toString()}` as Route;
+}
 
-  return isValidRoleSelection(roles) ? dashboardForRoles(roles) : ROUTES.chooseRole;
+/** Where a user lands after verifying email (same as a successful login). */
+export function verifiedDestination(account: LoggedInAccount): Route {
+  return dashboardForRoles(account.roles);
 }

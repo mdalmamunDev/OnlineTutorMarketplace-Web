@@ -2,6 +2,8 @@
 
 import { useCallback, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import type { Route } from "next";
+import { ROUTES } from "@/config";
 import type { AsyncStatus } from "@/types/common";
 import { authService } from "../services/auth.service";
 import { loginDestination, safeNextPath } from "../lib/redirect";
@@ -106,9 +108,16 @@ export function useLoginForm(): UseLoginFormResult {
       setStatus("pending");
       setFormError(null);
 
-      const result = await authService.loginAccount(toLoginAccountInput(values));
+      const payload = toLoginAccountInput(values);
+      const result = await authService.loginAccount(payload);
 
       if (!result.ok) {
+        if (result.error.code === "EMAIL_NOT_VERIFIED") {
+          const params = new URLSearchParams({ email: payload.email.trim().toLowerCase() });
+          router.replace(`${ROUTES.verifyEmail}?${params.toString()}` as Route);
+          return;
+        }
+
         setStatus("error");
         setFormError(result.error.message);
         setErrors((current) => ({ ...current, ...toFormErrors(result.error.fieldErrors) }));

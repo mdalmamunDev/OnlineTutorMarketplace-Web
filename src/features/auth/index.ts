@@ -14,6 +14,7 @@ export { RegisterForm } from "./components/register-form";
 export { RequireAuth } from "./components/require-auth";
 export { RequireGuest } from "./components/require-guest";
 export { RoleSelector } from "./components/role-selector";
+export { VerifyEmailForm } from "./components/verify-email-form";
 export { useAuthSession } from "./hooks/use-auth-session";
 export {
   findRoleOption,
@@ -31,7 +32,11 @@ export {
   serializeUserRoles,
 } from "./lib/role";
 export { authApiRequest } from "./lib/auth-request";
-export { loginDestination, registerDestination } from "./lib/redirect";
+export {
+  loginDestination,
+  registerDestination,
+  verifiedDestination,
+} from "./lib/redirect";
 export {
   clearAuthSession,
   getAccessToken,
@@ -53,17 +58,31 @@ export {
 export {
   EMPTY_REGISTER_FORM,
   toRegisterAccountInput,
+  toSignUpApiBody,
 } from "./schemas/register.payload";
 export {
   hasErrors,
+  includesStudentRole,
   REGISTER_FIELD_HINTS,
   REGISTER_FIELD_IDS,
+  requiresGuardianDetails,
   requiresParentDetails,
   VALIDATABLE_FIELDS,
   validateRegisterField,
   validateRegisterForm,
   type ValidatableField,
 } from "./schemas/register.schema";
+export {
+  EMPTY_VERIFY_EMAIL_FORM,
+  toVerifyEmailInput,
+} from "./schemas/verify-email.payload";
+export {
+  VERIFY_EMAIL_FIELD_IDS,
+  VERIFY_EMAIL_VALIDATABLE_FIELDS,
+  validateVerifyEmailField,
+  validateVerifyEmailForm,
+  type VerifyEmailValidatableField,
+} from "./schemas/verify-email.schema";
 export {
   USER_ROLES,
   type AuthTokens,
@@ -76,5 +95,9 @@ export {
   type RegisterFormErrors,
   type RegisterFormValues,
   type RegisteredAccount,
+  type ResendOtpInput,
   type UserRole,
+  type VerifyEmailFormErrors,
+  type VerifyEmailFormValues,
+  type VerifyEmailInput,
 } from "./types";

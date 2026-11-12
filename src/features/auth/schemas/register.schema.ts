@@ -2,7 +2,7 @@ import { SIGNUP_RULES } from "@/lib/constants";
 import { calculateAge, isValidIsoDate } from "@/lib/utils";
 import type { RegisterFormErrors, RegisterFormValues, UserRole } from "../types";
 
-/** Fields the user fills in (everything except the optional role). */
+/** Fields the user fills in (everything except the optional roles). */
 export const VALIDATABLE_FIELDS = [
   "fullName",
   "dateOfBirth",
@@ -41,29 +41,47 @@ const NAME_PATTERN = /^[\p{L}\p{M}' .-]+$/u;
 const HAS_LETTER = /\p{L}/u;
 const HAS_DIGIT = /\d/;
 
+/** True when the selection includes the student role. */
+export function includesStudentRole(roles: readonly UserRole[]): boolean {
+  return roles.includes("student");
+}
+
 /**
- * Whether this sign-up collects a parent or guardian.
+ * Whether this sign-up collects guardian consent + parent name.
  *
- * Only when the selection includes `student` - a tutor-only or organisation
- * sign-up has no guardian on the account. The form validators read this, so
- * the rule lives in exactly one place.
+ * Matches Backend `signUpSchema`: only students under `adultAge`.
+ */
+export function requiresGuardianDetails(
+  roles: readonly UserRole[],
+  dateOfBirth: string,
+): boolean {
+  if (!includesStudentRole(roles)) {
+    return false;
+  }
+
+  const age = calculateAge(dateOfBirth);
+  return age !== null && age < SIGNUP_RULES.adultAge;
+}
+
+/**
+ * @deprecated Prefer `requiresGuardianDetails(roles, dateOfBirth)`.
+ * Kept for any call sites that only know the role set.
  */
 export function requiresParentDetails(roles: readonly UserRole[]): boolean {
-  return roles.includes("student");
+  return includesStudentRole(roles);
 }
 
 /**
  * A parent/guardian name, using the same rules as the signer's own name.
  *
- * Returns `undefined` immediately for non-student roles so those fields stay
- * optional everywhere else in the form.
+ * Returns `undefined` immediately when guardian details are not required.
  */
 function validateParentName(
   raw: string,
   label: string,
   values: RegisterFormValues,
 ): string | undefined {
-  if (!requiresParentDetails(values.roles)) {
+  if (!requiresGuardianDetails(values.roles, values.dateOfBirth)) {
     return undefined;
   }
 
@@ -107,9 +125,10 @@ const VALIDATORS: Record<ValidatableField, Validator> = {
 
   dateOfBirth(values) {
     const value = values.dateOfBirth;
+    const student = includesStudentRole(values.roles);
 
     if (value.length === 0) {
-      return "Please enter your date of birth.";
+      return student ? "Please enter your date of birth." : undefined;
     }
 
     if (!isValidIsoDate(value)) {
@@ -122,7 +141,7 @@ const VALIDATORS: Record<ValidatableField, Validator> = {
       return "Date of birth cannot be in the future.";
     }
 
-    if (age < SIGNUP_RULES.minAge) {
+    if (student && age < SIGNUP_RULES.minAge) {
       return `You must be at least ${SIGNUP_RULES.minAge} years old to create an account.`;
     }
 
@@ -134,11 +153,12 @@ const VALIDATORS: Record<ValidatableField, Validator> = {
   },
 
   parentFirstName(values) {
-    return validateParentName(values.parentFirstName, "parent or guardian's first name", values);
+    return validateParentName(values.parentFirstName, "parent or guardian's full name", values);
   },
 
-  parentLastName(values) {
-    return validateParentName(values.parentLastName, "parent or guardian's last name", values);
+  parentLastName() {
+    // The UI collects a single parent full-name field (`parentFirstName`).
+    return undefined;
   },
 
   email(values) {
@@ -177,11 +197,13 @@ const VALIDATORS: Record<ValidatableField, Validator> = {
   },
 
   guardianConsent(values) {
-    // Required for everyone, matching the approved mockup. When the backend
-    // exposes an age threshold, gate this on `calculateAge(values.dateOfBirth)`.
+    if (!requiresGuardianDetails(values.roles, values.dateOfBirth)) {
+      return undefined;
+    }
+
     return values.guardianConsent
       ? undefined
-      : "Please confirm you have permission from a parent or legal guardian.";
+      : `Guardian consent is required for students under ${SIGNUP_RULES.adultAge}.`;
   },
 };
 

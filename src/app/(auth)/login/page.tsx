@@ -13,7 +13,7 @@ export const metadata: Metadata = {
  *
  * Mirrors the vector mockup `docs/design/auth/login.svg`: brand lockup, title,
  * subtitle, email + password fields, the orange Log In action, and the footer
- * that sends new users to `/register`.
+ * that sends new users to `/register/choose-role`.
  */
 export default function LoginPage() {
   return (
@@ -23,7 +23,7 @@ export default function LoginPage() {
       subtitle="Log in to message tutors, book sessions, and track your learning."
       footer={
         <>
-          Don&apos;t have an account? <Link href={ROUTES.register}>Sign up free</Link>
+          Don&apos;t have an account? <Link href={ROUTES.chooseRole}>Sign up free</Link>
         </>
       }
     >
