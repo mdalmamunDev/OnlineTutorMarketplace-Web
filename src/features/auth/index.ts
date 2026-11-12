@@ -12,6 +12,7 @@ export { LoginForm } from "./components/login-form";
 export { LogoutButton } from "./components/logout-button";
 export { RegisterForm } from "./components/register-form";
 export { RequireAuth } from "./components/require-auth";
+export { RequireGuest } from "./components/require-guest";
 export { RoleSelector } from "./components/role-selector";
 export { useAuthSession } from "./hooks/use-auth-session";
 export {
