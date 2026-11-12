@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AlertCircleIcon } from "@/components/icons";
+import { AlertCircleIcon, PlayIcon } from "@/components/icons";
 import {
   Button,
   describedBy,
@@ -41,7 +41,13 @@ export function TutorIntroForm(): ReactNode {
   } = useTutorIntroForm();
 
   const busy = isLoading || isSubmitting || uploadingKind !== null;
-  const previewUrl = resolveUploadUrl(values.profileImage || null);
+  const profileImagePath = values.profileImage.trim();
+  const hasCustomPhoto =
+    profileImagePath.length > 0 && !/^def\//i.test(profileImagePath);
+  const previewUrl = resolveUploadUrl(profileImagePath || null);
+  const videoPreviewUrl = values.introVideo.trim()
+    ? resolveUploadUrl(values.introVideo, "")
+    : null;
 
   return (
     <form noValidate onSubmit={handleSubmit}>
@@ -104,7 +110,11 @@ export function TutorIntroForm(): ReactNode {
                 className="size-full object-cover"
               />
               <span className="absolute inset-x-0 bottom-0 bg-ink/55 py-1.5 text-center text-xs font-medium text-white">
-                {uploadingKind === "image" ? "Uploading…" : "Change photo"}
+                {uploadingKind === "image"
+                  ? "Uploading…"
+                  : hasCustomPhoto
+                    ? "Change photo"
+                    : "Upload photo"}
               </span>
               {uploadingKind === "image" ? (
                 <span className="absolute inset-0 flex items-center justify-center bg-surface/50">
@@ -169,47 +179,81 @@ export function TutorIntroForm(): ReactNode {
             />
           </FormField>
 
-          <FormField
-            id={FIELD_IDS.videoFile}
-            label="Intro video"
-            hint="Upload a short video (max 40MB), or paste an existing uploads path below."
-            error={errors.videoFile}
-          >
-            <input
-              id={FIELD_IDS.videoFile}
-              name="videoFile"
-              type="file"
-              accept="video/*"
-              disabled={busy}
-              onChange={(event) => {
-                const file = event.target.files?.[0] ?? null;
-                void handleVideoChange(file);
-              }}
-              className="block w-full text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-brand-700"
-            />
-            {uploadingKind === "video" ? (
-              <p className="mt-2 flex items-center gap-2 text-sm text-muted">
-                <Spinner className="size-4" label="Uploading video" />
-                Uploading video…
+          <div className="flex flex-col items-center gap-2">
+            <label
+              className={cn(
+                "relative block aspect-video w-full max-w-md cursor-pointer overflow-hidden rounded-tile border border-border bg-surface-muted shadow-sm transition-opacity",
+                "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-500",
+                busy ? "pointer-events-none opacity-70" : "hover:opacity-95",
+              )}
+            >
+              <span className="sr-only">Intro video</span>
+              <input
+                id={FIELD_IDS.videoFile}
+                name="videoFile"
+                type="file"
+                accept="video/*"
+                disabled={busy}
+                aria-describedby={describedBy(
+                  FIELD_IDS.videoFile,
+                  Boolean(errors.videoFile ?? errors.introVideo),
+                  true,
+                )}
+                onChange={(event) => {
+                  const file = event.target.files?.[0] ?? null;
+                  void handleVideoChange(file);
+                }}
+                className="sr-only"
+              />
+              {videoPreviewUrl ? (
+                <video
+                  key={videoPreviewUrl}
+                  src={videoPreviewUrl}
+                  className="size-full object-cover"
+                  muted
+                  playsInline
+                  preload="metadata"
+                />
+              ) : (
+                <span className="flex size-full flex-col items-center justify-center gap-2 text-muted">
+                  <span className="flex size-14 items-center justify-center rounded-full bg-surface text-brand-600 shadow-sm">
+                    <PlayIcon className="size-6" />
+                  </span>
+                  <span className="text-sm font-medium">Add intro video</span>
+                </span>
+              )}
+              <span className="absolute inset-x-0 bottom-0 bg-ink/55 py-1.5 text-center text-xs font-medium text-white">
+                {uploadingKind === "video"
+                  ? "Uploading…"
+                  : videoPreviewUrl
+                    ? "Change video"
+                    : "Upload video"}
+              </span>
+              {uploadingKind === "video" ? (
+                <span className="absolute inset-0 flex items-center justify-center bg-surface/50">
+                  <Spinner className="size-6" label="Uploading video" />
+                </span>
+              ) : null}
+            </label>
+            {errors.videoFile || errors.introVideo ? (
+              <p
+                id={`${FIELD_IDS.videoFile}-error`}
+                role="alert"
+                className="text-center text-sm text-danger"
+              >
+                {errors.videoFile ?? errors.introVideo}
               </p>
-            ) : null}
-            {videoFileName && uploadingKind !== "video" ? (
-              <p className="mt-2 text-sm text-body">Uploaded: {videoFileName}</p>
-            ) : null}
-          </FormField>
-
-          <FormField id={FIELD_IDS.introVideo} label="Video path" error={errors.introVideo}>
-            <TextInput
-              id={FIELD_IDS.introVideo}
-              name="introVideo"
-              type="text"
-              value={values.introVideo}
-              invalid={Boolean(errors.introVideo)}
-              describedById={describedBy(FIELD_IDS.introVideo, Boolean(errors.introVideo), false)}
-              placeholder="uploads/…"
-              onChange={(event) => setField("introVideo", event.target.value)}
-            />
-          </FormField>
+            ) : (
+              <p
+                id={`${FIELD_IDS.videoFile}-hint`}
+                className="text-center text-sm text-muted"
+              >
+                {videoFileName && uploadingKind !== "video"
+                  ? `Uploaded: ${videoFileName}`
+                  : "Tap to upload a short video (max 40MB)"}
+              </p>
+            )}
+          </div>
         </div>
       </TutorOnboardingFrame>
     </form>
