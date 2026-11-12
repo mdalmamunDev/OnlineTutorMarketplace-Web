@@ -1,37 +1,7 @@
+import { store } from "@/store";
+import { logout, setLogin, setTokens, setUser } from "@/store/auth-slice";
+import { normalizeAuthUser } from "./normalize-auth-user";
 import type { AuthTokens, AuthUser, LoggedInAccount } from "../types";
-
-const ACCESS_TOKEN_KEY = "otm_access_token";
-const REFRESH_TOKEN_KEY = "otm_refresh_token";
-const USER_KEY = "otm_auth_user";
-
-function canUseStorage(): boolean {
-  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
-}
-
-function readJson<T>(key: string): T | null {
-  if (!canUseStorage()) {
-    return null;
-  }
-
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) {
-      return null;
-    }
-
-    return JSON.parse(raw) as T;
-  } catch {
-    return null;
-  }
-}
-
-function writeJson(key: string, value: unknown): void {
-  if (!canUseStorage()) {
-    return;
-  }
-
-  window.localStorage.setItem(key, JSON.stringify(value));
-}
 
 /** Maps the API user + tokens into the domain shape the login UI uses. */
 export function toLoggedInAccount(user: AuthUser, tokens: AuthTokens): LoggedInAccount {
@@ -40,79 +10,68 @@ export function toLoggedInAccount(user: AuthUser, tokens: AuthTokens): LoggedInA
     email: user.email,
     name: user.name,
     roles: user.roles,
+    profileImage: user.profileImage ?? null,
     accessToken: tokens.accessToken,
     refreshToken: tokens.refreshToken,
   };
 }
 
-/** Persists tokens + user after a successful sign-in or token refresh. */
-export function saveAuthSession(account: LoggedInAccount): void {
-  if (!canUseStorage()) {
+/** Writes the API user + tokens into the Redux auth slice (localStorage via persist). */
+export function saveAuthSession(rawUser: unknown, tokens: AuthTokens): void {
+  const user = normalizeAuthUser(rawUser);
+  if (!user) {
     return;
   }
 
-  window.localStorage.setItem(ACCESS_TOKEN_KEY, account.accessToken);
-  window.localStorage.setItem(REFRESH_TOKEN_KEY, account.refreshToken);
-  writeJson(USER_KEY, {
-    id: Number(account.accountId),
-    name: account.name,
-    email: account.email,
-    roles: account.roles,
-    emailVerified: true,
-    status: "active",
-  } satisfies AuthUser);
+  store.dispatch(
+    setLogin({
+      user,
+      token: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+    }),
+  );
 }
 
-/** Updates only the JWT pair (used after `/auth/refresh`). */
-export function saveAuthTokens(tokens: AuthTokens): void {
-  if (!canUseStorage()) {
-    return;
-  }
+/** Replaces the stored user (e.g. after `GET /user/profile`). */
+export function saveAuthUser(rawUser: unknown): void {
+  const user = normalizeAuthUser(rawUser);
+  store.dispatch(setUser({ user }));
+}
 
-  window.localStorage.setItem(ACCESS_TOKEN_KEY, tokens.accessToken);
-  window.localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refreshToken);
+/** Updates only the JWT pair after `/auth/refresh`. */
+export function saveAuthTokens(tokens: AuthTokens): void {
+  store.dispatch(
+    setTokens({
+      token: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+    }),
+  );
 }
 
 export function getAccessToken(): string | null {
-  if (!canUseStorage()) {
-    return null;
-  }
-
-  return window.localStorage.getItem(ACCESS_TOKEN_KEY);
+  return store.getState().auth.token;
 }
 
 export function getRefreshToken(): string | null {
-  if (!canUseStorage()) {
-    return null;
-  }
-
-  return window.localStorage.getItem(REFRESH_TOKEN_KEY);
+  return store.getState().auth.refreshToken;
 }
 
 export function getStoredAuthUser(): AuthUser | null {
-  return readJson<AuthUser>(USER_KEY);
+  return store.getState().auth.user;
 }
 
-/** Rebuilds a `LoggedInAccount` from storage, or `null` when signed out. */
+/** Rebuilds a `LoggedInAccount` from the Redux store, or `null` when signed out. */
 export function getAuthSession(): LoggedInAccount | null {
-  const accessToken = getAccessToken();
-  const refreshToken = getRefreshToken();
-  const user = getStoredAuthUser();
+  const { token, refreshToken, user } = store.getState().auth;
 
-  if (!accessToken || !refreshToken || !user) {
+  if (!token || !refreshToken || !user) {
     return null;
   }
 
-  return toLoggedInAccount(user, { accessToken, refreshToken });
+  return toLoggedInAccount(user, { accessToken: token, refreshToken });
 }
 
-/** Clears every auth key. Safe to call when already signed out. */
+/** Clears auth state in Redux (and therefore in persisted localStorage). */
 export function clearAuthSession(): void {
-  if (!canUseStorage()) {
-    return;
-  }
-
-  window.localStorage.removeItem(ACCESS_TOKEN_KEY);
-  window.localStorage.removeItem(REFRESH_TOKEN_KEY);
-  window.localStorage.removeItem(USER_KEY);
+  store.dispatch(logout());
 }

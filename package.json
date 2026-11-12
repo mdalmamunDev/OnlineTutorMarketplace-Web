@@ -17,11 +17,14 @@
     "verify": "npm run typegen && npm run typecheck && npm run lint && npm run build"
   },
   "dependencies": {
+    "@reduxjs/toolkit": "^2.14.0",
     "antd": "^6.6.5",
     "next": "16.3.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "react-icons": "^5.7.0"
+    "react-icons": "^5.7.0",
+    "react-redux": "^9.3.1",
+    "redux-persist": "^6.0.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

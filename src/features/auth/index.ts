@@ -4,6 +4,7 @@
  * Route files import from `@/features/auth` only - never from the internal
  * folders - so the structure inside this feature stays free to change.
  */
+export { AuthBootstrap } from "./components/auth-bootstrap";
 export { AuthCard } from "./components/auth-card";
 export { HeaderAuthActions } from "./components/header-auth-actions";
 export { LoginForm } from "./components/login-form";

@@ -12,6 +12,7 @@ grows. Read it before adding a page, a component, or a new feature.
 | Framework | Next.js `16.3.6` (App Router) | Middleware is called **Proxy** in 16 (`src/proxy.ts`) |
 | Runtime   | React `19.2.8`                | Server Components by default                          |
 | Language  | TypeScript `5.9` (strict)     | Path alias `@/*` -> `src/*`                           |
+| State     | Redux Toolkit + redux-persist | Auth slice persisted to **localStorage** (`src/store`) |
 | Styling   | Tailwind CSS `v4`             | Configured in CSS, not `tailwind.config.js`           |
 | Linting   | ESLint `9` flat config        | `eslint-config-next` core-web-vitals + TypeScript     |
 | Dev port  | **3004**                      | `npm run dev` passes `-p 3004`                        |
@@ -43,6 +44,7 @@ src/
 │   └── home/            # Landing sections + static copy (data/, types.ts)
 ├── lib/                 # Framework-agnostic utilities (cn, date, http)
 ├── providers/           # Client provider composition point
+├── store/               # Redux store (auth slice + localStorage persist)
 ├── styles/              # Design tokens (theme.css)
 └── types/               # Shared, feature-agnostic types
 ```

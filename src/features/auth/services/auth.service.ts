@@ -1,11 +1,14 @@
 import { publicEnv } from "@/config/env";
 import { apiRequest } from "@/lib/http/api-client";
 import type { ApiError, Result } from "@/types/common";
+import { normalizeAuthUser } from "../lib/normalize-auth-user";
 import {
   clearAuthSession,
+  getAccessToken,
   getRefreshToken,
   saveAuthSession,
   saveAuthTokens,
+  saveAuthUser,
   toLoggedInAccount,
 } from "../lib/session";
 import type {
@@ -84,13 +87,68 @@ async function loginAccountRequest(input: LoginAccountInput): Promise<Result<Log
     return result;
   }
 
-  const account = toLoggedInAccount(result.data.user, {
+  const tokens = {
     accessToken: result.data.accessToken,
     refreshToken: result.data.refreshToken,
+  };
+  const user = normalizeAuthUser(result.data.user);
+
+  if (!user) {
+    return {
+      ok: false,
+      error: {
+        status: 500,
+        code: "invalid_user_payload",
+        message: "Login succeeded but the account payload was incomplete. Please try again.",
+      },
+    };
+  }
+
+  saveAuthSession(user, tokens);
+
+  // Same as Admin: refresh from `/user/profile` so avatar / profile fields are current.
+  const profile = await fetchProfileRequest(tokens.accessToken);
+  if (profile.ok) {
+    saveAuthUser(profile.data);
+    return { ok: true, data: toLoggedInAccount(profile.data, tokens) };
+  }
+
+  return { ok: true, data: toLoggedInAccount(user, tokens) };
+}
+
+/** `GET /api/v1/user/profile` — full account row (includes `profileImage`). */
+async function fetchProfileRequest(accessToken?: string | null): Promise<Result<AuthUser>> {
+  const result = await apiRequest<unknown>("/user/profile", {
+    method: "GET",
+    accessToken: accessToken ?? getAccessToken(),
+    // Stale access token → rotate once; if still unauthorized we clear below.
+    onUnauthorized: async () => {
+      const refreshed = await refreshSessionRequest();
+      return refreshed.ok ? refreshed.data.accessToken : null;
+    },
   });
 
-  saveAuthSession(account);
-  return { ok: true, data: account };
+  if (!result.ok) {
+    // Same as Admin AuthProvider: dead/forbidden session → wipe tokens + user.
+    if (result.error.status === 401 || result.error.status === 403) {
+      clearAuthSession();
+    }
+    return result;
+  }
+
+  const user = normalizeAuthUser(result.data);
+  if (!user) {
+    return {
+      ok: false,
+      error: {
+        status: 500,
+        code: "invalid_user_payload",
+        message: "Could not read your profile. Please try again.",
+      },
+    };
+  }
+
+  return { ok: true, data: user };
 }
 
 /**
@@ -158,6 +216,17 @@ export const authService = {
   /** Always calls the real backend `POST /auth/sign-in`. */
   loginAccount(input: LoginAccountInput): Promise<Result<LoggedInAccount>> {
     return loginAccountRequest(input);
+  },
+  /**
+   * Always calls the real backend `GET /user/profile` and updates Redux.
+   * On `401` / `403` (after one refresh attempt) clears tokens + auth session.
+   */
+  async fetchProfile(): Promise<Result<AuthUser>> {
+    const result = await fetchProfileRequest();
+    if (result.ok) {
+      saveAuthUser(result.data);
+    }
+    return result;
   },
   /** Always calls the real backend `POST /auth/refresh`. */
   refreshSession(): Promise<Result<AuthTokens>> {

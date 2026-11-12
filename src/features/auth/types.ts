@@ -73,7 +73,7 @@ export interface AuthTokens {
 
 /**
  * Public user fields the auth API returns (password stripped server-side).
- * Only the fields the web client needs are typed; extra keys are ignored.
+ * Kept structurally identical to `AuthUserState` in the Redux auth slice.
  */
 export interface AuthUser {
   id: number;
@@ -91,4 +91,6 @@ export interface LoggedInAccount extends AuthTokens {
   email: string;
   name: string;
   roles: string[];
+  /** Relative upload path from the API (e.g. `def/user.png`). */
+  profileImage?: string | null;
 }

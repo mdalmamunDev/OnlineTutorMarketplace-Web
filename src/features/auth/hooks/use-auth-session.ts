@@ -1,35 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { getAuthSession } from "../lib/session";
+import { useAppSelector } from "@/store/hooks";
 import type { LoggedInAccount } from "../types";
 
 export interface UseAuthSessionResult {
-  /** `null` until localStorage has been read on the client. */
   session: LoggedInAccount | null;
-  /** `false` during SSR / first paint so UI can avoid a hydration mismatch. */
+  /** `false` until redux-persist has rehydrated and auth is marked ready. */
   isReady: boolean;
   isLoggedIn: boolean;
 }
 
 /**
- * Reads the persisted auth session after mount.
+ * Reads the auth session from Redux (persisted to localStorage).
  *
- * Starts empty on the server and on the first client render, then hydrates from
- * localStorage so marketing chrome can branch without flashing the wrong CTA.
+ * While `auth.isLoading` is true the UI should treat the session as unknown so
+ * marketing chrome does not flash the wrong CTA during rehydration.
  */
 export function useAuthSession(): UseAuthSessionResult {
-  const [session, setSession] = useState<LoggedInAccount | null>(null);
-  const [isReady, setIsReady] = useState(false);
+  const user = useAppSelector((state) => state.auth.user);
+  const token = useAppSelector((state) => state.auth.token);
+  const refreshToken = useAppSelector((state) => state.auth.refreshToken);
+  const isLoading = useAppSelector((state) => state.auth.isLoading);
 
-  useEffect(() => {
-    setSession(getAuthSession());
-    setIsReady(true);
-  }, []);
+  const session: LoggedInAccount | null =
+    user && token && refreshToken
+      ? {
+          accountId: String(user.id),
+          email: user.email,
+          name: user.name,
+          roles: user.roles,
+          profileImage: user.profileImage,
+          accessToken: token,
+          refreshToken,
+        }
+      : null;
 
   return {
     session,
-    isReady,
+    isReady: !isLoading,
     isLoggedIn: session !== null,
   };
 }

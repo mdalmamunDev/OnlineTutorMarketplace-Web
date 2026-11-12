@@ -10,6 +10,7 @@
 
 const DEFAULT_APP_URL = "http://localhost:3004";
 const DEFAULT_API_BASE_URL = "http://localhost:8080/api/v1";
+const DEFAULT_UPLOAD_BASE_URL = "http://localhost:8080/uploads";
 
 function withDefault(value: string | undefined, fallback: string): string {
   const trimmed = value?.trim();
@@ -21,6 +22,11 @@ export const publicEnv = {
   appUrl: withDefault(process.env.NEXT_PUBLIC_APP_URL, DEFAULT_APP_URL),
   /** Backend base URL including `/api/v1` (e.g. http://localhost:8080/api/v1). */
   apiBaseUrl: withDefault(process.env.NEXT_PUBLIC_API_BASE_URL, DEFAULT_API_BASE_URL),
+  /**
+   * Public origin for uploaded files (`/uploads` on the backend).
+   * Same role as Admin's `VITE_IMAGE_URL`.
+   */
+  uploadBaseUrl: withDefault(process.env.NEXT_PUBLIC_UPLOAD_BASE_URL, DEFAULT_UPLOAD_BASE_URL),
   /**
    * While `true`, register still uses an in-memory mock.
    * Sign-in and refresh always call the real backend.
