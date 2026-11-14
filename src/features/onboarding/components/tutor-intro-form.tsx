@@ -5,6 +5,7 @@ import { AlertCircleIcon } from "@/components/icons";
 import {
   Button,
   describedBy,
+  DocumentUpload,
   FormField,
   IntroVideoUpload,
   ProfileImageUpload,
@@ -20,10 +21,12 @@ const FIELD_IDS = {
   name: "tutor-intro-name",
   about: "tutor-intro-about",
   videoFile: "tutor-intro-video-file",
+  idDocument: "tutor-intro-id-document",
+  teachingCertificate: "tutor-intro-teaching-certificate",
 } as const;
 
 /**
- * Tutor onboarding step 1 form: profile photo, name, about, intro video.
+ * Tutor onboarding step 1 form: photo, name, about, intro video, verification docs.
  */
 export function TutorIntroForm(): ReactNode {
   const {
@@ -34,9 +37,13 @@ export function TutorIntroForm(): ReactNode {
     isSubmitting,
     uploadingKind,
     videoFileName,
+    idDocumentFileName,
+    certificateFileName,
     setField,
     handleImageChange,
     handleVideoChange,
+    handleIdDocumentChange,
+    handleCertificateChange,
     handleSubmit,
   } = useTutorIntroForm();
 
@@ -130,6 +137,34 @@ export function TutorIntroForm(): ReactNode {
               void handleVideoChange(file);
             }}
           />
+
+          <div className="grid gap-5 sm:grid-cols-2">
+            <DocumentUpload
+              id={FIELD_IDS.idDocument}
+              label="NID / ID Verification"
+              value={values.idDocument}
+              fileName={idDocumentFileName}
+              error={errors.idDocumentFile ?? errors.idDocument}
+              disabled={busy}
+              uploading={uploadingKind === "idDocument"}
+              onFileChange={(file) => {
+                void handleIdDocumentChange(file);
+              }}
+            />
+
+            <DocumentUpload
+              id={FIELD_IDS.teachingCertificate}
+              label="Teaching Certificate"
+              value={values.teachingCertificate}
+              fileName={certificateFileName}
+              error={errors.certificateFile ?? errors.teachingCertificate}
+              disabled={busy}
+              uploading={uploadingKind === "teachingCertificate"}
+              onFileChange={(file) => {
+                void handleCertificateChange(file);
+              }}
+            />
+          </div>
         </div>
       </TutorOnboardingFrame>
     </form>

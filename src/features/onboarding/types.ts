@@ -32,6 +32,8 @@ export interface MyTutorProfileResponse {
   profile: {
     about?: string | null;
     introVideo?: string | null;
+    idDocument?: string | null;
+    teachingCertificate?: string | null;
     mode?: string | null;
     experience?: string | null;
     introSubmitted?: boolean;

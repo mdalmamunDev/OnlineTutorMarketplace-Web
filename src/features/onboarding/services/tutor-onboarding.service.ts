@@ -31,6 +31,8 @@ export interface TutorIntroInput {
   name?: string;
   about: string;
   introVideo: string;
+  idDocument: string;
+  teachingCertificate: string;
 }
 
 export interface TutorExpertiseInput {
@@ -177,6 +179,9 @@ function parseMyTutorProfile(raw: unknown): Result<MyTutorProfileResponse> {
     profile = {
       about: typeof p.about === "string" ? p.about : null,
       introVideo: typeof p.introVideo === "string" ? p.introVideo : null,
+      idDocument: typeof p.idDocument === "string" ? p.idDocument : null,
+      teachingCertificate:
+        typeof p.teachingCertificate === "string" ? p.teachingCertificate : null,
       mode: typeof p.mode === "string" ? p.mode : null,
       experience: typeof p.experience === "string" ? p.experience : null,
       introSubmitted: p.introSubmitted === true,
@@ -279,7 +284,7 @@ export async function fetchMyTutorProfile(
 }
 
 async function uploadAuthenticatedFile(
-  path: "/upload/image" | "/upload/video",
+  path: "/upload/image" | "/upload/video" | "/upload/file",
   file: File,
 ): Promise<Result<string>> {
   const result = await uploadFile({
@@ -458,6 +463,11 @@ export async function uploadProfileImage(file: File): Promise<Result<string>> {
 /** `POST /upload/video` → relative path for `introVideo`. */
 export async function uploadIntroVideo(file: File): Promise<Result<string>> {
   return uploadAuthenticatedFile("/upload/video", file);
+}
+
+/** `POST /upload/file` → relative path for ID / certificate documents. */
+export async function uploadTutorDocument(file: File): Promise<Result<string>> {
+  return uploadAuthenticatedFile("/upload/file", file);
 }
 
 export interface TutorServiceInput {

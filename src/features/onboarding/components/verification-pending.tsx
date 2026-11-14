@@ -1,16 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Route } from "next";
-import {
-  authService,
-  nextOnboardingStep,
-  onboardingRoute,
-  postAuthDestination,
-} from "@/features/auth";
-import { AlertCircleIcon } from "@/components/icons";
-import { Button, Spinner, SurfaceCard } from "@/components/ui";
+import { ROUTES } from "@/config";
+import { Button, SurfaceCard } from "@/components/ui";
 import { OrgOnboardingFrame } from "./org-onboarding-frame";
 import { TutorOnboardingFrame } from "./tutor-onboarding-frame";
 
@@ -33,35 +27,6 @@ export function VerificationPending({
   pageTitle,
 }: VerificationPendingProps): ReactNode {
   const router = useRouter();
-  const [isChecking, setIsChecking] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [stillPending, setStillPending] = useState(false);
-
-  async function handleGoToDashboard() {
-    setIsChecking(true);
-    setError(null);
-    setStillPending(false);
-
-    const profile = await authService.fetchProfile({ force: true });
-    setIsChecking(false);
-
-    if (!profile.ok) {
-      setError(profile.error.message);
-      return;
-    }
-
-    const step = nextOnboardingStep(profile.data);
-    if (step) {
-      if (step.step === "verification") {
-        setStillPending(true);
-        return;
-      }
-      router.replace(onboardingRoute(step) as Route);
-      return;
-    }
-
-    router.replace(postAuthDestination(profile.data) as Route);
-  }
 
   const card = (
     <SurfaceCard className="flex flex-col items-center px-6 py-10 text-center sm:px-10 sm:py-12">
@@ -88,43 +53,15 @@ export function VerificationPending({
         </span>
       </div>
 
-      {error ? (
-        <div
-          role="alert"
-          className="mt-6 flex w-full max-w-md items-start gap-3 rounded-control border border-danger/30 bg-danger-soft p-4 text-left text-sm text-danger"
-        >
-          <AlertCircleIcon className="mt-0.5 size-5 shrink-0" />
-          <p className="leading-relaxed">{error}</p>
-        </div>
-      ) : null}
-
-      {stillPending ? (
-        <p
-          role="status"
-          className="mt-6 max-w-md text-sm leading-relaxed text-muted"
-        >
-          Still under review — you&apos;ll reach the dashboard once you&apos;re
-          approved.
-        </p>
-      ) : null}
-
       <Button
         type="button"
         size="lg"
         className="mt-8 w-full max-w-[25.75rem]"
-        disabled={isChecking}
         onClick={() => {
-          void handleGoToDashboard();
+          router.replace(ROUTES.home as Route);
         }}
       >
-        {isChecking ? (
-          <>
-            <Spinner className="text-white" label="Checking verification status" />
-            Checking…
-          </>
-        ) : (
-          "Go to Dashboard"
-        )}
+        Go to Home
       </Button>
     </SurfaceCard>
   );

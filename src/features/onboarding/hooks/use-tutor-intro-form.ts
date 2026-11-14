@@ -17,6 +17,7 @@ import {
   saveTutorProfileImage,
   uploadIntroVideo,
   uploadProfileImage,
+  uploadTutorDocument,
 } from "../services/tutor-onboarding.service";
 
 export interface TutorIntroFormValues {
@@ -24,13 +25,23 @@ export interface TutorIntroFormValues {
   about: string;
   introVideo: string;
   profileImage: string;
+  idDocument: string;
+  teachingCertificate: string;
 }
 
 export type TutorIntroFormErrors = Partial<
-  Record<keyof TutorIntroFormValues | "videoFile" | "imageFile", string>
+  Record<
+    keyof TutorIntroFormValues | "videoFile" | "imageFile" | "idDocumentFile" | "certificateFile",
+    string
+  >
 >;
 
-export type TutorIntroUploadKind = "image" | "video" | null;
+export type TutorIntroUploadKind =
+  | "image"
+  | "video"
+  | "idDocument"
+  | "teachingCertificate"
+  | null;
 
 export interface UseTutorIntroFormResult {
   values: TutorIntroFormValues;
@@ -41,9 +52,16 @@ export interface UseTutorIntroFormResult {
   isSubmitting: boolean;
   uploadingKind: TutorIntroUploadKind;
   videoFileName: string | null;
-  setField: <K extends keyof TutorIntroFormValues>(field: K, value: TutorIntroFormValues[K]) => void;
+  idDocumentFileName: string | null;
+  certificateFileName: string | null;
+  setField: <K extends keyof TutorIntroFormValues>(
+    field: K,
+    value: TutorIntroFormValues[K],
+  ) => void;
   handleImageChange: (file: File | null) => Promise<void>;
   handleVideoChange: (file: File | null) => Promise<void>;
+  handleIdDocumentChange: (file: File | null) => Promise<void>;
+  handleCertificateChange: (file: File | null) => Promise<void>;
   handleSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
 }
 
@@ -70,6 +88,18 @@ function validate(values: TutorIntroFormValues): TutorIntroFormErrors {
     errors.profileImage = "That image path is too long.";
   }
 
+  if (!values.idDocument.trim()) {
+    errors.idDocument = "Upload your NID / ID verification document.";
+  } else if (values.idDocument.trim().length > 500) {
+    errors.idDocument = "That document path is too long.";
+  }
+
+  if (!values.teachingCertificate.trim()) {
+    errors.teachingCertificate = "Upload your teaching certificate.";
+  } else if (values.teachingCertificate.trim().length > 500) {
+    errors.teachingCertificate = "That document path is too long.";
+  }
+
   return errors;
 }
 
@@ -85,6 +115,8 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
     about: "",
     introVideo: "",
     profileImage: session?.profileImage ?? "",
+    idDocument: "",
+    teachingCertificate: "",
   });
   const [errors, setErrors] = useState<TutorIntroFormErrors>({});
   const [status, setStatus] = useState<AsyncStatus>("idle");
@@ -92,6 +124,10 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
   const [isLoading, setIsLoading] = useState(true);
   const [uploadingKind, setUploadingKind] = useState<TutorIntroUploadKind>(null);
   const [videoFileName, setVideoFileName] = useState<string | null>(null);
+  const [idDocumentFileName, setIdDocumentFileName] = useState<string | null>(null);
+  const [certificateFileName, setCertificateFileName] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -105,14 +141,25 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
 
       if (result.ok) {
         const { user, profile } = result.data;
+        const introVideo = profile?.introVideo?.trim() || "";
+        const idDocument = profile?.idDocument?.trim() || "";
+        const teachingCertificate = profile?.teachingCertificate?.trim() || "";
         setValues({
           name: user.name || session?.name || "",
           about: profile?.about?.trim() || "",
-          introVideo: profile?.introVideo?.trim() || "",
+          introVideo,
           profileImage: user.profileImage?.trim() || session?.profileImage || "",
+          idDocument,
+          teachingCertificate,
         });
-        if (profile?.introVideo?.trim()) {
-          setVideoFileName(profile.introVideo.trim().split("/").pop() ?? null);
+        if (introVideo) {
+          setVideoFileName(introVideo.split("/").pop() ?? null);
+        }
+        if (idDocument) {
+          setIdDocumentFileName(idDocument.split("/").pop() ?? null);
+        }
+        if (teachingCertificate) {
+          setCertificateFileName(teachingCertificate.split("/").pop() ?? null);
         }
       }
 
@@ -126,7 +173,10 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
   }, [session?.name, session?.profileImage]);
 
   const setField = useCallback(
-    <K extends keyof TutorIntroFormValues>(field: K, value: TutorIntroFormValues[K]) => {
+    <K extends keyof TutorIntroFormValues>(
+      field: K,
+      value: TutorIntroFormValues[K],
+    ) => {
       setValues((current) => ({ ...current, [field]: value }));
       setErrors((current) => {
         if (!current[field]) {
@@ -193,6 +243,66 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
     setValues((current) => ({ ...current, introVideo: result.data }));
   }, []);
 
+  const handleIdDocumentChange = useCallback(async (file: File | null) => {
+    if (!file) {
+      setIdDocumentFileName(null);
+      return;
+    }
+
+    setUploadingKind("idDocument");
+    setFormError(null);
+    setErrors((current) => {
+      const next = { ...current };
+      delete next.idDocumentFile;
+      delete next.idDocument;
+      return next;
+    });
+
+    const result = await uploadTutorDocument(file);
+    setUploadingKind(null);
+
+    if (!result.ok) {
+      setErrors((current) => ({
+        ...current,
+        idDocumentFile: result.error.message,
+      }));
+      return;
+    }
+
+    setIdDocumentFileName(file.name);
+    setValues((current) => ({ ...current, idDocument: result.data }));
+  }, []);
+
+  const handleCertificateChange = useCallback(async (file: File | null) => {
+    if (!file) {
+      setCertificateFileName(null);
+      return;
+    }
+
+    setUploadingKind("teachingCertificate");
+    setFormError(null);
+    setErrors((current) => {
+      const next = { ...current };
+      delete next.certificateFile;
+      delete next.teachingCertificate;
+      return next;
+    });
+
+    const result = await uploadTutorDocument(file);
+    setUploadingKind(null);
+
+    if (!result.ok) {
+      setErrors((current) => ({
+        ...current,
+        certificateFile: result.error.message,
+      }));
+      return;
+    }
+
+    setCertificateFileName(file.name);
+    setValues((current) => ({ ...current, teachingCertificate: result.data }));
+  }, []);
+
   const handleSubmit = useCallback(
     async (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
@@ -226,6 +336,8 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
       const payload = {
         about: values.about.trim(),
         introVideo: values.introVideo.trim(),
+        idDocument: values.idDocument.trim(),
+        teachingCertificate: values.teachingCertificate.trim(),
         ...(values.name.trim() ? { name: values.name.trim() } : {}),
       };
 
@@ -261,9 +373,13 @@ export function useTutorIntroForm(): UseTutorIntroFormResult {
     isSubmitting: status === "pending",
     uploadingKind,
     videoFileName,
+    idDocumentFileName,
+    certificateFileName,
     setField,
     handleImageChange,
     handleVideoChange,
+    handleIdDocumentChange,
+    handleCertificateChange,
     handleSubmit,
   };
 }

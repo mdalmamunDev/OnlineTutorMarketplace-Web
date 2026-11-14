@@ -8,6 +8,10 @@ export { Button, buttonStyles, type ButtonProps, type ButtonSize, type ButtonVar
 export { CheckboxField } from "./checkbox-field";
 export { describedBy, FormField } from "./form-field";
 export {
+  DocumentUpload,
+  type DocumentUploadProps,
+} from "./document-upload";
+export {
   IntroVideoUpload,
   type IntroVideoUploadProps,
 } from "./intro-video-upload";
