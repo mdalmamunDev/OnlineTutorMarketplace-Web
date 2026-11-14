@@ -14,7 +14,7 @@ import { Button, Spinner, SurfaceCard } from "@/components/ui";
 import { OrgOnboardingFrame } from "./org-onboarding-frame";
 
 /**
- * Final organisation onboarding screen when profile steps are done but
+ * Final organization onboarding screen when profile steps are done but
  * `user.verificationStatus === "pending"`. Not a form step — review gate only.
  */
 export function OrgVerificationPending(): ReactNode {
@@ -68,7 +68,7 @@ export function OrgVerificationPending(): ReactNode {
         </h2>
 
         <p className="mt-4 max-w-[26rem] text-sm leading-relaxed text-muted sm:text-[0.9375rem]">
-          Your organisation profile has been submitted and is currently under
+          Your organization profile has been submitted and is currently under
           review. We&apos;ll notify you once it&apos;s approved.
         </p>
 

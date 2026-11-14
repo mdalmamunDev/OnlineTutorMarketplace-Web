@@ -29,7 +29,7 @@ export interface SignUpApiBody {
  * never on the form state itself: the user keeps seeing exactly what they typed.
  *
  * Parent/guardian names are blanked unless the selection includes a minor
- * student, so a tutor or organisation sign-up never sends empty fields the API
+ * student, so a tutor or organization sign-up never sends empty fields the API
  * would have to guess about.
  */
 export function toRegisterAccountInput(values: RegisterFormValues): RegisterAccountInput {

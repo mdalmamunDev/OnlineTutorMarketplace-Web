@@ -20,7 +20,7 @@ export default function ChooseRolePage() {
     <AuthCard
       variant="wide"
       title="How do you want to use OnTimeTutor?"
-      subtitle="Pick one path to start. Individual and organisation roles stay separate; you can combine within each group."
+      subtitle="Pick one path to start. Individual and organization roles stay separate; you can combine within each group."
       footer={
         <>
           Already have an account? <Link href={ROUTES.login}>Log in</Link>

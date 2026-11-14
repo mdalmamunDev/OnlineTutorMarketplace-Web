@@ -12,7 +12,7 @@ type DestinationAccount = Pick<
  * Which dashboard serves each account role.
  *
  * The two vocabularies are deliberately different: an account signs up as a
- * `school` or `center`, but both share one organisation dashboard, so those
+ * `school` or `center`, but both share one organization dashboard, so those
  * roles land on `test-center`.
  */
 const DASHBOARD_BY_ROLE: Record<string, DashboardRole> = {
@@ -40,7 +40,7 @@ function dashboardForRoles(roles: readonly string[] | null | undefined): Route {
 /**
  * Where a signed-in user should land after login / verify / session restore.
  *
- * Tutors and organisations finish required profile steps before any dashboard.
+ * Tutors and organizations finish required profile steps before any dashboard.
  * Students (with no incomplete provider onboarding) go straight to the dashboard.
  */
 export function postAuthDestination(account?: DestinationAccount | null): Route {

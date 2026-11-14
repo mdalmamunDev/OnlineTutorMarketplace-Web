@@ -75,15 +75,15 @@ function validate(values: OrgDetailsFormValues): OrgDetailsFormErrors {
   const errors: OrgDetailsFormErrors = {};
 
   if (!values.name.trim()) {
-    errors.name = "Organisation name is required.";
+    errors.name = "Organization name is required.";
   } else if (values.name.trim().length > 150) {
     errors.name = "Use no more than 150 characters.";
   }
 
   if (!values.organizationType.trim()) {
-    errors.organizationType = "Select an organisation type.";
+    errors.organizationType = "Select an organization type.";
   } else if (!isOrgType(values.organizationType.trim())) {
-    errors.organizationType = "Choose a valid organisation type.";
+    errors.organizationType = "Choose a valid organization type.";
   }
 
   if (!values.description.trim()) {
@@ -133,7 +133,7 @@ function validate(values: OrgDetailsFormValues): OrgDetailsFormErrors {
 }
 
 /**
- * Organisation onboarding step 3 — `PUT /organizations/me/onboarding/details`.
+ * Organization onboarding step 3 — `PUT /organizations/me/onboarding/details`.
  * Prefills from `GET /organizations/me`.
  */
 export function useOrgDetailsForm(): UseOrgDetailsFormResult {

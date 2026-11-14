@@ -141,7 +141,7 @@ export function TutorIntroForm(): ReactNode {
 
           <FormField
             id={FIELD_IDS.name}
-            label="Full name"
+            label="Full Name"
             error={errors.name}
           >
             <TextInput
@@ -158,7 +158,7 @@ export function TutorIntroForm(): ReactNode {
 
           <FormField
             id={FIELD_IDS.about}
-            label="About me"
+            label="About Me"
             error={errors.about}
           >
             <textarea
@@ -180,7 +180,7 @@ export function TutorIntroForm(): ReactNode {
 
           <div className="flex flex-col gap-2">
             <label className="text-sm font-medium text-body">
-              Intro video
+              Intro Video
             </label>
             <div className="flex flex-col items-center gap-2">
               <input

@@ -46,7 +46,7 @@ export function includesStudentRole(roles: readonly UserRole[]): boolean {
   return roles.includes("student");
 }
 
-/** True when the selection is a school and/or test-center organisation path. */
+/** True when the selection is a school and/or test-center organization path. */
 export function includesOrganizationRole(roles: readonly UserRole[]): boolean {
   return roles.includes("school") || roles.includes("center");
 }

@@ -10,7 +10,7 @@ import type {
 /** Ordered tutor onboarding steps driven by Backend `TutorProfile` flags. */
 export type TutorOnboardingStep = "intro" | "expertise" | "first-service" | "verification";
 
-/** Ordered organisation onboarding steps driven by Backend `Organization` flags. */
+/** Ordered organization onboarding steps driven by Backend `Organization` flags. */
 export type OrganizationOnboardingStep = "details" | "programs" | "verification";
 
 export type OnboardingStep =
@@ -28,7 +28,7 @@ export type TutorRoutableStepId = 3 | 4 | 5 | 6;
 
 /**
  * Full mockup stepper ids 1–5.
- * 1–2 are shared (register / email), 3–5 are organisation complete-profile.
+ * 1–2 are shared (register / email), 3–5 are organization complete-profile.
  */
 export type OrgStepperStepId = 1 | 2 | 3 | 4 | 5;
 
@@ -91,7 +91,7 @@ export function tutorStepIdFromPath(
   return null;
 }
 
-/** Maps an organisation onboarding pathname onto the mockup step id (3–5). */
+/** Maps an organization onboarding pathname onto the mockup step id (3–5). */
 export function orgStepIdFromPath(
   pathname: string | null | undefined,
 ): OrgStepperStepId | null {
@@ -133,7 +133,7 @@ export function maxReachableTutorStep(account: AccountLike): TutorRoutableStepId
 }
 
 /**
- * Furthest organisation step unlocked for progress + stepper links.
+ * Furthest organization step unlocked for progress + stepper links.
  * After programs are submitted, step 5 (verification) is reachable.
  */
 export function maxReachableOrgStep(account: AccountLike): OrgRoutableStepId {
@@ -159,7 +159,7 @@ export function tutorStepRoute(stepId: TutorStepperStepId): Route | null {
   return TUTOR_STEP_ROUTES[stepId];
 }
 
-/** Route for a clickable organisation stepper tab (register / email stay non-linked). */
+/** Route for a clickable organization stepper tab (register / email stay non-linked). */
 export function orgStepRoute(stepId: OrgStepperStepId): Route | null {
   if (stepId === 1 || stepId === 2) {
     return null;
@@ -171,7 +171,7 @@ export function orgStepRoute(stepId: OrgStepperStepId): Route | null {
  * Next incomplete onboarding step for tutors / schools / centers.
  *
  * Students have no onboarding gate. Mixed student+tutor accounts still finish
- * tutor steps before the dashboard. School/center share one organisation row.
+ * tutor steps before the dashboard. School/center share one organization row.
  *
  * Verification is not a form step: after profile steps complete, a `pending`
  * `verificationStatus` keeps the account on the verification screen.
@@ -254,7 +254,7 @@ export function isOnboardingPath(pathname: string | null | undefined): boolean {
   );
 }
 
-/** True when the account still owes tutor / organisation onboarding. */
+/** True when the account still owes tutor / organization onboarding. */
 export function needsOnboarding(account: AccountLike): boolean {
   return nextOnboardingStep(account) !== null;
 }

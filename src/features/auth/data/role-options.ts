@@ -37,7 +37,7 @@ export const ROLE_OPTION_GROUPS: readonly {
 /**
  * Valid signup paths on `/register/choose-role`.
  *
- * Individual roles (student / tutor) and organisation roles (school / center)
+ * Individual roles (student / tutor) and organization roles (school / center)
  * do not mix. Within each group, single roles and the "both" combo are allowed.
  */
 export const ROLE_OPTIONS: readonly RoleOption[] = [
@@ -98,7 +98,7 @@ export const ROLE_OPTIONS: readonly RoleOption[] = [
     glyph: "🏫",
     title: "I'm a School & Test Center",
     description: "Offer both academic programs and certified exams from one profile.",
-    signupHint: "After signing up you will add organisation details, programs, and exams.",
+    signupHint: "After signing up you will add organization details, programs, and exams.",
     signUpAsText: "Sign up as a School & Test Center.",
   },
 ];

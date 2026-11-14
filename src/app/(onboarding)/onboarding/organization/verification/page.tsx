@@ -3,7 +3,7 @@ import { OrgVerificationPending } from "@/features/onboarding";
 
 export const metadata: Metadata = {
   title: "Verification",
-  description: "Your organisation profile is pending review.",
+  description: "Your organization profile is pending review.",
 };
 
 /** Route: `/onboarding/organization/verification` — shown while `verificationStatus` is pending. */

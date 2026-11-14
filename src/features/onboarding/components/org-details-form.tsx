@@ -31,7 +31,7 @@ const FIELD_IDS = {
 const INPUT_CLASS = "h-[2.9375rem] rounded-tile";
 
 /**
- * Organisation onboarding details form from the mockup:
+ * Organization onboarding details form from the mockup:
  * logo + name, type, description, country/city, address, phone/email, website.
  */
 export function OrgDetailsForm(): ReactNode {
@@ -60,7 +60,7 @@ export function OrgDetailsForm(): ReactNode {
           <Button type="submit" size="lg" className="w-full" disabled={busy}>
             {isSubmitting ? (
               <>
-                <Spinner className="text-white" label="Saving organisation details" />
+                <Spinner className="text-white" label="Saving organization details" />
                 Saving…
               </>
             ) : (
@@ -86,7 +86,7 @@ export function OrgDetailsForm(): ReactNode {
                 busy ? "pointer-events-none opacity-70" : "hover:opacity-95",
               )}
             >
-              <span className="sr-only">Organisation logo</span>
+              <span className="sr-only">Organization logo</span>
               <input
                 id={FIELD_IDS.logo}
                 name="logoFile"
@@ -203,7 +203,7 @@ export function OrgDetailsForm(): ReactNode {
               id={FIELD_IDS.description}
               name="description"
               type="text"
-              placeholder="Short description of your organisation"
+              placeholder="Short description of your organization"
               value={values.description}
               disabled={busy}
               invalid={Boolean(errors.description)}
@@ -320,7 +320,7 @@ export function OrgDetailsForm(): ReactNode {
                 name="email"
                 type="email"
                 autoComplete="email"
-                placeholder="hello@organisation.com"
+                placeholder="hello@organization.com"
                 value={values.email}
                 disabled={busy}
                 invalid={Boolean(errors.email)}
@@ -345,7 +345,7 @@ export function OrgDetailsForm(): ReactNode {
               name="website"
               type="url"
               autoComplete="url"
-              placeholder="https://www.organisation.com"
+              placeholder="https://www.organization.com"
               value={values.website}
               disabled={busy}
               invalid={Boolean(errors.website)}

@@ -1,4 +1,4 @@
-/** Full signup → organisation complete-profile progress (shared + org steps). */
+/** Full signup → organization complete-profile progress (shared + org steps). */
 export const ORG_ONBOARDING_STEPS = [
   { id: 1, label: "Register" },
   { id: 2, label: "Email" },

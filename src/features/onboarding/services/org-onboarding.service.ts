@@ -41,7 +41,7 @@ function parseOrgProfile(raw: unknown): Result<OrgProfileSnapshot> {
       error: {
         status: 500,
         code: "invalid_org_profile",
-        message: "Organisation profile response was invalid.",
+        message: "Organization profile response was invalid.",
       },
     };
   }
@@ -79,7 +79,7 @@ function parseOrgProfile(raw: unknown): Result<OrgProfileSnapshot> {
   };
 }
 
-/** `GET /organizations/me` — prefill organisation onboarding details. */
+/** `GET /organizations/me` — prefill organization onboarding details. */
 export async function fetchMyOrganizationProfile(): Promise<
   Result<OrgProfileSnapshot>
 > {
@@ -109,7 +109,7 @@ export async function saveOrgDetails(
   return parseOrgProfile(result.data);
 }
 
-/** `POST /upload/image` → relative path for organisation logo. */
+/** `POST /upload/image` → relative path for organization logo. */
 export async function uploadOrgLogo(file: File): Promise<Result<string>> {
   const result = await uploadFile({
     path: "/upload/image",

@@ -16,7 +16,7 @@ interface RequireOnboardingCompleteProps {
 }
 
 /**
- * Dashboard gate: signed-in tutors / organisations with incomplete profile
+ * Dashboard gate: signed-in tutors / organizations with incomplete profile
  * flags are sent to the matching complete-profile step instead of the shell.
  */
 export function RequireOnboardingComplete({

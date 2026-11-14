@@ -1,4 +1,4 @@
-/** Organisation type choices for the details onboarding step. */
+/** Organization type choices for the details onboarding step. */
 export const ORG_TYPE_OPTIONS = [
   "School",
   "Test Center",
