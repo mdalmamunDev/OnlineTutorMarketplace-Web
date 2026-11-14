@@ -5,7 +5,7 @@ import { TutorOnboardingStepper } from "./tutor-onboarding-stepper";
 
 interface TutorOnboardingFrameProps {
   activeStep: TutorOnboardingStepId;
-  title: string;
+  title?: string;
   subtitle?: string;
   /** Fields inside the white card (or raw content when `wrapInCard` is false). */
   children: ReactNode;

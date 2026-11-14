@@ -333,7 +333,11 @@ export async function saveTutorExpertise(
   return result;
 }
 
-export type CatalogKind = "subjects" | "exams";
+export type CatalogKind =
+  | "subjects"
+  | "exams"
+  | "education_levels"
+  | "facilities";
 
 export interface CatalogPageQuery {
   q?: string;
@@ -373,9 +377,24 @@ function normalizeCatalogRows(rows: unknown): CatalogOption[] {
   });
 }
 
+function catalogListPath(kind: CatalogKind, params: URLSearchParams): string {
+  if (kind === "education_levels") {
+    params.set("type", "education_level");
+    return `/catalogs?${params.toString()}`;
+  }
+  if (kind === "facilities") {
+    params.set("type", "facility");
+    return `/catalogs?${params.toString()}`;
+  }
+  return `/${kind}?${params.toString()}`;
+}
+
 /**
- * Public catalog page (`GET /subjects` or `GET /exams`).
- * Uses Backend `q` for name search and `page`/`limit` for infinite scroll.
+ * Public catalog page:
+ * - `GET /subjects` / `GET /exams`
+ * - `GET /catalogs?type=education_level|facility`
+ *
+ * Uses Backend `q` (when supported) plus `page`/`limit` for infinite scroll.
  */
 export async function fetchCatalogPage(
   kind: CatalogKind,
@@ -393,7 +412,7 @@ export async function fetchCatalogPage(
     params.set("q", q);
   }
 
-  const result = await apiRequestEnvelope<unknown>(`/${kind}?${params.toString()}`, {
+  const result = await apiRequestEnvelope<unknown>(catalogListPath(kind, params), {
     signal: query.signal,
   });
 

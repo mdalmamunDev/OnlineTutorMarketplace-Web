@@ -1,7 +1,7 @@
 import { authApiRequest, authService, getAccessToken } from "@/features/auth";
 import { uploadFile } from "@/lib/http/upload-client";
 import type { Result } from "@/types/common";
-import type { MyOrganizationProfileResponse } from "../types";
+import type { CatalogOption, MyOrganizationProfileResponse } from "../types";
 
 export type { MyOrganizationProfileResponse } from "../types";
 
@@ -17,8 +17,37 @@ export interface OrgDetailsInput {
   profileImage?: string;
 }
 
+export interface OrgProgramsInput {
+  admissionInfo?: string;
+  educationLevelIds?: number[];
+  facilityIds?: number[];
+  examIds?: number[];
+}
+
 function asOptionalString(value: unknown): string | null {
   return typeof value === "string" ? value : null;
+}
+
+function asCatalogOptions(rows: unknown): CatalogOption[] {
+  if (!Array.isArray(rows)) {
+    return [];
+  }
+  return rows.flatMap((row) => {
+    if (typeof row !== "object" || row === null) {
+      return [];
+    }
+    const item = row as Record<string, unknown>;
+    if (typeof item.id !== "number" || typeof item.name !== "string") {
+      return [];
+    }
+    return [
+      {
+        id: item.id,
+        name: item.name,
+        code: typeof item.code === "string" ? item.code : undefined,
+      },
+    ];
+  });
 }
 
 function parseMyOrganizationProfile(
@@ -75,6 +104,9 @@ function parseMyOrganizationProfile(
       admissionInfo: asOptionalString(p.admissionInfo),
       detailsSubmitted: p.detailsSubmitted === true,
       programSubmitted: p.programSubmitted === true,
+      educationLevels: asCatalogOptions(p.educationLevels),
+      facilities: asCatalogOptions(p.facilities),
+      centerExams: asCatalogOptions(p.centerExams),
     };
   }
 
@@ -134,6 +166,16 @@ export async function saveOrgDetails(
   input: OrgDetailsInput,
 ): Promise<Result<unknown>> {
   return authApiRequest<unknown>("/organizations/me/onboarding/details", {
+    method: "PUT",
+    body: input,
+  });
+}
+
+/** `PUT /organizations/me/onboarding/programs` */
+export async function saveOrgPrograms(
+  input: OrgProgramsInput,
+): Promise<Result<unknown>> {
+  return authApiRequest<unknown>("/organizations/me/onboarding/programs", {
     method: "PUT",
     body: input,
   });

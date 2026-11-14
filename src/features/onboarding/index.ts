@@ -5,6 +5,7 @@ export { OrgDetailsForm } from "./components/org-details-form";
 export { OrgDetailsStep } from "./components/org-details-step";
 export { OrgOnboardingFrame } from "./components/org-onboarding-frame";
 export { OrgOnboardingStepper } from "./components/org-onboarding-stepper";
+export { OrgProgramsForm } from "./components/org-programs-form";
 export { OrgProgramsStep } from "./components/org-programs-step";
 export { OrgVerificationPending } from "./components/org-verification-pending";
 export { TutorExpertiseForm } from "./components/tutor-expertise-form";
@@ -13,6 +14,7 @@ export { TutorOnboardingFrame } from "./components/tutor-onboarding-frame";
 export { TutorOnboardingStepper } from "./components/tutor-onboarding-stepper";
 export { TutorServiceForm } from "./components/tutor-service-form";
 export { TutorVerificationPending } from "./components/tutor-verification-pending";
+export { VerificationPending } from "./components/verification-pending";
 export {
   fetchMyTutorProfile,
   invalidateMyTutorProfileCache,

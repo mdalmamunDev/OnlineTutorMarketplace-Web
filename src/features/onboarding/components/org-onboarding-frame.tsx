@@ -5,7 +5,7 @@ import { OrgOnboardingStepper } from "./org-onboarding-stepper";
 
 interface OrgOnboardingFrameProps {
   activeStep: OrgOnboardingStepId;
-  title: string;
+  title?: string;
   subtitle?: string;
   /** Fields inside the white card (or raw content when `wrapInCard` is false). */
   children: ReactNode;

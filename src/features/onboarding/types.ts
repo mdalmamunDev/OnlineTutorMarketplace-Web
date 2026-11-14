@@ -65,5 +65,8 @@ export interface MyOrganizationProfileResponse {
     admissionInfo?: string | null;
     detailsSubmitted?: boolean;
     programSubmitted?: boolean;
+    educationLevels?: CatalogOption[];
+    facilities?: CatalogOption[];
+    centerExams?: CatalogOption[];
   } | null;
 }
