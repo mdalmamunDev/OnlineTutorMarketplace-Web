@@ -1,118 +1,106 @@
 import { authApiRequest, authService, getAccessToken } from "@/features/auth";
 import { uploadFile } from "@/lib/http/upload-client";
 import type { Result } from "@/types/common";
+import type { MyOrganizationProfileResponse } from "../types";
+
+export type { MyOrganizationProfileResponse } from "../types";
 
 export interface OrgDetailsInput {
   name: string;
-  organizationType: string;
   description: string;
+  introVideo: string;
   country: string;
   city: string;
-  address: string;
   phone: string;
-  email: string;
+  address?: string;
   website?: string;
-  logo?: string;
-}
-
-export interface OrgProfileSnapshot {
-  detailsSubmitted?: boolean;
-  programSubmitted?: boolean;
-  name?: string | null;
-  organizationType?: string | null;
-  description?: string | null;
-  country?: string | null;
-  city?: string | null;
-  address?: string | null;
-  phone?: string | null;
-  email?: string | null;
-  website?: string | null;
-  logo?: string | null;
+  profileImage?: string;
 }
 
 function asOptionalString(value: unknown): string | null {
   return typeof value === "string" ? value : null;
 }
 
-function parseOrgProfile(raw: unknown): Result<OrgProfileSnapshot> {
+function parseMyOrganizationProfile(
+  raw: unknown,
+): Result<MyOrganizationProfileResponse> {
   if (typeof raw !== "object" || raw === null) {
     return {
       ok: false,
       error: {
-        status: 500,
-        code: "invalid_org_profile",
-        message: "Organization profile response was invalid.",
+        status: 0,
+        code: "invalid_response",
+        message: "Organization profile response was empty.",
       },
     };
   }
 
-  const row = raw as Record<string, unknown>;
-  const nested =
-    typeof row.organization === "object" && row.organization !== null
-      ? (row.organization as Record<string, unknown>)
-      : row;
+  const envelope = raw as Record<string, unknown>;
+  const userRaw = envelope.user;
+  const profileRaw = envelope.profile;
+
+  if (typeof userRaw !== "object" || userRaw === null) {
+    return {
+      ok: false,
+      error: {
+        status: 0,
+        code: "invalid_response",
+        message: "Organization profile response was missing the user.",
+      },
+    };
+  }
+
+  const user = userRaw as Record<string, unknown>;
+  if (typeof user.id !== "number" || typeof user.name !== "string") {
+    return {
+      ok: false,
+      error: {
+        status: 0,
+        code: "invalid_response",
+        message: "Organization profile user fields were invalid.",
+      },
+    };
+  }
+
+  let profile: MyOrganizationProfileResponse["profile"] = null;
+  if (typeof profileRaw === "object" && profileRaw !== null) {
+    const p = profileRaw as Record<string, unknown>;
+    profile = {
+      type: asOptionalString(p.type),
+      description: asOptionalString(p.description),
+      introVideo: asOptionalString(p.introVideo),
+      country: asOptionalString(p.country),
+      city: asOptionalString(p.city),
+      website: asOptionalString(p.website),
+      admissionInfo: asOptionalString(p.admissionInfo),
+      detailsSubmitted: p.detailsSubmitted === true,
+      programSubmitted: p.programSubmitted === true,
+    };
+  }
 
   return {
     ok: true,
     data: {
-      detailsSubmitted: Boolean(
-        nested.detailsSubmitted ?? nested.details_submitted,
-      ),
-      programSubmitted: Boolean(
-        nested.programSubmitted ?? nested.program_submitted,
-      ),
-      name: asOptionalString(nested.name ?? nested.organizationName),
-      organizationType: asOptionalString(
-        nested.organizationType ?? nested.organization_type ?? nested.type,
-      ),
-      description: asOptionalString(
-        nested.description ?? nested.about,
-      ),
-      country: asOptionalString(nested.country),
-      city: asOptionalString(nested.city),
-      address: asOptionalString(nested.address),
-      phone: asOptionalString(nested.phone ?? nested.contactPhone),
-      email: asOptionalString(nested.email ?? nested.contactEmail),
-      website: asOptionalString(nested.website ?? nested.contactWeb),
-      logo: asOptionalString(nested.logo ?? nested.logoPath ?? nested.crestImage),
+      user: {
+        id: user.id,
+        name: user.name,
+        profileImage: asOptionalString(user.profileImage),
+        emailVerified: user.emailVerified === true,
+        email: asOptionalString(user.email),
+        phone: asOptionalString(user.phone),
+        address: asOptionalString(user.address),
+      },
+      profile,
     },
   };
 }
 
-/** `GET /organizations/me` — prefill organization onboarding details. */
-export async function fetchMyOrganizationProfile(): Promise<
-  Result<OrgProfileSnapshot>
-> {
-  const result = await authApiRequest<unknown>("/organizations/me", {
-    method: "GET",
-  });
-  if (!result.ok) {
-    return result;
-  }
-  return parseOrgProfile(result.data);
-}
-
-/** `PUT /organizations/me/onboarding/details` */
-export async function saveOrgDetails(
-  input: OrgDetailsInput,
-): Promise<Result<OrgProfileSnapshot>> {
-  const result = await authApiRequest<unknown>(
-    "/organizations/me/onboarding/details",
-    {
-      method: "PUT",
-      body: input,
-    },
-  );
-  if (!result.ok) {
-    return result;
-  }
-  return parseOrgProfile(result.data);
-}
-
-/** `POST /upload/image` → relative path for organization logo. */
-export async function uploadOrgLogo(file: File): Promise<Result<string>> {
+async function uploadAuthenticatedFile(
+  path: "/upload/image" | "/upload/video",
+  file: File,
+): Promise<Result<string>> {
   const result = await uploadFile({
-    path: "/upload/image",
+    path,
     file,
     accessToken: getAccessToken(),
     onUnauthorized: async () => {
@@ -126,4 +114,37 @@ export async function uploadOrgLogo(file: File): Promise<Result<string>> {
   }
 
   return { ok: true, data: result.data.path };
+}
+
+/** `GET /organizations/me/profile` — same `{ user, profile }` shape as tutors. */
+export async function fetchMyOrganizationProfile(): Promise<
+  Result<MyOrganizationProfileResponse>
+> {
+  const result = await authApiRequest<unknown>("/organizations/me/profile", {
+    method: "GET",
+  });
+  if (!result.ok) {
+    return result;
+  }
+  return parseMyOrganizationProfile(result.data);
+}
+
+/** `PUT /organizations/me/onboarding/details` */
+export async function saveOrgDetails(
+  input: OrgDetailsInput,
+): Promise<Result<unknown>> {
+  return authApiRequest<unknown>("/organizations/me/onboarding/details", {
+    method: "PUT",
+    body: input,
+  });
+}
+
+/** `POST /upload/image` → relative path for organization profile image. */
+export async function uploadOrgLogo(file: File): Promise<Result<string>> {
+  return uploadAuthenticatedFile("/upload/image", file);
+}
+
+/** `POST /upload/video` → relative path for `introVideo`. */
+export async function uploadOrgIntroVideo(file: File): Promise<Result<string>> {
+  return uploadAuthenticatedFile("/upload/video", file);
 }

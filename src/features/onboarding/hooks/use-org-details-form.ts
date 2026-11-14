@@ -12,19 +12,16 @@ import {
 import { ROUTES } from "@/config";
 import type { AsyncStatus } from "@/types/common";
 import {
-  ORG_TYPE_OPTIONS,
-  type OrgTypeOption,
-} from "../data/org-details-options";
-import {
   fetchMyOrganizationProfile,
   saveOrgDetails,
+  uploadOrgIntroVideo,
   uploadOrgLogo,
 } from "../services/org-onboarding.service";
 
 export interface OrgDetailsFormValues {
   name: string;
-  organizationType: string;
   description: string;
+  introVideo: string;
   country: string;
   city: string;
   address: string;
@@ -35,8 +32,10 @@ export interface OrgDetailsFormValues {
 }
 
 export type OrgDetailsFormErrors = Partial<
-  Record<keyof OrgDetailsFormValues | "logoFile", string>
+  Record<keyof OrgDetailsFormValues | "logoFile" | "videoFile", string>
 >;
+
+export type OrgDetailsUploadKind = "image" | "video" | null;
 
 export interface UseOrgDetailsFormResult {
   values: OrgDetailsFormValues;
@@ -45,19 +44,21 @@ export interface UseOrgDetailsFormResult {
   formError: string | null;
   isLoading: boolean;
   isSubmitting: boolean;
-  isUploadingLogo: boolean;
+  uploadingKind: OrgDetailsUploadKind;
+  videoFileName: string | null;
   setField: <K extends keyof OrgDetailsFormValues>(
     field: K,
     value: OrgDetailsFormValues[K],
   ) => void;
   handleLogoChange: (file: File | null) => Promise<void>;
+  handleVideoChange: (file: File | null) => Promise<void>;
   handleSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
 }
 
 const EMPTY_VALUES: OrgDetailsFormValues = {
   name: "",
-  organizationType: "",
   description: "",
+  introVideo: "",
   country: "",
   city: "",
   address: "",
@@ -66,10 +67,6 @@ const EMPTY_VALUES: OrgDetailsFormValues = {
   website: "",
   logo: "",
 };
-
-function isOrgType(value: string): value is OrgTypeOption {
-  return (ORG_TYPE_OPTIONS as readonly string[]).includes(value);
-}
 
 function validate(values: OrgDetailsFormValues): OrgDetailsFormErrors {
   const errors: OrgDetailsFormErrors = {};
@@ -80,16 +77,16 @@ function validate(values: OrgDetailsFormValues): OrgDetailsFormErrors {
     errors.name = "Use no more than 150 characters.";
   }
 
-  if (!values.organizationType.trim()) {
-    errors.organizationType = "Select an organization type.";
-  } else if (!isOrgType(values.organizationType.trim())) {
-    errors.organizationType = "Choose a valid organization type.";
-  }
-
   if (!values.description.trim()) {
     errors.description = "Add a short description.";
-  } else if (values.description.trim().length > 1000) {
-    errors.description = "Use no more than 1000 characters.";
+  } else if (values.description.trim().length > 5000) {
+    errors.description = "Use no more than 5000 characters.";
+  }
+
+  if (!values.introVideo.trim()) {
+    errors.introVideo = "Upload an intro video.";
+  } else if (values.introVideo.trim().length > 500) {
+    errors.introVideo = "That video path is too long.";
   }
 
   if (!values.country.trim()) {
@@ -106,12 +103,6 @@ function validate(values: OrgDetailsFormValues): OrgDetailsFormErrors {
 
   if (!values.phone.trim()) {
     errors.phone = "Phone number is required.";
-  }
-
-  if (!values.email.trim()) {
-    errors.email = "Email is required.";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-    errors.email = "Enter a valid email address.";
   }
 
   if (values.website.trim()) {
@@ -134,7 +125,7 @@ function validate(values: OrgDetailsFormValues): OrgDetailsFormErrors {
 
 /**
  * Organization onboarding step 3 — `PUT /organizations/me/onboarding/details`.
- * Prefills from `GET /organizations/me`.
+ * Prefills from `GET /organizations/me/profile`.
  */
 export function useOrgDetailsForm(): UseOrgDetailsFormResult {
   const router = useRouter();
@@ -144,7 +135,8 @@ export function useOrgDetailsForm(): UseOrgDetailsFormResult {
   const [status, setStatus] = useState<AsyncStatus>("idle");
   const [formError, setFormError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [uploadingKind, setUploadingKind] = useState<OrgDetailsUploadKind>(null);
+  const [videoFileName, setVideoFileName] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -157,19 +149,23 @@ export function useOrgDetailsForm(): UseOrgDetailsFormResult {
       }
 
       if (result.ok) {
-        const data = result.data;
+        const { user, profile } = result.data;
+        const introVideo = profile?.introVideo?.trim() || "";
         setValues({
-          name: data.name?.trim() || session?.name || "",
-          organizationType: data.organizationType?.trim() || "",
-          description: data.description?.trim() || "",
-          country: data.country?.trim() || "",
-          city: data.city?.trim() || "",
-          address: data.address?.trim() || "",
-          phone: data.phone?.trim() || "",
-          email: data.email?.trim() || session?.email || "",
-          website: data.website?.trim() || "",
-          logo: data.logo?.trim() || "",
+          name: user.name?.trim() || session?.name || "",
+          description: profile?.description?.trim() || "",
+          introVideo,
+          country: profile?.country?.trim() || "",
+          city: profile?.city?.trim() || "",
+          address: user.address?.trim() || "",
+          phone: user.phone?.trim() || "",
+          email: user.email?.trim() || session?.email || "",
+          website: profile?.website?.trim() || "",
+          logo: user.profileImage?.trim() || "",
         });
+        if (introVideo) {
+          setVideoFileName(introVideo.split("/").pop() ?? null);
+        }
       }
 
       setIsLoading(false);
@@ -205,7 +201,7 @@ export function useOrgDetailsForm(): UseOrgDetailsFormResult {
       return;
     }
 
-    setIsUploadingLogo(true);
+    setUploadingKind("image");
     setFormError(null);
     setErrors((current) => {
       const next = { ...current };
@@ -215,7 +211,7 @@ export function useOrgDetailsForm(): UseOrgDetailsFormResult {
     });
 
     const result = await uploadOrgLogo(file);
-    setIsUploadingLogo(false);
+    setUploadingKind(null);
 
     if (!result.ok) {
       setErrors((current) => ({ ...current, logoFile: result.error.message }));
@@ -223,6 +219,33 @@ export function useOrgDetailsForm(): UseOrgDetailsFormResult {
     }
 
     setValues((current) => ({ ...current, logo: result.data }));
+  }, []);
+
+  const handleVideoChange = useCallback(async (file: File | null) => {
+    if (!file) {
+      setVideoFileName(null);
+      return;
+    }
+
+    setUploadingKind("video");
+    setFormError(null);
+    setErrors((current) => {
+      const next = { ...current };
+      delete next.videoFile;
+      delete next.introVideo;
+      return next;
+    });
+
+    const result = await uploadOrgIntroVideo(file);
+    setUploadingKind(null);
+
+    if (!result.ok) {
+      setErrors((current) => ({ ...current, videoFile: result.error.message }));
+      return;
+    }
+
+    setVideoFileName(file.name);
+    setValues((current) => ({ ...current, introVideo: result.data }));
   }, []);
 
   const handleSubmit = useCallback(
@@ -243,15 +266,14 @@ export function useOrgDetailsForm(): UseOrgDetailsFormResult {
       const website = values.website.trim();
       const payload = {
         name: values.name.trim(),
-        organizationType: values.organizationType.trim(),
         description: values.description.trim(),
+        introVideo: values.introVideo.trim(),
         country: values.country.trim(),
         city: values.city.trim(),
-        address: values.address.trim(),
         phone: values.phone.trim(),
-        email: values.email.trim(),
+        address: values.address.trim(),
         ...(website ? { website } : {}),
-        ...(values.logo.trim() ? { logo: values.logo.trim() } : {}),
+        ...(values.logo.trim() ? { profileImage: values.logo.trim() } : {}),
       };
 
       const result = await saveOrgDetails(payload);
@@ -286,9 +308,11 @@ export function useOrgDetailsForm(): UseOrgDetailsFormResult {
     formError,
     isLoading,
     isSubmitting: status === "pending",
-    isUploadingLogo,
+    uploadingKind,
+    videoFileName,
     setField,
     handleLogoChange,
+    handleVideoChange,
     handleSubmit,
   };
 }

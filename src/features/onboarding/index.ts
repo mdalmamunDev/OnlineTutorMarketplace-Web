@@ -17,4 +17,8 @@ export {
   fetchMyTutorProfile,
   invalidateMyTutorProfileCache,
 } from "./services/tutor-onboarding.service";
-export type { MyTutorProfileResponse } from "./types";
+export { fetchMyOrganizationProfile } from "./services/org-onboarding.service";
+export type {
+  MyOrganizationProfileResponse,
+  MyTutorProfileResponse,
+} from "./types";

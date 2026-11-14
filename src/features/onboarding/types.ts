@@ -43,3 +43,27 @@ export interface MyTutorProfileResponse {
     availability?: TutorAvailabilitySnapshot[];
   } | null;
 }
+
+/** `GET /organizations/me/profile` — same `{ user, profile }` envelope as tutors. */
+export interface MyOrganizationProfileResponse {
+  user: {
+    id: number;
+    name: string;
+    profileImage?: string | null;
+    emailVerified?: boolean;
+    email?: string | null;
+    phone?: string | null;
+    address?: string | null;
+  };
+  profile: {
+    type?: string | null;
+    description?: string | null;
+    introVideo?: string | null;
+    country?: string | null;
+    city?: string | null;
+    website?: string | null;
+    admissionInfo?: string | null;
+    detailsSubmitted?: boolean;
+    programSubmitted?: boolean;
+  } | null;
+}

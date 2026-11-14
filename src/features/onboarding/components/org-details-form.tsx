@@ -6,20 +6,20 @@ import {
   Button,
   describedBy,
   FormField,
+  IntroVideoUpload,
+  ProfileImageUpload,
   Spinner,
   TextInput,
 } from "@/components/ui";
-import { resolveUploadUrl } from "@/lib/media/upload-url";
 import { cn } from "@/lib/utils";
-import { ORG_TYPE_OPTIONS } from "../data/org-details-options";
 import { useOrgDetailsForm } from "../hooks/use-org-details-form";
 import { OrgOnboardingFrame } from "./org-onboarding-frame";
 
 const FIELD_IDS = {
   logo: "org-details-logo",
   name: "org-details-name",
-  organizationType: "org-details-type",
   description: "org-details-description",
+  videoFile: "org-details-video-file",
   country: "org-details-country",
   city: "org-details-city",
   address: "org-details-address",
@@ -31,8 +31,8 @@ const FIELD_IDS = {
 const INPUT_CLASS = "h-[2.9375rem] rounded-tile";
 
 /**
- * Organization onboarding details form from the mockup:
- * logo + name, type, description, country/city, address, phone/email, website.
+ * Organization onboarding details form:
+ * shared profile image + intro video uploads, then contact fields.
  */
 export function OrgDetailsForm(): ReactNode {
   const {
@@ -41,15 +41,15 @@ export function OrgDetailsForm(): ReactNode {
     formError,
     isLoading,
     isSubmitting,
-    isUploadingLogo,
+    uploadingKind,
+    videoFileName,
     setField,
     handleLogoChange,
+    handleVideoChange,
     handleSubmit,
   } = useOrgDetailsForm();
 
-  const busy = isLoading || isSubmitting || isUploadingLogo;
-  const logoPath = values.logo.trim();
-  const previewUrl = logoPath ? resolveUploadUrl(logoPath) : null;
+  const busy = isLoading || isSubmitting || uploadingKind !== null;
 
   return (
     <form noValidate onSubmit={handleSubmit}>
@@ -78,120 +78,35 @@ export function OrgDetailsForm(): ReactNode {
           ) : null}
           {formError ? <FormAlert message={formError} /> : null}
 
-          <div className="flex items-start gap-4">
-            <label
-              className={cn(
-                "relative flex size-20 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-brand-500/14 transition-opacity",
-                "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-500",
-                busy ? "pointer-events-none opacity-70" : "hover:opacity-95",
-              )}
-            >
-              <span className="sr-only">Organization logo</span>
-              <input
-                id={FIELD_IDS.logo}
-                name="logoFile"
-                type="file"
-                accept="image/*"
-                disabled={busy}
-                aria-describedby={describedBy(
-                  FIELD_IDS.logo,
-                  Boolean(errors.logoFile ?? errors.logo),
-                  true,
-                )}
-                onChange={(event) => {
-                  const file = event.target.files?.[0] ?? null;
-                  void handleLogoChange(file);
-                }}
-                className="sr-only"
-              />
-              {previewUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- remote upload preview URL
-                <img
-                  src={previewUrl}
-                  alt=""
-                  className="size-full object-cover"
-                />
-              ) : (
-                <BuildingIcon className="size-9 text-brand-500" />
-              )}
-              {isUploadingLogo ? (
-                <span className="absolute inset-0 flex items-center justify-center bg-surface/50">
-                  <Spinner className="size-5" label="Uploading logo" />
-                </span>
-              ) : null}
-            </label>
-
-            <FormField
-              id={FIELD_IDS.name}
-              label="Organization Name"
-              error={errors.name}
-              className="min-w-0 flex-1"
-            >
-              <TextInput
-                id={FIELD_IDS.name}
-                name="name"
-                type="text"
-                autoComplete="organization"
-                placeholder="Organization Name"
-                value={values.name}
-                disabled={busy}
-                invalid={Boolean(errors.name)}
-                describedById={describedBy(FIELD_IDS.name, Boolean(errors.name), false)}
-                onChange={(event) => setField("name", event.target.value)}
-                className={INPUT_CLASS}
-              />
-            </FormField>
-          </div>
-          {errors.logoFile || errors.logo ? (
-            <p
-              id={`${FIELD_IDS.logo}-error`}
-              role="alert"
-              className="-mt-3 text-sm text-danger"
-            >
-              {errors.logoFile ?? errors.logo}
-            </p>
-          ) : (
-            <p
-              id={`${FIELD_IDS.logo}-hint`}
-              className="-mt-3 text-sm text-muted"
-            >
-              Tap the logo to upload
-            </p>
-          )}
+          <ProfileImageUpload
+            id={FIELD_IDS.logo}
+            value={values.logo}
+            error={errors.logoFile ?? errors.logo}
+            disabled={busy}
+            uploading={uploadingKind === "image"}
+            onFileChange={(file) => {
+              void handleLogoChange(file);
+            }}
+          />
 
           <FormField
-            id={FIELD_IDS.organizationType}
-            label="Organization Type"
-            error={errors.organizationType}
+            id={FIELD_IDS.name}
+            label="Organization Name"
+            error={errors.name}
           >
-            <select
-              id={FIELD_IDS.organizationType}
-              name="organizationType"
-              value={values.organizationType}
+            <TextInput
+              id={FIELD_IDS.name}
+              name="name"
+              type="text"
+              autoComplete="organization"
+              placeholder="Organization Name"
+              value={values.name}
               disabled={busy}
-              aria-invalid={Boolean(errors.organizationType) || undefined}
-              aria-describedby={describedBy(
-                FIELD_IDS.organizationType,
-                Boolean(errors.organizationType),
-                false,
-              )}
-              onChange={(event) =>
-                setField("organizationType", event.target.value)
-              }
-              className={cn(
-                "h-[2.9375rem] w-full rounded-tile border bg-surface px-4 text-base text-ink transition-colors",
-                "focus:border-brand-500 disabled:cursor-not-allowed disabled:bg-surface-muted",
-                values.organizationType ? "text-ink" : "text-muted/70",
-                errors.organizationType ? "border-danger" : "border-border-strong",
-              )}
-            >
-              <option value="">Select organization type</option>
-              {ORG_TYPE_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
+              invalid={Boolean(errors.name)}
+              describedById={describedBy(FIELD_IDS.name, Boolean(errors.name), false)}
+              onChange={(event) => setField("name", event.target.value)}
+              className={INPUT_CLASS}
+            />
           </FormField>
 
           <FormField
@@ -199,21 +114,25 @@ export function OrgDetailsForm(): ReactNode {
             label="Description"
             error={errors.description}
           >
-            <TextInput
+            <textarea
               id={FIELD_IDS.description}
               name="description"
-              type="text"
+              rows={5}
               placeholder="Short description of your organization"
               value={values.description}
               disabled={busy}
-              invalid={Boolean(errors.description)}
-              describedById={describedBy(
+              aria-invalid={Boolean(errors.description) || undefined}
+              aria-describedby={describedBy(
                 FIELD_IDS.description,
                 Boolean(errors.description),
                 false,
               )}
               onChange={(event) => setField("description", event.target.value)}
-              className={INPUT_CLASS}
+              className={cn(
+                "w-full rounded-tile border bg-surface px-4 py-3 text-base text-ink transition-colors",
+                "placeholder:text-muted/70 focus:border-brand-500 disabled:cursor-not-allowed disabled:bg-surface-muted",
+                errors.description ? "border-danger" : "border-border-strong",
+              )}
             />
           </FormField>
 
@@ -313,24 +232,17 @@ export function OrgDetailsForm(): ReactNode {
             <FormField
               id={FIELD_IDS.email}
               label="Contact Email"
-              error={errors.email}
+              hint="From your account — not editable here"
             >
               <TextInput
                 id={FIELD_IDS.email}
                 name="email"
                 type="email"
                 autoComplete="email"
-                placeholder="hello@organization.com"
                 value={values.email}
-                disabled={busy}
-                invalid={Boolean(errors.email)}
-                describedById={describedBy(
-                  FIELD_IDS.email,
-                  Boolean(errors.email),
-                  false,
-                )}
-                onChange={(event) => setField("email", event.target.value)}
-                className={INPUT_CLASS}
+                readOnly
+                describedById={describedBy(FIELD_IDS.email, false, true)}
+                className={cn(INPUT_CLASS, "cursor-default bg-surface-muted")}
               />
             </FormField>
           </div>
@@ -358,6 +270,19 @@ export function OrgDetailsForm(): ReactNode {
               className={INPUT_CLASS}
             />
           </FormField>
+
+
+          <IntroVideoUpload
+            id={FIELD_IDS.videoFile}
+            value={values.introVideo}
+            error={errors.videoFile ?? errors.introVideo}
+            fileName={videoFileName}
+            disabled={busy}
+            uploading={uploadingKind === "video"}
+            onFileChange={(file) => {
+              void handleVideoChange(file);
+            }}
+          />
         </div>
       </OrgOnboardingFrame>
     </form>
@@ -373,35 +298,5 @@ function FormAlert({ message }: { message: string }): ReactNode {
       <AlertCircleIcon className="mt-0.5 size-5 shrink-0" />
       <p className="leading-relaxed">{message}</p>
     </div>
-  );
-}
-
-function BuildingIcon({ className }: { className?: string }): ReactNode {
-  return (
-    <svg
-      viewBox="0 0 40 40"
-      fill="none"
-      aria-hidden
-      className={className}
-    >
-      <path
-        d="M8 34V12.5L20 6l12 6.5V34"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M14 34V22h12v12"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M14 16h2.5M23.5 16H26M14 20.5h2.5M23.5 20.5H26"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
   );
 }
