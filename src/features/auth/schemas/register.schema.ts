@@ -53,7 +53,7 @@ export function includesOrganizationRole(roles: readonly UserRole[]): boolean {
 
 /**
  * Whether this sign-up collects a date of birth.
- * Organisation accounts (school / center) do not — only individuals do.
+ * Organization accounts (school / center) do not — only individuals do.
  */
 export function requiresDateOfBirth(roles: readonly UserRole[]): boolean {
   return !includesOrganizationRole(roles);

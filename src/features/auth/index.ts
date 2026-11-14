@@ -39,14 +39,18 @@ export { authApiRequest } from "./lib/auth-request";
 export {
   isAllowedOnboardingPath,
   isOnboardingPath,
+  maxReachableOrgStep,
   maxReachableTutorStep,
   needsOnboarding,
   nextOnboardingStep,
   onboardingRoute,
+  orgStepIdFromPath,
+  orgStepRoute,
   tutorStepIdFromPath,
   tutorStepRoute,
   type OnboardingStep,
   type OrganizationOnboardingStep,
+  type OrgStepperStepId,
   type TutorOnboardingStep,
   type TutorStepperStepId,
 } from "./lib/onboarding";

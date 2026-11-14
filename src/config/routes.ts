@@ -27,6 +27,7 @@ export const ROUTES = {
   onboardingTutorVerification: "/onboarding/tutor/verification",
   onboardingOrgDetails: "/onboarding/organization/details",
   onboardingOrgPrograms: "/onboarding/organization/programs",
+  onboardingOrgVerification: "/onboarding/organization/verification",
 
   /* Dashboards - route group `(dashboard)` */
   dashboardLanding: "/dashboard",

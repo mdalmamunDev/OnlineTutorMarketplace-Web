@@ -11,7 +11,7 @@ import type {
 export type TutorOnboardingStep = "intro" | "expertise" | "first-service" | "verification";
 
 /** Ordered organisation onboarding steps driven by Backend `Organization` flags. */
-export type OrganizationOnboardingStep = "details" | "programs";
+export type OrganizationOnboardingStep = "details" | "programs" | "verification";
 
 export type OnboardingStep =
   | { kind: "tutor"; step: TutorOnboardingStep }
@@ -23,8 +23,17 @@ export type OnboardingStep =
  */
 export type TutorStepperStepId = 1 | 2 | 3 | 4 | 5 | 6;
 
-/** Tutor steps that have back-nav routes (verification is display-only). */
+/** Tutor steps that have back-nav routes (register / email stay non-linked). */
 export type TutorRoutableStepId = 3 | 4 | 5 | 6;
+
+/**
+ * Full mockup stepper ids 1–5.
+ * 1–2 are shared (register / email), 3–5 are organisation complete-profile.
+ */
+export type OrgStepperStepId = 1 | 2 | 3 | 4 | 5;
+
+/** Organization steps that have back-nav routes (register / email stay non-linked). */
+export type OrgRoutableStepId = 3 | 4 | 5;
 
 type AccountLike = Pick<
   AuthUser,
@@ -38,6 +47,12 @@ const TUTOR_STEP_ROUTES: Record<TutorRoutableStepId, Route> = {
   6: ROUTES.onboardingTutorVerification,
 };
 
+const ORG_STEP_ROUTES: Record<OrgRoutableStepId, Route> = {
+  3: ROUTES.onboardingOrgDetails,
+  4: ROUTES.onboardingOrgPrograms,
+  5: ROUTES.onboardingOrgVerification,
+};
+
 function tutorFlags(account: AccountLike): TutorOnboardingFlags | null {
   return account.tutorProfile ?? null;
 }
@@ -48,6 +63,10 @@ function organizationFlags(account: AccountLike): OrganizationOnboardingFlags | 
 
 function isVerificationPending(account: AccountLike): boolean {
   return account.verificationStatus === "pending";
+}
+
+function isOrganizationRole(account: AccountLike): boolean {
+  return account.roles.includes("school") || account.roles.includes("center");
 }
 
 /** Maps a tutor onboarding pathname onto the mockup step id (3–6). */
@@ -68,6 +87,25 @@ export function tutorStepIdFromPath(
   }
   if (pathname === ROUTES.onboardingTutorVerification) {
     return 6;
+  }
+  return null;
+}
+
+/** Maps an organisation onboarding pathname onto the mockup step id (3–5). */
+export function orgStepIdFromPath(
+  pathname: string | null | undefined,
+): OrgStepperStepId | null {
+  if (!pathname) {
+    return null;
+  }
+  if (pathname === ROUTES.onboardingOrgDetails) {
+    return 3;
+  }
+  if (pathname === ROUTES.onboardingOrgPrograms) {
+    return 4;
+  }
+  if (pathname === ROUTES.onboardingOrgVerification) {
+    return 5;
   }
   return null;
 }
@@ -94,12 +132,39 @@ export function maxReachableTutorStep(account: AccountLike): TutorRoutableStepId
   return 6;
 }
 
+/**
+ * Furthest organisation step unlocked for progress + stepper links.
+ * After programs are submitted, step 5 (verification) is reachable.
+ */
+export function maxReachableOrgStep(account: AccountLike): OrgRoutableStepId {
+  if (!isOrganizationRole(account)) {
+    return 3;
+  }
+
+  const org = organizationFlags(account);
+  if (!org?.detailsSubmitted) {
+    return 3;
+  }
+  if (!org.programSubmitted) {
+    return 4;
+  }
+  return 5;
+}
+
 /** Route for a clickable tutor stepper tab (register / email stay non-linked). */
 export function tutorStepRoute(stepId: TutorStepperStepId): Route | null {
   if (stepId === 1 || stepId === 2) {
     return null;
   }
   return TUTOR_STEP_ROUTES[stepId];
+}
+
+/** Route for a clickable organisation stepper tab (register / email stay non-linked). */
+export function orgStepRoute(stepId: OrgStepperStepId): Route | null {
+  if (stepId === 1 || stepId === 2) {
+    return null;
+  }
+  return ORG_STEP_ROUTES[stepId];
 }
 
 /**
@@ -109,7 +174,7 @@ export function tutorStepRoute(stepId: TutorStepperStepId): Route | null {
  * tutor steps before the dashboard. School/center share one organisation row.
  *
  * Verification is not a form step: after profile steps complete, a `pending`
- * `verificationStatus` keeps the tutor on the verification screen.
+ * `verificationStatus` keeps the account on the verification screen.
  */
 export function nextOnboardingStep(account: AccountLike): OnboardingStep | null {
   const roles = account.roles;
@@ -130,13 +195,16 @@ export function nextOnboardingStep(account: AccountLike): OnboardingStep | null 
     }
   }
 
-  if (roles.includes("school") || roles.includes("center")) {
+  if (isOrganizationRole(account)) {
     const org = organizationFlags(account);
     if (!org?.detailsSubmitted) {
       return { kind: "organization", step: "details" };
     }
     if (!org.programSubmitted) {
       return { kind: "organization", step: "programs" };
+    }
+    if (isVerificationPending(account)) {
+      return { kind: "organization", step: "verification" };
     }
   }
 
@@ -161,6 +229,9 @@ export function onboardingRoute(step: OnboardingStep): Route {
   if (step.step === "details") {
     return ROUTES.onboardingOrgDetails;
   }
+  if (step.step === "verification") {
+    return ROUTES.onboardingOrgVerification;
+  }
 
   return ROUTES.onboardingOrgPrograms;
 }
@@ -178,6 +249,7 @@ export function isOnboardingPath(pathname: string | null | undefined): boolean {
     pathname === ROUTES.onboardingTutorVerification ||
     pathname === ROUTES.onboardingOrgDetails ||
     pathname === ROUTES.onboardingOrgPrograms ||
+    pathname === ROUTES.onboardingOrgVerification ||
     pathname.startsWith("/onboarding/")
   );
 }
@@ -204,12 +276,25 @@ export function isAllowedOnboardingPath(
     );
   }
 
+  if (pathname === ROUTES.onboardingOrgVerification) {
+    return (
+      isOrganizationRole(account) &&
+      Boolean(organizationFlags(account)?.programSubmitted) &&
+      isVerificationPending(account)
+    );
+  }
+
   const tutorStep = tutorStepIdFromPath(pathname);
   if (tutorStep !== null && tutorStep <= 5) {
     return (
       account.roles.includes("tutor") &&
       tutorStep <= maxReachableTutorStep(account)
     );
+  }
+
+  const orgStep = orgStepIdFromPath(pathname);
+  if (orgStep !== null && orgStep <= 4) {
+    return isOrganizationRole(account) && orgStep <= maxReachableOrgStep(account);
   }
 
   const required = nextOnboardingStep(account);

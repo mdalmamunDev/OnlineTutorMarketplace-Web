@@ -1,4 +1,12 @@
+export { OnboardingFrame } from "./components/onboarding-frame";
 export { OnboardingShell } from "./components/onboarding-shell";
+export { OnboardingStepper } from "./components/onboarding-stepper";
+export { OrgDetailsForm } from "./components/org-details-form";
+export { OrgDetailsStep } from "./components/org-details-step";
+export { OrgOnboardingFrame } from "./components/org-onboarding-frame";
+export { OrgOnboardingStepper } from "./components/org-onboarding-stepper";
+export { OrgProgramsStep } from "./components/org-programs-step";
+export { OrgVerificationPending } from "./components/org-verification-pending";
 export { TutorExpertiseForm } from "./components/tutor-expertise-form";
 export { TutorIntroForm } from "./components/tutor-intro-form";
 export { TutorOnboardingFrame } from "./components/tutor-onboarding-frame";
