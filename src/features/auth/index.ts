@@ -81,9 +81,11 @@ export {
 } from "./schemas/register.payload";
 export {
   hasErrors,
+  includesOrganizationRole,
   includesStudentRole,
   REGISTER_FIELD_HINTS,
   REGISTER_FIELD_IDS,
+  requiresDateOfBirth,
   requiresGuardianDetails,
   requiresParentDetails,
   VALIDATABLE_FIELDS,
@@ -118,6 +120,7 @@ export {
   type ResendOtpInput,
   type TutorOnboardingFlags,
   type UserRole,
+  type VerificationStatus,
   type VerifyEmailFormErrors,
   type VerifyEmailFormValues,
   type VerifyEmailInput,

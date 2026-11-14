@@ -24,6 +24,7 @@ export const ROUTES = {
   onboardingTutorIntro: "/onboarding/tutor/intro",
   onboardingTutorExpertise: "/onboarding/tutor/expertise",
   onboardingTutorService: "/onboarding/tutor/first-service",
+  onboardingTutorVerification: "/onboarding/tutor/verification",
   onboardingOrgDetails: "/onboarding/organization/details",
   onboardingOrgPrograms: "/onboarding/organization/programs",
 

@@ -21,6 +21,7 @@ import { useRegisterForm } from "../hooks/use-register-form";
 import {
   REGISTER_FIELD_HINTS,
   REGISTER_FIELD_IDS,
+  requiresDateOfBirth,
   requiresGuardianDetails,
 } from "../schemas/register.schema";
 import type { RegisteredAccount, UserRole } from "../types";
@@ -55,6 +56,7 @@ export function RegisterForm({ initialRoles }: RegisterFormProps): ReactNode {
 
   const passwordHint = REGISTER_FIELD_HINTS.password;
   const selectedPath = findRoleOption(values.roles);
+  const needsDateOfBirth = requiresDateOfBirth(values.roles);
   const needsGuardian = requiresGuardianDetails(values.roles, values.dateOfBirth);
 
   return (
@@ -81,25 +83,27 @@ export function RegisterForm({ initialRoles }: RegisterFormProps): ReactNode {
         />
       </FormField>
 
-      <FormField id={REGISTER_FIELD_IDS.dateOfBirth} label="Date Of Birth" error={errors.dateOfBirth}>
-        <TextInput
-          id={REGISTER_FIELD_IDS.dateOfBirth}
-          name="dateOfBirth"
-          type="date"
-          autoComplete="bday"
-          value={values.dateOfBirth}
-          min={isoDateYearsAgo(SIGNUP_RULES.maxAge)}
-          max={todayIso()}
-          invalid={Boolean(errors.dateOfBirth)}
-          describedById={describedBy(
-            REGISTER_FIELD_IDS.dateOfBirth,
-            Boolean(errors.dateOfBirth),
-            false,
-          )}
-          onChange={(event) => setField("dateOfBirth", event.target.value)}
-          onBlur={() => blurField("dateOfBirth")}
-        />
-      </FormField>
+      {needsDateOfBirth ? (
+        <FormField id={REGISTER_FIELD_IDS.dateOfBirth} label="Date Of Birth" error={errors.dateOfBirth}>
+          <TextInput
+            id={REGISTER_FIELD_IDS.dateOfBirth}
+            name="dateOfBirth"
+            type="date"
+            autoComplete="bday"
+            value={values.dateOfBirth}
+            min={isoDateYearsAgo(SIGNUP_RULES.maxAge)}
+            max={todayIso()}
+            invalid={Boolean(errors.dateOfBirth)}
+            describedById={describedBy(
+              REGISTER_FIELD_IDS.dateOfBirth,
+              Boolean(errors.dateOfBirth),
+              false,
+            )}
+            onChange={(event) => setField("dateOfBirth", event.target.value)}
+            onBlur={() => blurField("dateOfBirth")}
+          />
+        </FormField>
+      ) : null}
 
       <FormField id={REGISTER_FIELD_IDS.email} label="Email" error={errors.email}>
         <TextInput

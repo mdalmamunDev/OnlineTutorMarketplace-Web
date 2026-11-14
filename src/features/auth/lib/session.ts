@@ -12,6 +12,7 @@ export function toLoggedInAccount(user: AuthUser, tokens: AuthTokens): LoggedInA
     roles: user.roles,
     profileImage: user.profileImage ?? null,
     emailVerified: user.emailVerified,
+    verificationStatus: user.verificationStatus ?? null,
     tutorProfile: user.tutorProfile ?? null,
     organization: user.organization ?? null,
     accessToken: tokens.accessToken,

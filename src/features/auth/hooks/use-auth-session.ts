@@ -31,6 +31,7 @@ export function useAuthSession(): UseAuthSessionResult {
           roles: user.roles,
           profileImage: user.profileImage,
           emailVerified: user.emailVerified,
+          verificationStatus: user.verificationStatus ?? null,
           tutorProfile: user.tutorProfile ?? null,
           organization: user.organization ?? null,
           accessToken: token,

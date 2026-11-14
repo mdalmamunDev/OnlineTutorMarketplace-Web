@@ -1,7 +1,12 @@
 import type { Route } from "next";
 import { ROUTES, type DashboardRole } from "@/config";
 import { nextOnboardingStep, onboardingRoute } from "./onboarding";
-import type { LoggedInAccount, RegisteredAccount } from "../types";
+import type { AuthUser, LoggedInAccount, RegisteredAccount } from "../types";
+
+type DestinationAccount = Pick<
+  AuthUser,
+  "roles" | "tutorProfile" | "organization" | "verificationStatus"
+> | LoggedInAccount;
 
 /**
  * Which dashboard serves each account role.
@@ -38,7 +43,7 @@ function dashboardForRoles(roles: readonly string[] | null | undefined): Route {
  * Tutors and organisations finish required profile steps before any dashboard.
  * Students (with no incomplete provider onboarding) go straight to the dashboard.
  */
-export function postAuthDestination(account?: LoggedInAccount | null): Route {
+export function postAuthDestination(account?: DestinationAccount | null): Route {
   if (!account) {
     return ROUTES.dashboardLanding;
   }
@@ -56,7 +61,7 @@ export function postAuthDestination(account?: LoggedInAccount | null): Route {
  *
  * Prefers incomplete onboarding, then the first marketplace role dashboard.
  */
-export function loginDestination(account?: LoggedInAccount | null): Route {
+export function loginDestination(account?: DestinationAccount | null): Route {
   return postAuthDestination(account);
 }
 
@@ -91,6 +96,6 @@ export function registerDestination(account: RegisteredAccount): Route {
  * Where a user lands after verifying email.
  * Same gate as login: onboarding first, then dashboard.
  */
-export function verifiedDestination(account: LoggedInAccount): Route {
+export function verifiedDestination(account: DestinationAccount): Route {
   return postAuthDestination(account);
 }

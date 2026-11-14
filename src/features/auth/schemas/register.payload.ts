@@ -1,5 +1,5 @@
 import type { RegisterAccountInput, RegisterFormValues, UserRole } from "../types";
-import { requiresGuardianDetails } from "./register.schema";
+import { requiresDateOfBirth, requiresGuardianDetails } from "./register.schema";
 
 /** Default (empty) sign-up form state. */
 export const EMPTY_REGISTER_FORM: RegisterFormValues = {
@@ -33,6 +33,7 @@ export interface SignUpApiBody {
  * would have to guess about.
  */
 export function toRegisterAccountInput(values: RegisterFormValues): RegisterAccountInput {
+  const needsDob = requiresDateOfBirth(values.roles);
   const needsGuardian = requiresGuardianDetails(values.roles, values.dateOfBirth);
   const parentName = [values.parentFirstName, values.parentLastName]
     .map((part) => part.trim())
@@ -41,7 +42,7 @@ export function toRegisterAccountInput(values: RegisterFormValues): RegisterAcco
 
   return {
     fullName: values.fullName.trim(),
-    dateOfBirth: values.dateOfBirth,
+    dateOfBirth: needsDob ? values.dateOfBirth : "",
     parentFirstName: needsGuardian ? parentName || values.parentFirstName.trim() : "",
     parentLastName: "",
     email: values.email.trim(),

@@ -12,6 +12,7 @@ export interface AuthUserState {
   roles: string[];
   emailVerified: boolean;
   status: string;
+  verificationStatus?: string | null;
   profileImage?: string | null;
   tutorProfile?: TutorOnboardingFlags | null;
   organization?: OrganizationOnboardingFlags | null;

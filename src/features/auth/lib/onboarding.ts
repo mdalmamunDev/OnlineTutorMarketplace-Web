@@ -8,7 +8,7 @@ import type {
 } from "../types";
 
 /** Ordered tutor onboarding steps driven by Backend `TutorProfile` flags. */
-export type TutorOnboardingStep = "intro" | "expertise" | "first-service";
+export type TutorOnboardingStep = "intro" | "expertise" | "first-service" | "verification";
 
 /** Ordered organisation onboarding steps driven by Backend `Organization` flags. */
 export type OrganizationOnboardingStep = "details" | "programs";
@@ -23,15 +23,19 @@ export type OnboardingStep =
  */
 export type TutorStepperStepId = 1 | 2 | 3 | 4 | 5 | 6;
 
-/** Tutor steps that have routes today (verification is reserved). */
-export type TutorRoutableStepId = 3 | 4 | 5;
+/** Tutor steps that have back-nav routes (verification is display-only). */
+export type TutorRoutableStepId = 3 | 4 | 5 | 6;
 
-type AccountLike = Pick<AuthUser, "roles" | "tutorProfile" | "organization"> | LoggedInAccount;
+type AccountLike = Pick<
+  AuthUser,
+  "roles" | "tutorProfile" | "organization" | "verificationStatus"
+> | LoggedInAccount;
 
 const TUTOR_STEP_ROUTES: Record<TutorRoutableStepId, Route> = {
   3: ROUTES.onboardingTutorIntro,
   4: ROUTES.onboardingTutorExpertise,
   5: ROUTES.onboardingTutorService,
+  6: ROUTES.onboardingTutorVerification,
 };
 
 function tutorFlags(account: AccountLike): TutorOnboardingFlags | null {
@@ -42,10 +46,14 @@ function organizationFlags(account: AccountLike): OrganizationOnboardingFlags | 
   return account.organization ?? null;
 }
 
-/** Maps a tutor onboarding pathname onto the mockup step id (3–5). */
+function isVerificationPending(account: AccountLike): boolean {
+  return account.verificationStatus === "pending";
+}
+
+/** Maps a tutor onboarding pathname onto the mockup step id (3–6). */
 export function tutorStepIdFromPath(
   pathname: string | null | undefined,
-): TutorRoutableStepId | null {
+): TutorStepperStepId | null {
   if (!pathname) {
     return null;
   }
@@ -58,12 +66,15 @@ export function tutorStepIdFromPath(
   if (pathname === ROUTES.onboardingTutorService) {
     return 5;
   }
+  if (pathname === ROUTES.onboardingTutorVerification) {
+    return 6;
+  }
   return null;
 }
 
 /**
- * Furthest tutor step the account may open.
- * Completed steps stay reachable so the user can go back via the stepper.
+ * Furthest tutor step unlocked for progress + stepper links.
+ * After first service is created, step 6 (verification) is reachable.
  */
 export function maxReachableTutorStep(account: AccountLike): TutorRoutableStepId {
   if (!account.roles.includes("tutor")) {
@@ -77,12 +88,15 @@ export function maxReachableTutorStep(account: AccountLike): TutorRoutableStepId
   if (!tutor.expertiseSubmitted) {
     return 4;
   }
-  return 5;
+  if (!tutor.firstServiceCreated) {
+    return 5;
+  }
+  return 6;
 }
 
-/** Route for a clickable tutor stepper tab (shared + verification have no back-nav). */
+/** Route for a clickable tutor stepper tab (register / email stay non-linked). */
 export function tutorStepRoute(stepId: TutorStepperStepId): Route | null {
-  if (stepId === 1 || stepId === 2 || stepId === 6) {
+  if (stepId === 1 || stepId === 2) {
     return null;
   }
   return TUTOR_STEP_ROUTES[stepId];
@@ -93,6 +107,9 @@ export function tutorStepRoute(stepId: TutorStepperStepId): Route | null {
  *
  * Students have no onboarding gate. Mixed student+tutor accounts still finish
  * tutor steps before the dashboard. School/center share one organisation row.
+ *
+ * Verification is not a form step: after profile steps complete, a `pending`
+ * `verificationStatus` keeps the tutor on the verification screen.
  */
 export function nextOnboardingStep(account: AccountLike): OnboardingStep | null {
   const roles = account.roles;
@@ -107,6 +124,9 @@ export function nextOnboardingStep(account: AccountLike): OnboardingStep | null 
     }
     if (!tutor.firstServiceCreated) {
       return { kind: "tutor", step: "first-service" };
+    }
+    if (isVerificationPending(account)) {
+      return { kind: "tutor", step: "verification" };
     }
   }
 
@@ -132,6 +152,9 @@ export function onboardingRoute(step: OnboardingStep): Route {
     if (step.step === "expertise") {
       return ROUTES.onboardingTutorExpertise;
     }
+    if (step.step === "verification") {
+      return ROUTES.onboardingTutorVerification;
+    }
     return ROUTES.onboardingTutorService;
   }
 
@@ -152,6 +175,7 @@ export function isOnboardingPath(pathname: string | null | undefined): boolean {
     pathname === ROUTES.onboardingTutorIntro ||
     pathname === ROUTES.onboardingTutorExpertise ||
     pathname === ROUTES.onboardingTutorService ||
+    pathname === ROUTES.onboardingTutorVerification ||
     pathname === ROUTES.onboardingOrgDetails ||
     pathname === ROUTES.onboardingOrgPrograms ||
     pathname.startsWith("/onboarding/")
@@ -172,9 +196,20 @@ export function isAllowedOnboardingPath(
     return false;
   }
 
+  if (pathname === ROUTES.onboardingTutorVerification) {
+    return (
+      account.roles.includes("tutor") &&
+      Boolean(tutorFlags(account)?.firstServiceCreated) &&
+      isVerificationPending(account)
+    );
+  }
+
   const tutorStep = tutorStepIdFromPath(pathname);
-  if (tutorStep !== null) {
-    return account.roles.includes("tutor") && tutorStep <= maxReachableTutorStep(account);
+  if (tutorStep !== null && tutorStep <= 5) {
+    return (
+      account.roles.includes("tutor") &&
+      tutorStep <= maxReachableTutorStep(account)
+    );
   }
 
   const required = nextOnboardingStep(account);

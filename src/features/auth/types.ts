@@ -107,6 +107,12 @@ export interface OrganizationOnboardingFlags {
 }
 
 /**
+ * Tutor / provider review state from the auth profile.
+ * After profile steps finish, `pending` keeps the user on the verification screen.
+ */
+export type VerificationStatus = "pending" | "approved" | "rejected" | string;
+
+/**
  * Public user fields the auth API returns (password stripped server-side).
  * Kept structurally identical to `AuthUserState` in the Redux auth slice.
  */
@@ -117,6 +123,7 @@ export interface AuthUser {
   roles: string[];
   emailVerified: boolean;
   status: string;
+  verificationStatus?: VerificationStatus | null;
   profileImage?: string | null;
   tutorProfile?: TutorOnboardingFlags | null;
   organization?: OrganizationOnboardingFlags | null;
@@ -131,6 +138,7 @@ export interface LoggedInAccount extends AuthTokens {
   /** Relative upload path from the API (e.g. `def/user.png`). */
   profileImage?: string | null;
   emailVerified: boolean;
+  verificationStatus?: VerificationStatus | null;
   tutorProfile?: TutorOnboardingFlags | null;
   organization?: OrganizationOnboardingFlags | null;
 }

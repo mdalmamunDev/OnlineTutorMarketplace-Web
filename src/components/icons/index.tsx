@@ -98,3 +98,12 @@ export function CheckCircleIcon(props: IconProps) {
     </svg>
   );
 }
+
+/** Filled clock face for pending / under-review states. */
+export function ClockIcon(props: IconProps) {
+  return (
+    <svg {...base({ ...props, fill: "currentColor", stroke: "none" })}>
+      <path d="M12 2.25a9.75 9.75 0 1 0 0 19.5 9.75 9.75 0 0 0 0-19.5Zm.75 9.75V6.75a.75.75 0 0 0-1.5 0v5.69l3.22 3.22a.75.75 0 1 0 1.06-1.06L12.75 12Z" />
+    </svg>
+  );
+}

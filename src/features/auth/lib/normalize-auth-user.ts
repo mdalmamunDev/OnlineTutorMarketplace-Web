@@ -73,6 +73,10 @@ export function normalizeAuthUser(raw: unknown): AuthUser | null {
     (typeof user.profile_image === "string" && user.profile_image) ||
     null;
 
+  const verificationStatusRaw = user.verificationStatus ?? user.verification_status;
+  const verificationStatus =
+    typeof verificationStatusRaw === "string" ? verificationStatusRaw : null;
+
   return {
     id: Number(id),
     name,
@@ -80,6 +84,7 @@ export function normalizeAuthUser(raw: unknown): AuthUser | null {
     roles,
     emailVerified: Boolean(user.emailVerified ?? user.email_verified),
     status: typeof user.status === "string" ? user.status : "active",
+    verificationStatus,
     profileImage,
     tutorProfile: normalizeTutorProfile(user.tutorProfile ?? user.tutor_profile),
     organization: normalizeOrganization(user.organization),

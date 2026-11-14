@@ -46,6 +46,19 @@ export function includesStudentRole(roles: readonly UserRole[]): boolean {
   return roles.includes("student");
 }
 
+/** True when the selection is a school and/or test-center organisation path. */
+export function includesOrganizationRole(roles: readonly UserRole[]): boolean {
+  return roles.includes("school") || roles.includes("center");
+}
+
+/**
+ * Whether this sign-up collects a date of birth.
+ * Organisation accounts (school / center) do not — only individuals do.
+ */
+export function requiresDateOfBirth(roles: readonly UserRole[]): boolean {
+  return !includesOrganizationRole(roles);
+}
+
 /**
  * Whether this sign-up collects guardian consent + parent name.
  *
@@ -124,6 +137,10 @@ const VALIDATORS: Record<ValidatableField, Validator> = {
   },
 
   dateOfBirth(values) {
+    if (!requiresDateOfBirth(values.roles)) {
+      return undefined;
+    }
+
     const value = values.dateOfBirth;
     const student = includesStudentRole(values.roles);
 
