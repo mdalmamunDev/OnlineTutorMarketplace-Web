@@ -54,7 +54,6 @@ export function TutorIntroForm(): ReactNode {
       <TutorOnboardingFrame
         activeStep={3}
         title="Become a Tutor"
-        subtitle="Add your intro video and about section to continue."
         footer={
           <Button type="submit" size="lg" className="w-full" disabled={busy}>
             {isSubmitting ? (
@@ -135,7 +134,7 @@ export function TutorIntroForm(): ReactNode {
                 id={`${FIELD_IDS.profileImage}-hint`}
                 className="text-center text-sm text-muted"
               >
-                Optional — tap the photo to upload
+                Tap the photo to upload
               </p>
             )}
           </div>
@@ -179,15 +178,11 @@ export function TutorIntroForm(): ReactNode {
             />
           </FormField>
 
-          <div className="flex flex-col items-center gap-2">
-            <label
-              className={cn(
-                "relative block aspect-video w-full max-w-md cursor-pointer overflow-hidden rounded-tile border border-border bg-surface-muted shadow-sm transition-opacity",
-                "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-500",
-                busy ? "pointer-events-none opacity-70" : "hover:opacity-95",
-              )}
-            >
-              <span className="sr-only">Intro video</span>
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-medium text-body">
+              Intro video
+            </label>
+            <div className="flex flex-col items-center gap-2">
               <input
                 id={FIELD_IDS.videoFile}
                 name="videoFile"
@@ -206,53 +201,83 @@ export function TutorIntroForm(): ReactNode {
                 className="sr-only"
               />
               {videoPreviewUrl ? (
-                <video
-                  key={videoPreviewUrl}
-                  src={videoPreviewUrl}
-                  className="size-full object-cover"
-                  muted
-                  playsInline
-                  preload="metadata"
-                />
+                <div
+                  className={cn(
+                    "relative aspect-video w-full max-w-md overflow-hidden rounded-tile border border-border bg-surface-muted shadow-sm",
+                    busy ? "opacity-70" : null,
+                  )}
+                >
+                  <video
+                    key={videoPreviewUrl}
+                    src={videoPreviewUrl}
+                    className="size-full bg-ink object-contain"
+                    controls
+                    playsInline
+                    preload="metadata"
+                  >
+                    <track kind="captions" />
+                  </video>
+                  <label
+                    htmlFor={FIELD_IDS.videoFile}
+                    className={cn(
+                      "absolute right-3 top-3 rounded-control bg-ink/75 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-opacity",
+                      "cursor-pointer hover:bg-ink/90 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-500",
+                      busy ? "pointer-events-none opacity-70" : null,
+                    )}
+                  >
+                    {uploadingKind === "video" ? "Uploading…" : "Change video"}
+                  </label>
+                  {uploadingKind === "video" ? (
+                    <span className="absolute inset-0 flex items-center justify-center bg-surface/50">
+                      <Spinner className="size-6" label="Uploading video" />
+                    </span>
+                  ) : null}
+                </div>
               ) : (
-                <span className="flex size-full flex-col items-center justify-center gap-2 text-muted">
-                  <span className="flex size-14 items-center justify-center rounded-full bg-surface text-brand-600 shadow-sm">
-                    <PlayIcon className="size-6" />
+                <label
+                  htmlFor={FIELD_IDS.videoFile}
+                  className={cn(
+                    "relative block aspect-video w-full max-w-md cursor-pointer overflow-hidden rounded-tile border border-border bg-surface-muted shadow-sm transition-opacity",
+                    "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-500",
+                    busy ? "pointer-events-none opacity-70" : "hover:opacity-95",
+                  )}
+                >
+                  <span className="sr-only">Intro video</span>
+                  <span className="flex size-full flex-col items-center justify-center gap-2 text-muted">
+                    <span className="flex size-14 items-center justify-center rounded-full bg-surface text-brand-600 shadow-sm">
+                      <PlayIcon className="size-6" />
+                    </span>
+                    <span className="text-sm font-medium">Add intro video</span>
                   </span>
-                  <span className="text-sm font-medium">Add intro video</span>
-                </span>
+                  <span className="absolute inset-x-0 bottom-0 bg-ink/55 py-1.5 text-center text-xs font-medium text-white">
+                    {uploadingKind === "video" ? "Uploading…" : "Upload video"}
+                  </span>
+                  {uploadingKind === "video" ? (
+                    <span className="absolute inset-0 flex items-center justify-center bg-surface/50">
+                      <Spinner className="size-6" label="Uploading video" />
+                    </span>
+                  ) : null}
+                </label>
               )}
-              <span className="absolute inset-x-0 bottom-0 bg-ink/55 py-1.5 text-center text-xs font-medium text-white">
-                {uploadingKind === "video"
-                  ? "Uploading…"
-                  : videoPreviewUrl
-                    ? "Change video"
-                    : "Upload video"}
-              </span>
-              {uploadingKind === "video" ? (
-                <span className="absolute inset-0 flex items-center justify-center bg-surface/50">
-                  <Spinner className="size-6" label="Uploading video" />
-                </span>
-              ) : null}
-            </label>
-            {errors.videoFile || errors.introVideo ? (
-              <p
-                id={`${FIELD_IDS.videoFile}-error`}
-                role="alert"
-                className="text-center text-sm text-danger"
-              >
-                {errors.videoFile ?? errors.introVideo}
-              </p>
-            ) : (
-              <p
-                id={`${FIELD_IDS.videoFile}-hint`}
-                className="text-center text-sm text-muted"
-              >
-                {videoFileName && uploadingKind !== "video"
-                  ? `Uploaded: ${videoFileName}`
-                  : "Tap to upload a short video (max 40MB)"}
-              </p>
-            )}
+              {errors.videoFile || errors.introVideo ? (
+                <p
+                  id={`${FIELD_IDS.videoFile}-error`}
+                  role="alert"
+                  className="text-center text-sm text-danger"
+                >
+                  {errors.videoFile ?? errors.introVideo}
+                </p>
+              ) : (
+                <p
+                  id={`${FIELD_IDS.videoFile}-hint`}
+                  className="text-center text-sm text-muted"
+                >
+                  {videoFileName && uploadingKind !== "video"
+                    ? ``
+                    : "Tap to upload a short video (max 40MB)"}
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </TutorOnboardingFrame>
