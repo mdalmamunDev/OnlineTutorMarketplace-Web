@@ -6,7 +6,7 @@ import { toApiError, ApiRequestError } from "./api-client";
 export interface UploadedFileInfo {
   fileName: string;
   originalName: string;
-  /** Relative path stored by Backend, e.g. `uploads/abc.mp4`. */
+  /** Filename stored by Backend, e.g. `abc.mp4` (served from /uploads). */
   path: string;
   size: number;
   mimeType: string;

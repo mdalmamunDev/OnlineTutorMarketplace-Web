@@ -61,8 +61,10 @@ function organizationFlags(account: AccountLike): OrganizationOnboardingFlags | 
   return account.organization ?? null;
 }
 
-function isVerificationPending(account: AccountLike): boolean {
-  return account.verificationStatus === "pending";
+/** Hold on the verification screen for both pending review and admin rejection. */
+function needsVerificationHold(account: AccountLike): boolean {
+  const status = account.verificationStatus;
+  return status === "pending" || status === "rejected";
 }
 
 function isOrganizationRole(account: AccountLike): boolean {
@@ -174,7 +176,7 @@ export function orgStepRoute(stepId: OrgStepperStepId): Route | null {
  * tutor steps before the dashboard. School/center share one organization row.
  *
  * Verification is not a form step: after profile steps complete, a `pending`
- * `verificationStatus` keeps the account on the verification screen.
+ * or `rejected` `verificationStatus` keeps the account on the verification screen.
  */
 export function nextOnboardingStep(account: AccountLike): OnboardingStep | null {
   const roles = account.roles;
@@ -190,7 +192,7 @@ export function nextOnboardingStep(account: AccountLike): OnboardingStep | null 
     if (!tutor.firstServiceCreated) {
       return { kind: "tutor", step: "first-service" };
     }
-    if (isVerificationPending(account)) {
+    if (needsVerificationHold(account)) {
       return { kind: "tutor", step: "verification" };
     }
   }
@@ -203,7 +205,7 @@ export function nextOnboardingStep(account: AccountLike): OnboardingStep | null 
     if (!org.programSubmitted) {
       return { kind: "organization", step: "programs" };
     }
-    if (isVerificationPending(account)) {
+    if (needsVerificationHold(account)) {
       return { kind: "organization", step: "verification" };
     }
   }
@@ -272,7 +274,7 @@ export function isAllowedOnboardingPath(
     return (
       account.roles.includes("tutor") &&
       Boolean(tutorFlags(account)?.firstServiceCreated) &&
-      isVerificationPending(account)
+      needsVerificationHold(account)
     );
   }
 
@@ -280,7 +282,7 @@ export function isAllowedOnboardingPath(
     return (
       isOrganizationRole(account) &&
       Boolean(organizationFlags(account)?.programSubmitted) &&
-      isVerificationPending(account)
+      needsVerificationHold(account)
     );
   }
 

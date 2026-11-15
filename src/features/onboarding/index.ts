@@ -7,14 +7,17 @@ export { OrgOnboardingFrame } from "./components/org-onboarding-frame";
 export { OrgOnboardingStepper } from "./components/org-onboarding-stepper";
 export { OrgProgramsForm } from "./components/org-programs-form";
 export { OrgProgramsStep } from "./components/org-programs-step";
-export { OrgVerificationPending } from "./components/org-verification-pending";
+export { OrgVerificationGate } from "./components/org-verification-gate";
 export { TutorExpertiseForm } from "./components/tutor-expertise-form";
 export { TutorIntroForm } from "./components/tutor-intro-form";
 export { TutorOnboardingFrame } from "./components/tutor-onboarding-frame";
 export { TutorOnboardingStepper } from "./components/tutor-onboarding-stepper";
 export { TutorServiceForm } from "./components/tutor-service-form";
-export { TutorVerificationPending } from "./components/tutor-verification-pending";
+export { TutorVerificationGate } from "./components/tutor-verification-gate";
 export { VerificationPending } from "./components/verification-pending";
+export { VerificationRejected } from "./components/verification-rejected";
+export { VerificationStatusTemplate } from "./components/verification-status-template";
+export type { VerificationStatusVariant } from "./components/verification-status-template";
 export {
   fetchMyTutorProfile,
   invalidateMyTutorProfileCache,

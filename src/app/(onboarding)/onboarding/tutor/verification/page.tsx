@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { TutorVerificationPending } from "@/features/onboarding";
+import { TutorVerificationGate } from "@/features/onboarding";
 
 export const metadata: Metadata = {
   title: "Verification",
-  description: "Your tutor profile is pending review.",
+  description: "Your tutor profile is awaiting review.",
 };
 
-/** Route: `/onboarding/tutor/verification` — shown while `verificationStatus` is pending. */
+/** Route: `/onboarding/tutor/verification` — shown while pending or rejected. */
 export default function TutorVerificationOnboardingPage() {
-  return <TutorVerificationPending />;
+  return <TutorVerificationGate />;
 }
