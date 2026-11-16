@@ -11,6 +11,7 @@
 const DEFAULT_APP_URL = "http://localhost:3004";
 const DEFAULT_API_BASE_URL = "http://localhost:8080/api/v1";
 const DEFAULT_UPLOAD_BASE_URL = "http://localhost:8080/uploads";
+const DEFAULT_SOCKET_URL = "http://localhost:8080";
 
 function withDefault(value: string | undefined, fallback: string): string {
   const trimmed = value?.trim();
@@ -27,6 +28,11 @@ export const publicEnv = {
    * Same role as Admin's `VITE_IMAGE_URL`.
    */
   uploadBaseUrl: withDefault(process.env.NEXT_PUBLIC_UPLOAD_BASE_URL, DEFAULT_UPLOAD_BASE_URL),
+  /**
+   * Socket.IO server root URL (e.g. http://localhost:8080).
+   * Configured via NEXT_PUBLIC_SOCKET_URL (Next.js) / VITE_SOCKET_URL.
+   */
+  socketUrl: withDefault(process.env.NEXT_PUBLIC_SOCKET_URL, DEFAULT_SOCKET_URL),
   /**
    * While `true`, register uses an in-memory mock instead of `POST /auth/sign-up`.
    * Sign-in, verify-email, and refresh always call the real backend.
