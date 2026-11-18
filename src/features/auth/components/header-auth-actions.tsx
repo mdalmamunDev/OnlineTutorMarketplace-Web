@@ -81,7 +81,7 @@ function DesktopGuestActions(): ReactNode {
 function MobileGuestItems(): ReactNode {
   return (
     <>
-      <li className="border-t border-border pt-1">
+      {/* <li className="border-t border-border pt-1">
         <Link
           href={ROUTES.login}
           className="block rounded-control px-3 py-2.5 text-sm text-body transition-colors hover:bg-surface-muted hover:text-brand-600 sm:py-3 sm:text-base"
@@ -96,7 +96,7 @@ function MobileGuestItems(): ReactNode {
         >
           Sign up
         </Link>
-      </li>
+      </li> */}
     </>
   );
 }

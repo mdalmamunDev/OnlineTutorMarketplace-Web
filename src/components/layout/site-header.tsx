@@ -124,52 +124,55 @@ export function SiteHeader({ desktopActions, mobileAccountItem }: SiteHeaderProp
                 "bg-surface p-2 shadow-card",
               )}
             >
-              <nav aria-label="Mobile">
+              <nav aria-label="Mobile" className="flex flex-col">
                 <ul className="flex flex-col">
                   {/* The logo returns home on every screen, but this menu has no
-                      logo in it, so Home is listed explicitly. */}
-                  <li>
-                    <Link
-                      href={ROUTES.home}
-                      className={cn(
-                        "block rounded-control",
-                        "px-3 py-2.5 sm:py-3",
-                        "text-sm sm:text-base",
-                        "transition-colors",
-                        "hover:bg-surface-muted hover:text-brand-600",
-                        pathname === ROUTES.home ? "font-semibold text-brand-600" : "text-body",
-                      )}
-                    >
-                      Home
-                    </Link>
-                  </li>
+                      logo in it, so Home is listed explicitly. Build one keyed
+                      array so Home is never an unkeyed sibling of `.map()`. */}
+                  {[
+                    <li key="mobile-nav-home">
+                      <Link
+                        href={ROUTES.home}
+                        className={cn(
+                          "block rounded-control",
+                          "px-3 py-2.5 sm:py-3",
+                          "text-sm sm:text-base",
+                          "transition-colors",
+                          "hover:bg-surface-muted hover:text-brand-600",
+                          pathname === ROUTES.home ? "font-semibold text-brand-600" : "text-body",
+                        )}
+                      >
+                        Home
+                      </Link>
+                    </li>,
+                    ...PRIMARY_NAV.map((item) => {
+                      const href = typeof item.href === "string" ? item.href : item.href.pathname;
+                      const isActive = isActiveRoute(href, pathname);
 
-                  {PRIMARY_NAV.map((item) => {
-                    const href = typeof item.href === "string" ? item.href : item.href.pathname;
-
-                    const isActive = isActiveRoute(href, pathname);
-
-                    return (
-                      <li key={item.label}>
-                        <Link
-                          href={item.href}
-                          className={cn(
-                            "block rounded-control",
-                            "px-3 py-2.5 sm:py-3",
-                            "text-sm sm:text-base",
-                            "transition-colors",
-                            "hover:bg-surface-muted hover:text-brand-600",
-                            isActive ? "font-semibold text-brand-600" : "text-body",
-                          )}
-                        >
-                          {item.label}
-                        </Link>
-                      </li>
-                    );
-                  })}
-
-                  {mobileAccountItem}
+                      return (
+                        <li key={item.label}>
+                          <Link
+                            href={item.href}
+                            className={cn(
+                              "block rounded-control",
+                              "px-3 py-2.5 sm:py-3",
+                              "text-sm sm:text-base",
+                              "transition-colors",
+                              "hover:bg-surface-muted hover:text-brand-600",
+                              isActive ? "font-semibold text-brand-600" : "text-body",
+                            )}
+                          >
+                            {item.label}
+                          </Link>
+                        </li>
+                      );
+                    }),
+                  ]}
                 </ul>
+
+                {mobileAccountItem ? (
+                  <ul className="flex flex-col">{mobileAccountItem}</ul>
+                ) : null}
               </nav>
             </div>
           </details>
