@@ -18,6 +18,8 @@ interface TutorSubjectFilterProps {
   subject?: string;
   /** Current sort, carried across chip links. */
   sortBy?: string;
+  /** Extra query params to preserve (sidebar filters). */
+  extraQuery?: Readonly<Record<string, string>>;
 }
 
 interface FilterChipProps {
@@ -57,11 +59,13 @@ export function TutorSubjectFilter({
   query,
   subject,
   sortBy,
+  extraQuery,
 }: TutorSubjectFilterProps): ReactNode {
   const selectedId = subject ? Number(subject) : undefined;
   const queryPart = {
     ...(query ? { q: query } : {}),
     ...(sortBy && sortBy !== "rating" ? { sortBy } : {}),
+    ...extraQuery,
   };
 
   return (

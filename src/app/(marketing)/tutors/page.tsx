@@ -1,17 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Container, DirectorySearchHeader } from "@/components/layout";
 import { ROUTES } from "@/config";
 import {
+  clearTutorListFilters,
   fetchTutors,
   fetchTutorSubjects,
+  hasTutorListFilters,
+  parseTutorListFilters,
   parseTutorSortBy,
+  TutorFiltersSidebar,
   TutorResultCard,
   TutorSubjectFilter,
   TUTOR_SORT_OPTIONS,
+  tutorListFiltersToRecord,
   type TutorListItem,
   type TutorSubjectFacet,
 } from "@/features/tutors";
@@ -25,12 +30,8 @@ const PAGE = {
 /**
  * Route: /tutors - the tutor search screen.
  *
- * `?q=`, `?subject=` (subject id), `?sortBy=`, and pagination params are read
- * on the client so browsing can react to auth session state and URL changes
- * without a full server round-trip.
- *
- * The layout follows `docs/design/find-a-tutor.svg`: a pale search band, a
- * subject tab row, a filter rail, and compact tutor result rows.
+ * Search, subject chips, sort, and sidebar filters are all URL-driven so views
+ * stay shareable and update without a full page reload.
  */
 export default function Page() {
   const router = useRouter();
@@ -44,6 +45,7 @@ export default function Page() {
     return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
   })();
   const sortBy = parseTutorSortBy(searchParams.get("sortBy"));
+  const filters = useMemo(() => parseTutorListFilters(searchParams), [searchParams]);
   const page = Number(searchParams.get("page") ?? 1) || 1;
   const limit = Number(searchParams.get("pageSize") ?? 10) || 10;
 
@@ -52,6 +54,9 @@ export default function Page() {
   const [allCount, setAllCount] = useState(0);
   const [pagination, setPagination] = useState({ page, limit, totalCount: 0 });
   const [isLoading, setIsLoading] = useState(true);
+
+  const filterRecord = tutorListFiltersToRecord(filters);
+  const filtersActive = hasTutorListFilters(filters);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,8 +70,6 @@ export default function Page() {
       const facets = subjectsResult.ok ? subjectsResult.data.subjects : [];
       setSubjectFacets(facets);
 
-      // Prefer marketplace-wide total from subjects API for the All chip.
-      // When searching tutors by name (`q`), use the list total instead.
       if (subjectsResult.ok && !query) {
         setAllCount(subjectsResult.data.allTutorCount);
       }
@@ -77,6 +80,11 @@ export default function Page() {
         page,
         limit,
         sortBy,
+        mode: filters.mode,
+        experience: filters.experience,
+        minPrice: filters.minPrice,
+        maxPrice: filters.maxPrice,
+        minRating: filters.minRating,
       });
 
       if (cancelled) return;
@@ -102,7 +110,18 @@ export default function Page() {
     return () => {
       cancelled = true;
     };
-  }, [query, page, limit, subjectId, sortBy]);
+  }, [
+    query,
+    page,
+    limit,
+    subjectId,
+    sortBy,
+    filters.mode,
+    filters.experience,
+    filters.minPrice,
+    filters.maxPrice,
+    filters.minRating,
+  ]);
 
   const filterFacets = subjectFacets.map((facet) => ({
     id: facet.id,
@@ -113,7 +132,15 @@ export default function Page() {
   const searchHiddenFields = {
     ...(subjectId !== undefined ? { subject: String(subjectId) } : {}),
     ...(sortBy !== "rating" ? { sortBy } : {}),
+    ...filterRecord,
   };
+
+  const clearFiltersHref = (() => {
+    const params = clearTutorListFilters(new URLSearchParams(searchParams.toString()));
+    params.delete("page");
+    const qs = params.toString();
+    return qs ? `${ROUTES.tutors}?${qs}` : ROUTES.tutors;
+  })();
 
   const onSortChange = (nextSortBy: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -125,12 +152,13 @@ export default function Page() {
       params.set("sortBy", parsed);
     }
 
-    // Changing sort resets to the first page of results.
     params.delete("page");
 
     const qs = params.toString();
     router.push(qs ? `${pathname}?${qs}` : pathname);
   };
+
+  const showSidebarLayout = tutors.length > 0 || filtersActive;
 
   return (
     <Container size="landing" className="pb-20 pt-6 text-ink">
@@ -173,130 +201,35 @@ export default function Page() {
         query={query}
         subject={subjectId !== undefined ? String(subjectId) : undefined}
         sortBy={sortBy}
+        extraQuery={filterRecord}
       />
 
-      {tutors.length > 0 ? (
+      {showSidebarLayout ? (
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
-          <aside className="rounded-card border border-border bg-surface p-5 shadow-card">
-            <h2 className="text-lg font-bold text-ink">Filter by</h2>
+          <TutorFiltersSidebar filters={filters} />
 
-            {/* Price */}
-            <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm text-gray-500">Price/Hour</legend>
+          {tutors.length > 0 ? (
+            <ul className="grid gap-4">
+              {tutors.map((tutor, index) => (
+                <TutorResultCard key={`${tutor.name}-${index}`} tutor={tutor} />
+              ))}
 
-              <div className="grid gap-3 text-sm text-body">
-                {["Under $20", "$20 - $40", "$40 - $60", "$60+"].map((label) => (
-                  <label key={label} className="flex cursor-pointer items-center gap-3">
-                    <input type="checkbox" className="size-4 accent-brand-500" />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            {/* Lesson Format */}
-            <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm text-gray-500">Mode</legend>
-
-              <div className="grid gap-3 text-sm text-body">
-                {["Online", "In-person", "Both"].map((label) => (
-                  <label key={label} className="flex cursor-pointer items-center gap-3">
-                    <input type="checkbox" className="size-4 accent-brand-500" />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            {/* Availability */}
-            <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm text-gray-500">Availability</legend>
-
-              <div className="grid gap-3 text-sm text-body">
-                {["Available today", "This week", "Flexible"].map((label) => (
-                  <label key={label} className="flex cursor-pointer items-center gap-3">
-                    <input type="checkbox" className="size-4 accent-brand-500" />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            {/* Experience */}
-            <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm text-gray-500">Experience</legend>
-
-              <div className="grid gap-3 text-sm text-body">
-                {["1-3 years", "3-5 years", "5+ years"].map((label) => (
-                  <label key={label} className="flex cursor-pointer items-center gap-3">
-                    <input type="checkbox" className="size-4 accent-brand-500" />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            {/* Rating */}
-            <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm text-gray-500">Rating</legend>
-
-              <div className="grid gap-3 text-sm text-body">
-                {["4.5 & above", "4.0 & above", "3.5 & above"].map((label) => (
-                  <label key={label} className="flex cursor-pointer items-center gap-3">
-                    <input type="checkbox" className="size-4 accent-brand-500" />
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            {/* Country */}
-            <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm text-gray-500">Country</legend>
-
-              <div className="relative mt-3">
-                <input
-                  type="text"
-                  placeholder="Search country"
-                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-body outline-none placeholder:text-gray-400 focus:border-brand-500"
-                />
-              </div>
-
-              <div className="mt-3 grid max-h-48 gap-3 overflow-y-auto text-sm text-body">
-                {[
-                  "United States",
-                  "United Kingdom",
-                  "Canada",
-                  "Australia",
-                  "Germany",
-                  "France",
-                  "Bangladesh",
-                  "India",
-                  "Pakistan",
-                  "United Arab Emirates",
-                ].map((country) => (
-                  <label key={country} className="flex cursor-pointer items-center gap-3">
-                    <input type="checkbox" value={country} className="size-4 accent-brand-500" />
-                    <span>{country}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-
-            <Link
-              href={ROUTES.tutors}
-              className="mt-8 block text-center text-sm font-bold text-brand-500 hover:text-brand-600"
-            >
-              Clear all filters
-            </Link>
-          </aside>
-          <ul className="grid gap-4">
-            {tutors.map((tutor, index) => (
-              <TutorResultCard key={`${tutor.name}-${index}`} tutor={tutor} />
-            ))}
-
-            <PaginationComp total={pagination.totalCount} />
-          </ul>
+              <PaginationComp total={pagination.totalCount} />
+            </ul>
+          ) : isLoading ? null : (
+            <div className="rounded-card border border-border bg-surface px-6 py-14 text-center shadow-card">
+              <h2 className="text-lg font-semibold text-ink">No tutors match that search</h2>
+              <p className="mx-auto mt-2 max-w-md text-[0.9375rem] text-muted">
+                Try another subject or clear the filters to see every tutor on the marketplace.
+              </p>
+              <Link
+                href={clearFiltersHref}
+                className="mt-6 inline-flex h-10 items-center rounded-full bg-linear-to-r from-amber-500 to-brand-500 px-5 text-[0.9375rem] font-bold text-white transition-opacity hover:opacity-90"
+              >
+                Clear filters
+              </Link>
+            </div>
+          )}
         </div>
       ) : isLoading ? null : (
         <div className="mt-8 rounded-card border border-border bg-surface px-6 py-14 text-center shadow-card">

@@ -23,6 +23,11 @@ export interface FetchTutorsQuery {
   page?: number;
   limit?: number;
   sortBy?: TutorSortBy;
+  mode?: "online" | "in-person";
+  experience?: "0-1" | "1-3" | "3-5" | "5-10" | "10+";
+  minPrice?: number;
+  maxPrice?: number;
+  minRating?: number;
 }
 
 export interface TutorListPage {
@@ -67,6 +72,11 @@ export async function fetchTutors(
   if (query.page !== undefined) params.set("page", String(query.page));
   if (query.limit !== undefined) params.set("limit", String(query.limit));
   if (query.sortBy) params.set("sortBy", query.sortBy);
+  if (query.mode) params.set("mode", query.mode);
+  if (query.experience) params.set("experience", query.experience);
+  if (query.minPrice !== undefined) params.set("minPrice", String(query.minPrice));
+  if (query.maxPrice !== undefined) params.set("maxPrice", String(query.maxPrice));
+  if (query.minRating !== undefined) params.set("minRating", String(query.minRating));
 
   const qs = params.toString();
   const path = qs ? `/tutors?${qs}` : "/tutors";
