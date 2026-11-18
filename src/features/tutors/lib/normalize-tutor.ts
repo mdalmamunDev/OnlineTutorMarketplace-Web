@@ -18,19 +18,14 @@ function subjectLine(subjects: TutorListSubject[]): string {
     .join(", ");
 }
 
-function slugFromName(name: string): string {
-  const slug = name
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return slug || "tutor";
-}
-
 function isTutorListItem(row: unknown): row is TutorListItem {
   if (typeof row !== "object" || row === null) return false;
   const value = row as Record<string, unknown>;
-  return typeof value.name === "string" && Array.isArray(value.subjects);
+  return (
+    typeof value.userId === "number" &&
+    typeof value.name === "string" &&
+    Array.isArray(value.subjects)
+  );
 }
 
 /**
@@ -39,7 +34,7 @@ function isTutorListItem(row: unknown): row is TutorListItem {
  */
 export function normalizeTutorListItem(row: TutorListItem): Tutor {
   return {
-    slug: slugFromName(row.name),
+    userId: row.userId,
     name: row.name.trim() || "Tutor",
     profileImage: resolveUploadUrl(row.profileImage, "/images/home/avatar-tutor.jpg"),
     subjects: subjectLine(row.subjects),

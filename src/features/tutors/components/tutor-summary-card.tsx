@@ -14,7 +14,7 @@ function ProfileChips({ tutor }: TutorSummaryCardProps): ReactNode {
     ...(tutor.verified ? [{ label: "Verified Tutor", verified: true }] : []),
     { label: tutor.modes, verified: false },
     { label: tutor.experience, verified: false },
-  ];
+  ].filter((chip) => Boolean(chip.label.trim()));
 
   return (
     <ul className="mt-3 flex flex-wrap items-center gap-2">
@@ -47,6 +47,7 @@ export function TutorSummaryCard({ tutor }: TutorSummaryCardProps): ReactNode {
           width={96}
           height={96}
           className="size-24 shrink-0 rounded-full object-cover"
+          unoptimized
         />
 
         <div className="min-w-0">

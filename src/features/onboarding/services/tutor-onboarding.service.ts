@@ -1,5 +1,6 @@
 import { authApiRequest, authService, getAccessToken } from "@/features/auth";
 import { apiRequestEnvelope } from "@/lib/http/api-client";
+import { cachedGet } from "@/lib/http/client-get-cache";
 import { uploadFile } from "@/lib/http/upload-client";
 import { store } from "@/store";
 import {
@@ -400,6 +401,8 @@ function catalogListPath(kind: CatalogKind, params: URLSearchParams): string {
  * - `GET /catalogs?type=education_level|facility`
  *
  * Uses Backend `q` (when supported) plus `page`/`limit` for infinite scroll.
+ * Successful pages are client-cached (skip cache when `signal` is set so abort
+ * cannot poison the shared entry).
  */
 export async function fetchCatalogPage(
   kind: CatalogKind,
@@ -417,28 +420,38 @@ export async function fetchCatalogPage(
     params.set("q", q);
   }
 
-  const result = await apiRequestEnvelope<unknown>(catalogListPath(kind, params), {
-    signal: query.signal,
-  });
+  const path = catalogListPath(kind, params);
 
-  if (!result.ok) {
-    return result;
+  const load = async (): Promise<Result<CatalogPage>> => {
+    const result = await apiRequestEnvelope<unknown>(path, {
+      signal: query.signal,
+    });
+
+    if (!result.ok) {
+      return result;
+    }
+
+    const items = normalizeCatalogRows(result.data.data);
+    const totalPages = result.data.pagination?.totalPages ?? 1;
+    const totalCount = result.data.pagination?.totalCount ?? items.length;
+
+    return {
+      ok: true,
+      data: {
+        items,
+        page: result.data.pagination?.currentPage ?? page,
+        totalPages,
+        totalCount,
+        hasMore: page < totalPages,
+      },
+    };
+  };
+
+  if (query.signal) {
+    return load();
   }
 
-  const items = normalizeCatalogRows(result.data.data);
-  const totalPages = result.data.pagination?.totalPages ?? 1;
-  const totalCount = result.data.pagination?.totalCount ?? items.length;
-
-  return {
-    ok: true,
-    data: {
-      items,
-      page: result.data.pagination?.currentPage ?? page,
-      totalPages,
-      totalCount,
-      hasMore: page < totalPages,
-    },
-  };
+  return cachedGet(`catalog:GET ${path}`, load);
 }
 
 /** `PUT /user/profile` — persist uploaded avatar path on the account. */

@@ -13,6 +13,8 @@ export type TutorListSubject = {
  * `ratingAvg` arrives as a decimal string from JSON.
  */
 export type TutorListItem = {
+  /** Tutor account id — used by `/tutors/[id]`. */
+  userId: number;
   name: string;
   profileImage: string;
   ratingAvg: string | number;
@@ -60,11 +62,12 @@ export interface AvailabilityDay {
   available: boolean;
 }
 
-/** A public tutor profile, rendered by `/tutors/[slug]`. */
+/** A public tutor profile, rendered by `/tutors/[id]`. */
 export interface Tutor {
-  slug: string;
+  /** Tutor account id (`userId`). */
+  userId: number;
   name: string;
-  /** Portrait in `public/`. Square, at least 96px so the circle stays sharp. */
+  /** Absolute or local portrait URL. */
   profileImage: string;
   /** Headline subjects, set beside the rating - e.g. "Mathematics, SAT". */
   subjects: string;

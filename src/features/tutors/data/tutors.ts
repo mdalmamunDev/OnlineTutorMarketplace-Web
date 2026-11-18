@@ -1,12 +1,10 @@
 import type { AvailabilityDay, Tutor } from "../types";
 
 /**
- * Static tutor profiles behind `/tutors/[slug]`.
+ * Static tutor profiles (dev/fallback fixtures).
  *
- * The mockup only draws one profile ("Sarah Williams"), so that record is
- * transcribed verbatim from `docs/design/find-a-tutor.svg`; the other two exist
- * so the route is exercised with more than one slug. Replace this module with
- * the search API once it exists - the components only depend on `Tutor`.
+ * Live details use `GET /tutors/:userId` via `fetchTutorById`. This module
+ * remains for local UI checks against the `Tutor` shape.
  */
 const DAY_NAMES = [
   "Monday",
@@ -31,7 +29,7 @@ function availability(availableDays: readonly DayName[]): AvailabilityDay[] {
 
 export const TUTORS: readonly Tutor[] = [
   {
-    slug: "sarah-williams",
+    userId: 1,
     name: "Sarah Williams",
     profileImage: "/images/home/avatar-tutor.jpg",
     subjects: "Mathematics, SAT",
@@ -73,7 +71,7 @@ export const TUTORS: readonly Tutor[] = [
     ],
   },
   {
-    slug: "david-okafor",
+    userId: 2,
     /* Both extra profiles reuse the two portraits shipped in `public/` - the
        real app will serve each tutor their own upload. */
     name: "David Okafor",
@@ -117,7 +115,7 @@ export const TUTORS: readonly Tutor[] = [
     ],
   },
   {
-    slug: "lin-chen",
+    userId: 3,
     name: "Lin Chen",
     profileImage: "/images/home/avatar-student.jpg",
     subjects: "IELTS, English",
@@ -160,12 +158,14 @@ export const TUTORS: readonly Tutor[] = [
   },
 ];
 
-/** Looks a profile up by slug. Returns `undefined` so callers can 404. */
-export function getTutor(slug: string): Tutor | undefined {
-  return TUTORS.find((tutor) => tutor.slug === slug);
+/** Looks a fixture profile up by tutor user id. Returns `undefined` so callers can 404. */
+export function getTutor(tutorUserId: string | number): Tutor | undefined {
+  const id = Number(tutorUserId);
+  if (!Number.isInteger(id) || id <= 0) return undefined;
+  return TUTORS.find((tutor) => tutor.userId === id);
 }
 
-/** Every slug `generateStaticParams` should prerender. */
+/** Fixture user ids (legacy helper name kept for any existing imports). */
 export function getTutorSlugs(): string[] {
-  return TUTORS.map((tutor) => tutor.slug);
+  return TUTORS.map((tutor) => String(tutor.userId));
 }

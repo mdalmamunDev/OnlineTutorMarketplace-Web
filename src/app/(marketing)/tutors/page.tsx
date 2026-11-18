@@ -224,8 +224,8 @@ export default function Page() {
 
           {tutors.length > 0 ? (
             <ul className="grid gap-4">
-              {tutors.map((tutor, index) => (
-                <TutorResultCard key={`${tutor.name}-${index}`} tutor={tutor} />
+              {tutors.map((tutor) => (
+                <TutorResultCard key={tutor.userId} tutor={tutor} />
               ))}
 
               <PaginationComp total={pagination.totalCount} />

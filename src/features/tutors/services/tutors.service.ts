@@ -1,6 +1,12 @@
-import { apiRequestEnvelope, type ApiPagination } from "@/lib/http/api-client";
+import {
+  apiRequest,
+  apiRequestEnvelope,
+  type ApiPagination,
+} from "@/lib/http/api-client";
+import { cachedGet, clearClientGetCache } from "@/lib/http/client-get-cache";
 import type { Result } from "@/types/common";
-import type { TutorListItem, TutorSubjectFacet } from "../types";
+import { normalizeTutorDetail } from "../lib/normalize-tutor-detail";
+import type { Tutor, TutorListItem, TutorSubjectFacet } from "../types";
 
 /** Backend `GET /tutors` `sortBy` values. */
 export const TUTOR_SORT_OPTIONS = [
@@ -35,32 +41,32 @@ export interface TutorListPage {
   pagination?: ApiPagination;
 }
 
-/** Shares identical in-flight GETs (Strict Mode remounts, overlapping effects). */
-const inflightGets = new Map<string, Promise<unknown>>();
-
-function dedupeGet<T>(key: string, run: () => Promise<T>): Promise<T> {
-  const existing = inflightGets.get(key);
-  if (existing) {
-    return existing as Promise<T>;
-  }
-
-  const promise = run().finally(() => {
-    if (inflightGets.get(key) === promise) {
-      inflightGets.delete(key);
-    }
-  });
-
-  inflightGets.set(key, promise);
-  return promise;
+export interface FetchTutorSubjectsQuery {
+  q?: string;
+  page?: number;
+  /** Defaults to 50; backend caps at 100. */
+  limit?: number;
 }
 
-/** Session cache so `/tutors/subjects` is not re-hit after the first success. */
-const subjectsCache = new Map<string, Promise<Result<TutorSubjectsPage>>>();
+export interface TutorSubjectsPage {
+  subjects: TutorSubjectFacet[];
+  /** Total public tutors for the "All" chip. */
+  allTutorCount: number;
+  pagination?: ApiPagination;
+}
+
+const TUTOR_CACHE_PREFIX = "tutors:";
+
+/** Drops Web client caches for public tutor list / subjects / detail GETs. */
+export function clearTutorClientCaches(): void {
+  clearClientGetCache(TUTOR_CACHE_PREFIX);
+}
 
 /**
  * `GET /api/v1/tutors` — public tutor search/list.
+ * Cached in-memory (same idea as Admin RTK Query list GETs).
  */
-export async function fetchTutors(
+export function fetchTutors(
   query: FetchTutorsQuery = {},
 ): Promise<Result<TutorListPage>> {
   const params = new URLSearchParams();
@@ -81,7 +87,7 @@ export async function fetchTutors(
   const qs = params.toString();
   const path = qs ? `/tutors?${qs}` : "/tutors";
 
-  return dedupeGet(`GET ${path}`, async () => {
+  return cachedGet(`${TUTOR_CACHE_PREFIX}GET ${path}`, async () => {
     const result = await apiRequestEnvelope<TutorListItem[]>(path);
 
     if (!result.ok) {
@@ -96,20 +102,6 @@ export async function fetchTutors(
       },
     };
   });
-}
-
-export interface FetchTutorSubjectsQuery {
-  q?: string;
-  page?: number;
-  /** Defaults to 50; backend caps at 100. */
-  limit?: number;
-}
-
-export interface TutorSubjectsPage {
-  subjects: TutorSubjectFacet[];
-  /** Total public tutors for the "All" chip. */
-  allTutorCount: number;
-  pagination?: ApiPagination;
 }
 
 /**
@@ -127,16 +119,11 @@ export function fetchTutorSubjects(
 
   const qs = params.toString();
   const path = `/tutors/subjects?${qs}`;
-  const cacheKey = `GET ${path}`;
 
-  const existing = subjectsCache.get(cacheKey);
-  if (existing) return existing;
-
-  const promise = dedupeGet(cacheKey, async (): Promise<Result<TutorSubjectsPage>> => {
+  return cachedGet(`${TUTOR_CACHE_PREFIX}GET ${path}`, async () => {
     const result = await apiRequestEnvelope<TutorSubjectFacet[]>(path);
 
     if (!result.ok) {
-      subjectsCache.delete(cacheKey);
       return result;
     }
 
@@ -154,7 +141,36 @@ export function fetchTutorSubjects(
       },
     };
   });
+}
 
-  subjectsCache.set(cacheKey, promise);
-  return promise;
+/**
+ * `GET /api/v1/tutors/:userId` plus `GET /api/v1/reviews?tutorId=` for the profile page.
+ */
+export function fetchTutorById(tutorUserId: number): Promise<Result<Tutor>> {
+  return cachedGet(`${TUTOR_CACHE_PREFIX}GET /tutors/${tutorUserId}+reviews`, async () => {
+    const [tutorResult, reviewsResult] = await Promise.all([
+      apiRequest<unknown>(`/tutors/${tutorUserId}`),
+      apiRequestEnvelope<unknown>(`/reviews?tutorId=${tutorUserId}&limit=20`),
+    ]);
+
+    if (!tutorResult.ok) {
+      return tutorResult;
+    }
+
+    const reviews = reviewsResult.ok ? reviewsResult.data.data : [];
+    const tutor = normalizeTutorDetail(tutorResult.data, reviews);
+
+    if (!tutor) {
+      return {
+        ok: false,
+        error: {
+          status: 404,
+          code: "tutor_not_found",
+          message: "Tutor not found",
+        },
+      };
+    }
+
+    return { ok: true, data: tutor };
+  });
 }

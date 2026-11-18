@@ -31,13 +31,15 @@ export function TutorReviewList({ reviews, reviewCount }: TutorReviewListProps):
       <h2 className="text-base leading-5 font-bold text-ink">Reviews ({reviewCount})</h2>
 
       <ul className="mt-4 flex flex-col gap-4">
-        {reviews.map((review) => (
-          <li key={review.author}>
+        {reviews.map((review, index) => (
+          <li key={`${review.author}-${index}`}>
             <div className="flex items-center gap-2">
               <p className="text-base leading-5 font-bold text-ink">{review.author}</p>
               <StarRating rating={review.rating} />
             </div>
-            <p className="mt-2 text-[0.9375rem] leading-5 text-muted">{review.body}</p>
+            {review.body ? (
+              <p className="mt-2 text-[0.9375rem] leading-5 text-muted">{review.body}</p>
+            ) : null}
           </li>
         ))}
       </ul>

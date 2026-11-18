@@ -22,6 +22,8 @@ export {
 export { formatHourlyRate } from "./lib/price";
 export { readSearchParam, searchTutors, subjectFacets } from "./lib/search";
 export {
+  clearTutorClientCaches,
+  fetchTutorById,
   fetchTutors,
   fetchTutorSubjects,
   parseTutorSortBy,

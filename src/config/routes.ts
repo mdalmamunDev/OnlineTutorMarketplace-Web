@@ -36,7 +36,7 @@ export const ROUTES = {
 
   /* Marketplace */
   tutors: "/tutors",
-  tutorDetails: (slug: string) => `/tutors/${slug}`,
+  tutorDetails: (tutorUserId: number | string) => `/tutors/${tutorUserId}`,
   schools: "/schools",
   schoolDetails: (slug: string) => `/schools/${slug}`,
   testCenters: "/test-centers",

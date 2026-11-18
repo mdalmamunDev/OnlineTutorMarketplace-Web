@@ -5,8 +5,7 @@ import { ArrowLeftIcon } from "@/components/icons";
 import { Container } from "@/components/layout";
 import { ROUTES } from "@/config";
 import {
-  getTutor,
-  getTutorSlugs,
+  fetchTutorById,
   TutorAboutCard,
   TutorBookingCard,
   TutorReviewList,
@@ -15,36 +14,49 @@ import {
 } from "@/features/tutors";
 
 /**
- * Route: /tutors/[slug]. The tutor profile screen, built from
- * `docs/design/find-a-tutor.svg`.
- *
- * Profiles are prerendered at build time; a slug that is not in the mock data
- * 404s instead of being rendered on request.
+ * Route: /tutors/[id] — public tutor profile by tutor user id.
+ * Backed by `GET /api/v1/tutors/:id` (+ reviews).
  */
-export const dynamicParams = false;
-
 interface PageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ id: string }>;
 }
 
-export function generateStaticParams(): { slug: string }[] {
-  return getTutorSlugs().map((slug) => ({ slug }));
+function parseTutorUserId(raw: string): number | null {
+  const id = Number(raw);
+  return Number.isInteger(id) && id > 0 ? id : null;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const tutor = getTutor(slug);
+  const { id: rawId } = await params;
+  const tutorUserId = parseTutorUserId(rawId);
+  if (!tutorUserId) {
+    return { title: "Tutor details" };
+  }
 
-  return { title: tutor ? `${tutor.name} - ${tutor.subjects}` : "Tutor details" };
+  const result = await fetchTutorById(tutorUserId);
+  if (!result.ok) {
+    return { title: "Tutor details" };
+  }
+
+  return {
+    title: `${result.data.name}${result.data.subjects ? ` - ${result.data.subjects}` : ""}`,
+  };
 }
 
 export default async function Page({ params }: PageProps) {
-  const { slug } = await params;
-  const tutor = getTutor(slug);
+  const { id: rawId } = await params;
+  const tutorUserId = parseTutorUserId(rawId);
 
-  if (!tutor) {
+  if (!tutorUserId) {
     notFound();
   }
+
+  const result = await fetchTutorById(tutorUserId);
+  if (!result.ok) {
+    notFound();
+  }
+
+  const tutor = result.data;
 
   return (
     <Container size="landing" className="flex flex-1 flex-col pb-16 lg:pb-24">
@@ -59,9 +71,6 @@ export default async function Page({ params }: PageProps) {
         <p className="text-xl text-ink">Tutor Details</p>
       </div>
 
-      {/* One column on small screens (profile, booking, then the detail cards);
-          two columns from `lg`, where the rail spans the full stack so it can
-          stick while the cards scroll past it. */}
       <div className="mt-6 flex flex-col gap-y-7 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-10">
         <TutorSummaryCard tutor={tutor} />
         <TutorBookingCard tutor={tutor} className="lg:col-start-2 lg:row-span-4" />

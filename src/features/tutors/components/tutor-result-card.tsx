@@ -39,15 +39,6 @@ function modeLabel(mode: string): string {
   return MODE_LABELS[mode] ?? mode;
 }
 
-function tutorSlug(tutor: TutorListItem): string {
-  const slug = tutor.name
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return slug || "tutor";
-}
-
 /**
  * One row of tutor search results from Backend `GET /tutors`.
  */
@@ -60,7 +51,7 @@ export function TutorResultCard({ tutor }: TutorResultCardProps): ReactNode {
   return (
     <li>
       <Link
-        href={ROUTES.tutorDetails(tutorSlug(tutor))}
+        href={ROUTES.tutorDetails(tutor.userId)}
         className="group flex min-h-[152px] flex-col items-stretch gap-5 rounded-[16px] border border-border bg-white p-6 shadow-[0_4px_14px_rgba(23,51,59,0.05)] transition-colors hover:border-brand-200 sm:flex-row sm:items-center"
       >
         <Image
