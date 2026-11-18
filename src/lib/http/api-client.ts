@@ -43,6 +43,8 @@ export interface ApiEnvelope<TData> {
   data: TData;
   message?: string;
   pagination?: ApiPagination;
+  /** Backend `extra` block (e.g. `{ cached, allTutorCount }`). */
+  extra?: Record<string, unknown>;
 }
 
 function resolveUrl(path: string): string {
@@ -277,8 +279,15 @@ export async function apiRequestEnvelope<TData>(
       isBackendEnvelope(payload) && typeof payload.message === "string"
         ? payload.message
         : undefined;
+    const extra =
+      isBackendEnvelope(payload) &&
+      typeof payload.extra === "object" &&
+      payload.extra !== null &&
+      !Array.isArray(payload.extra)
+        ? (payload.extra as Record<string, unknown>)
+        : undefined;
 
-    return { ok: true, data: { data, pagination, message } };
+    return { ok: true, data: { data, pagination, message, extra } };
   } catch (cause) {
     return { ok: false, error: toApiError(cause) };
   }

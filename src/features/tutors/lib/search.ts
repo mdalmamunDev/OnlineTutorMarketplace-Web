@@ -1,18 +1,20 @@
 import type { Tutor } from "../types";
 
 /**
- * The tutor search screen's state, mirroring the `/tutors?q=&subject=` URL that
- * the landing page's hero search already submits to.
+ * The tutor search screen's state, mirroring the `/tutors?q=&subject=` URL
+ * (`subject` is a subject id).
  */
 export interface TutorSearch {
   /** Free-text query from the search field, e.g. "SAT". */
   query?: string;
-  /** One subject chip, matched exactly against `Tutor.subjects`. */
+  /** One subject chip id, matched against `Tutor.subjects[].id`. */
   subject?: string;
 }
 
 /** A subject chip and how many tutors sit behind it. */
 export interface SubjectFacet {
+  /** Backend subject id; used as `?subject=` in the tutors URL. */
+  id: number;
   label: string;
   count: number;
 }
@@ -31,19 +33,11 @@ export function readSearchParam(value: string | string[] | undefined): string | 
   return trimmed ? trimmed : undefined;
 }
 
-/** `Tutor.subjects` is comma separated - split it into comparable labels. */
-function subjectsOf(tutor: Tutor): string[] {
-  return tutor.subjects
-    .split(",")
-    .map((subject) => subject.trim())
-    .filter(Boolean);
-}
-
 /** Everything a free-text query is matched against, lowercased. */
 function searchableText(tutor: Tutor): string {
   return [
     tutor.name,
-    tutor.subjects,
+    ...tutor.subjects.map((subject) => subject.name),
     tutor.about,
     ...tutor.services.map((service) => service.title),
   ]
@@ -77,9 +71,13 @@ export function matchesTutor(tutor: Tutor, search: TutorSearch): boolean {
     }
   }
 
-  const subject = search.subject?.toLowerCase();
+  const subjectId = search.subject ? Number(search.subject) : undefined;
 
-  if (subject && !subjectsOf(tutor).some((label) => label.toLowerCase() === subject)) {
+  if (
+    subjectId !== undefined &&
+    !Number.isNaN(subjectId) &&
+    !tutor.subjects.some((entry) => entry.id === subjectId)
+  ) {
     return false;
   }
 
@@ -100,17 +98,21 @@ export function searchTutors(tutors: readonly Tutor[], search: TutorSearch): Tut
  * hard-coded, so a chip can never point at an empty subject.
  */
 export function subjectFacets(tutors: readonly Tutor[], query?: string): SubjectFacet[] {
-  const counts = new Map<string, number>();
+  const counts = new Map<number, { label: string; count: number }>();
 
   for (const tutor of tutors) {
     if (!matchesTutor(tutor, { query })) {
       continue;
     }
 
-    for (const subject of subjectsOf(tutor)) {
-      counts.set(subject, (counts.get(subject) ?? 0) + 1);
+    for (const subject of tutor.subjects) {
+      const existing = counts.get(subject.id);
+      counts.set(subject.id, {
+        label: subject.name,
+        count: (existing?.count ?? 0) + 1,
+      });
     }
   }
 
-  return [...counts].map(([label, count]) => ({ label, count }));
+  return [...counts].map(([id, { label, count }]) => ({ id, label, count }));
 }

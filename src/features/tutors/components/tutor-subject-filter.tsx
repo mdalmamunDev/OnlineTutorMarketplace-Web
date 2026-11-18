@@ -14,8 +14,10 @@ interface TutorSubjectFilterProps {
   total: number;
   /** Current query, carried across so picking a chip never drops it. */
   query?: string;
-  /** Currently selected subject, if any. */
+  /** Currently selected subject id from `?subject=`, if any. */
   subject?: string;
+  /** Current sort, carried across chip links. */
+  sortBy?: string;
 }
 
 interface FilterChipProps {
@@ -45,19 +47,22 @@ function FilterChip({ href, label, count, active }: FilterChipProps): ReactNode 
 /**
  * The subject chip row below the search field.
  *
- * Chips are links, not buttons: each one is a `?subject=` URL that the server
- * filters on. That keeps the screen free of client JavaScript, makes every
- * filtered view shareable, and lets the browser's back button step back through
- * the filters the visitor tried.
+ * Chips are links, not buttons: each one is a `?subject=<id>` URL that the page
+ * passes through to `GET /tutors?subjectId=`. That keeps every filtered view
+ * shareable and lets the browser's back button step through filters.
  */
 export function TutorSubjectFilter({
   facets,
   total,
   query,
   subject,
+  sortBy,
 }: TutorSubjectFilterProps): ReactNode {
-  const selected = subject?.toLowerCase();
-  const queryPart = query ? { q: query } : {};
+  const selectedId = subject ? Number(subject) : undefined;
+  const queryPart = {
+    ...(query ? { q: query } : {}),
+    ...(sortBy && sortBy !== "rating" ? { sortBy } : {}),
+  };
 
   return (
     <nav aria-label="Filter tutors by subject" className="mt-5 flex flex-wrap items-center gap-2">
@@ -65,19 +70,19 @@ export function TutorSubjectFilter({
         href={{ pathname: ROUTES.tutors, query: queryPart }}
         label="All"
         count={total}
-        active={!selected}
+        active={selectedId === undefined || Number.isNaN(selectedId)}
       />
 
       {facets.map((facet) => (
         <FilterChip
-          key={facet.label}
+          key={facet.id}
           href={{
             pathname: ROUTES.tutors,
-            query: { ...queryPart, subject: facet.label },
+            query: { ...queryPart, subject: String(facet.id) },
           }}
           label={facet.label}
           count={facet.count}
-          active={selected === facet.label.toLowerCase()}
+          active={selectedId === facet.id}
         />
       ))}
     </nav>

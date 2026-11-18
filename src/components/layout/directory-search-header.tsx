@@ -1,5 +1,8 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeftIcon } from "@/components/icons";
 import { buttonStyles } from "../ui";
 
@@ -8,17 +11,23 @@ export interface DirectorySearchHeaderProps {
   title: string;
   /** Destination for the circular back link. */
   backHref: string;
-  /** Route that receives the native GET search. */
+  /** Route that receives the search query. */
   action: string;
   /** Accessible search landmark and input label. */
   searchLabel: string;
   placeholder: string;
-  /** Current search term, retained after submitting the form. */
+  /** Current search term from the URL. */
   query?: string;
   /** Existing filters to carry into the next search request. */
   hiddenFields?: Readonly<Record<string, string>>;
 }
 
+/**
+ * Directory heading + search field.
+ *
+ * Submits via client-side navigation (`router.push`) so the page does not fully
+ * reload; `?q=` and hidden filters stay shareable in the URL.
+ */
 export function DirectorySearchHeader({
   title,
   backHref,
@@ -28,9 +37,33 @@ export function DirectorySearchHeader({
   query,
   hiddenFields,
 }: DirectorySearchHeaderProps): ReactNode {
+  const router = useRouter();
+  const [value, setValue] = useState(query ?? "");
+
+  useEffect(() => {
+    setValue(query ?? "");
+  }, [query]);
+
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const params = new URLSearchParams();
+    const trimmed = value.trim();
+    if (trimmed) params.set("q", trimmed);
+
+    for (const [name, fieldValue] of Object.entries(hiddenFields ?? {})) {
+      if (fieldValue) params.set(name, fieldValue);
+    }
+
+    // New search always starts at page 1.
+    params.delete("page");
+
+    const qs = params.toString();
+    router.push(qs ? `${action}?${qs}` : action);
+  };
+
   return (
     <section className="bg-page">
-      {/* Page heading */}
       <div className="flex items-center gap-3">
         <Link
           href={backHref}
@@ -45,12 +78,10 @@ export function DirectorySearchHeader({
         </h1>
       </div>
 
-      {/* Search bar */}
       <form
         role="search"
         aria-label={searchLabel}
-        action={action}
-        method="get"
+        onSubmit={onSubmit}
         className="mt-6 flex h-[59px] w-full items-center overflow-hidden rounded-[16px] border border-[#DDE8E7] bg-white"
       >
         <label className="min-w-0 flex-1">
@@ -59,20 +90,13 @@ export function DirectorySearchHeader({
           <input
             name="q"
             type="search"
-            defaultValue={query ?? ""}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
             placeholder={placeholder}
+            autoComplete="off"
             className="h-full w-full border-0 bg-transparent px-5 text-[16px] text-[#17343B] outline-none placeholder:text-[#17343B]"
           />
         </label>
-
-        {Object.entries(hiddenFields ?? {}).map(([name, value]) => (
-          <input
-            key={name}
-            type="hidden"
-            name={name}
-            value={value}
-          />
-        ))}
 
         <button
           type="submit"

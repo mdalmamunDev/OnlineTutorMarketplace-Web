@@ -2,17 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Container, DirectorySearchHeader } from "@/components/layout";
 import { ROUTES } from "@/config";
 import {
   fetchTutors,
-  searchTutors,
-  subjectFacets,
+  fetchTutorSubjects,
+  parseTutorSortBy,
   TutorResultCard,
   TutorSubjectFilter,
-  TUTORS,
+  TUTOR_SORT_OPTIONS,
   type TutorListItem,
+  type TutorSubjectFacet,
 } from "@/features/tutors";
 import { PaginationComp } from "@/components/PaginationComp";
 import { StudentRoleWarning } from "@/components/student-role-warning";
@@ -24,20 +25,31 @@ const PAGE = {
 /**
  * Route: /tutors - the tutor search screen.
  *
- * `?q=`, `?subject=`, and pagination params are read on the client so browsing
- * can react to auth session state and URL changes without a full server round-trip.
+ * `?q=`, `?subject=` (subject id), `?sortBy=`, and pagination params are read
+ * on the client so browsing can react to auth session state and URL changes
+ * without a full server round-trip.
  *
  * The layout follows `docs/design/find-a-tutor.svg`: a pale search band, a
  * subject tab row, a filter rail, and compact tutor result rows.
  */
 export default function Page() {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const query = searchParams.get("q")?.trim() || undefined;
-  const subject = searchParams.get("subject")?.trim() || undefined;
+  const subjectParam = searchParams.get("subject")?.trim() || undefined;
+  const subjectId = (() => {
+    if (!subjectParam) return undefined;
+    const parsed = Number(subjectParam);
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
+  })();
+  const sortBy = parseTutorSortBy(searchParams.get("sortBy"));
   const page = Number(searchParams.get("page") ?? 1) || 1;
   const limit = Number(searchParams.get("pageSize") ?? 10) || 10;
 
   const [tutors, setTutors] = useState<TutorListItem[]>([]);
+  const [subjectFacets, setSubjectFacets] = useState<TutorSubjectFacet[]>([]);
+  const [allCount, setAllCount] = useState(0);
   const [pagination, setPagination] = useState({ page, limit, totalCount: 0 });
   const [isLoading, setIsLoading] = useState(true);
 
@@ -47,26 +59,41 @@ export default function Page() {
     setIsLoading(true);
 
     void (async () => {
+      const subjectsResult = await fetchTutorSubjects();
+      if (cancelled) return;
+
+      const facets = subjectsResult.ok ? subjectsResult.data.subjects : [];
+      setSubjectFacets(facets);
+
+      // Prefer marketplace-wide total from subjects API for the All chip.
+      // When searching tutors by name (`q`), use the list total instead.
+      if (subjectsResult.ok && !query) {
+        setAllCount(subjectsResult.data.allTutorCount);
+      }
+
       const tutorsResult = await fetchTutors({
         q: query,
+        subjectId,
         page,
         limit,
-        sortBy: "rating",
+        sortBy,
       });
 
-      if (cancelled) {
-        return;
-      }
+      if (cancelled) return;
 
       if (tutorsResult.ok) {
         setTutors(tutorsResult.data.data);
-        setPagination((prev) => ({
-          ...prev,
-          totalCount: tutorsResult.data.pagination?.totalCount ?? tutorsResult.data.data.length,
-        }));
+        const totalCount =
+          tutorsResult.data.pagination?.totalCount ?? tutorsResult.data.data.length;
+        setPagination((prev) => ({ ...prev, totalCount }));
+
+        if (!subjectId) {
+          setAllCount(totalCount);
+        }
       } else {
         setTutors([]);
         setPagination((prev) => ({ ...prev, totalCount: 0 }));
+        if (!subjectId) setAllCount(0);
       }
 
       setIsLoading(false);
@@ -75,10 +102,35 @@ export default function Page() {
     return () => {
       cancelled = true;
     };
-  }, [query, page, limit]);
+  }, [query, page, limit, subjectId, sortBy]);
 
-  // Subject tabs still use mock facets until subjects are wired from the API.
-  const matchedQuery = searchTutors(TUTORS, { query });
+  const filterFacets = subjectFacets.map((facet) => ({
+    id: facet.id,
+    label: facet.name,
+    count: facet.tutorCount,
+  }));
+
+  const searchHiddenFields = {
+    ...(subjectId !== undefined ? { subject: String(subjectId) } : {}),
+    ...(sortBy !== "rating" ? { sortBy } : {}),
+  };
+
+  const onSortChange = (nextSortBy: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    const parsed = parseTutorSortBy(nextSortBy);
+
+    if (parsed === "rating") {
+      params.delete("sortBy");
+    } else {
+      params.set("sortBy", parsed);
+    }
+
+    // Changing sort resets to the first page of results.
+    params.delete("page");
+
+    const qs = params.toString();
+    router.push(qs ? `${pathname}?${qs}` : pathname);
+  };
 
   return (
     <Container size="landing" className="pb-20 pt-6 text-ink">
@@ -90,7 +142,7 @@ export default function Page() {
         searchLabel="Search tutors"
         placeholder="Search tutors by name, subject, or exam..."
         query={query}
-        hiddenFields={subject ? { subject } : undefined}
+        hiddenFields={searchHiddenFields}
       />
 
       <div className="mt-6 flex items-center justify-between gap-4">
@@ -101,10 +153,14 @@ export default function Page() {
         </p>
         <label className="hidden items-center gap-2 rounded-control border border-border bg-surface px-4 py-2 text-sm text-body sm:flex">
           <span className="text-muted">Sort by:</span>
-          <select defaultValue="Recommended" className="bg-transparent font-bold text-ink focus:outline-none">
-            {["Recommended", "Top Rated", "Less Rated"].map((item, index) => (
-              <option key={index} value={item}>
-                {item}
+          <select
+            value={sortBy}
+            onChange={(event) => onSortChange(event.target.value)}
+            className="bg-transparent font-bold text-ink focus:outline-none"
+          >
+            {TUTOR_SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
               </option>
             ))}
           </select>
@@ -112,10 +168,11 @@ export default function Page() {
       </div>
 
       <TutorSubjectFilter
-        facets={subjectFacets(TUTORS, query)}
-        total={matchedQuery.length}
+        facets={filterFacets}
+        total={allCount}
         query={query}
-        subject={subject}
+        subject={subjectId !== undefined ? String(subjectId) : undefined}
+        sortBy={sortBy}
       />
 
       {tutors.length > 0 ? (

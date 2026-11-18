@@ -26,6 +26,13 @@ export type TutorListItem = {
   subjects: TutorListSubject[];
 };
 
+/** Public subject facet from Backend `GET /tutors/subjects`. */
+export type TutorSubjectFacet = {
+  id: number;
+  name: string;
+  tutorCount: number;
+};
+
 /** One bookable lesson, as listed under "Services" on a tutor profile. */
 export interface TutorService {
   title: string;
