@@ -32,20 +32,21 @@ export default function Page() {
   const tutorUserId = parseTutorUserId(params.id);
 
   const [tutor, setTutor] = useState<Tutor | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "missing">(
-    tutorUserId ? "loading" : "missing",
-  );
+  /** Tutor id the current `tutor` state belongs to. */
+  const [loadedId, setLoadedId] = useState<number | null>(null);
+  /** Tutor id that failed to load (404 / error). */
+  const [failedId, setFailedId] = useState<number | null>(null);
+
+  const isLoading =
+    tutorUserId !== null && loadedId !== tutorUserId && failedId !== tutorUserId;
+  const isMissing = tutorUserId === null || failedId === tutorUserId;
 
   useEffect(() => {
-    if (!tutorUserId) {
-      setStatus("missing");
-      setTutor(null);
+    if (tutorUserId === null) {
       return;
     }
 
     let cancelled = false;
-    setStatus("loading");
-    setTutor(null);
 
     void (async () => {
       const result = await fetchTutorById(tutorUserId);
@@ -53,12 +54,14 @@ export default function Page() {
 
       if (!result.ok) {
         setTutor(null);
-        setStatus("missing");
+        setLoadedId(null);
+        setFailedId(tutorUserId);
         return;
       }
 
       setTutor(result.data);
-      setStatus("ready");
+      setLoadedId(tutorUserId);
+      setFailedId(null);
       document.title = `${result.data.name}${
         result.data.subjects ? ` - ${result.data.subjects}` : ""
       }`;
@@ -69,7 +72,7 @@ export default function Page() {
     };
   }, [tutorUserId]);
 
-  if (status === "missing") {
+  if (isMissing) {
     notFound();
   }
 
@@ -86,7 +89,7 @@ export default function Page() {
         <p className="text-xl text-ink">Tutor Details</p>
       </div>
 
-      {status === "loading" || !tutor ? (
+      {isLoading || !tutor ? (
         <p className="mt-6 text-[0.9375rem] text-muted">Loading tutor profile…</p>
       ) : (
         <div className="mt-6 flex flex-col gap-y-7 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-10">
