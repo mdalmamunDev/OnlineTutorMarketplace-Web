@@ -14,5 +14,15 @@ export { TutorSummaryCard } from "./components/tutor-summary-card";
 export { getTutor, getTutorSlugs, TUTORS } from "./data/tutors";
 export { formatHourlyRate } from "./lib/price";
 export { readSearchParam, searchTutors, subjectFacets } from "./lib/search";
+export { fetchTutors } from "./services/tutors.service";
 export type { SubjectFacet, TutorSearch } from "./lib/search";
-export type { AvailabilityDay, Tutor, TutorReview, TutorService } from "./types";
+export type { FetchTutorsQuery, TutorListPage } from "./services/tutors.service";
+export type {
+  AvailabilityDay,
+  Tutor,
+  TutorListItem,
+  TutorListSubject,
+  TutorReview,
+  TutorService,
+  TutorVerificationStatus,
+} from "./types";

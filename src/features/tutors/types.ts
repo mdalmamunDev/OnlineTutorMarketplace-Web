@@ -1,3 +1,31 @@
+/** Mirrors Backend `VerificationStatus` on public tutor rows. */
+export type TutorVerificationStatus = "pending" | "verified" | "rejected";
+
+/** Unwrapped subject on public `GET /tutors` rows (Backend `TutorListSubject`). */
+export type TutorListSubject = {
+  id: number;
+  code: string;
+  name: string;
+};
+
+/**
+ * Public list item from Backend `GET /tutors` (Backend `TutorListItem`).
+ * `ratingAvg` arrives as a decimal string from JSON.
+ */
+export type TutorListItem = {
+  name: string;
+  profileImage: string;
+  ratingAvg: string | number;
+  reviewCount: number;
+  verificationStatus: TutorVerificationStatus;
+  about: string | null;
+  /** Backend tutor mode: `online` | `in-person` | `both`. */
+  mode: string;
+  /** Lowest hourly rate; decimal string from JSON, or null. */
+  fromPricePerHour: string | number | null;
+  subjects: TutorListSubject[];
+};
+
 /** One bookable lesson, as listed under "Services" on a tutor profile. */
 export interface TutorService {
   title: string;
@@ -30,9 +58,9 @@ export interface Tutor {
   slug: string;
   name: string;
   /** Portrait in `public/`. Square, at least 96px so the circle stays sharp. */
-  avatar: string;
+  profileImage: string;
   /** Headline subjects, set beside the rating - e.g. "Mathematics, SAT". */
-  subjects: string;
+  subjects: [{id: number, name: string, code: string}];
   /** Average rating out of 5, one decimal. */
   rating: number;
   reviewCount: number;

@@ -1,89 +1,121 @@
-import type { Metadata } from "next";
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Container, DirectorySearchHeader } from "@/components/layout";
 import { ROUTES } from "@/config";
 import {
-  readSearchParam,
+  fetchTutors,
   searchTutors,
   subjectFacets,
   TutorResultCard,
   TutorSubjectFilter,
   TUTORS,
+  type TutorListItem,
 } from "@/features/tutors";
 import { PaginationComp } from "@/components/PaginationComp";
+import { StudentRoleWarning } from "@/components/student-role-warning";
 
 const PAGE = {
   title: "Find a Tutor",
-  description:
-    "Search verified tutors by name, subject, or exam, then open a profile to read reviews and book a session.",
 } as const;
-
-export const metadata: Metadata = {
-  title: PAGE.title,
-  description: PAGE.description,
-};
-
-interface PageProps {
-  searchParams: Promise<{ q?: string | string[]; subject?: string | string[] }>;
-}
 
 /**
  * Route: /tutors - the tutor search screen.
  *
- * `?q=` and `?subject=` are read on the server, which is the URL the landing
- * page's hero search already submits to, so searching and filtering ship as
- * plain links and a GET form with no client JavaScript.
+ * `?q=`, `?subject=`, and pagination params are read on the client so browsing
+ * can react to auth session state and URL changes without a full server round-trip.
  *
  * The layout follows `docs/design/find-a-tutor.svg`: a pale search band, a
  * subject tab row, a filter rail, and compact tutor result rows.
  */
-export default async function Page({ searchParams }: PageProps) {
-  const params = await searchParams;
-  const search = {
-    query: readSearchParam(params.q),
-    subject: readSearchParam(params.subject),
-  };
+export default function Page() {
+  const searchParams = useSearchParams();
+  const query = searchParams.get("q")?.trim() || undefined;
+  const subject = searchParams.get("subject")?.trim() || undefined;
+  const page = Number(searchParams.get("page") ?? 1) || 1;
+  const limit = Number(searchParams.get("pageSize") ?? 10) || 10;
 
-  const tutors = searchTutors(TUTORS, search);
-  const matchedQuery = searchTutors(TUTORS, { query: search.query });
+  const [tutors, setTutors] = useState<TutorListItem[]>([]);
+  const [pagination, setPagination] = useState({ page, limit, totalCount: 0 });
+  const [isLoading, setIsLoading] = useState(true);
 
-  const onChange = (a: any) => {
-    console.log(a);
-  }
+  useEffect(() => {
+    let cancelled = false;
+
+    setIsLoading(true);
+
+    void (async () => {
+      const tutorsResult = await fetchTutors({
+        q: query,
+        page,
+        limit,
+        sortBy: "rating",
+      });
+
+      if (cancelled) {
+        return;
+      }
+
+      if (tutorsResult.ok) {
+        setTutors(tutorsResult.data.data);
+        setPagination((prev) => ({
+          ...prev,
+          totalCount: tutorsResult.data.pagination?.totalCount ?? tutorsResult.data.data.length,
+        }));
+      } else {
+        setTutors([]);
+        setPagination((prev) => ({ ...prev, totalCount: 0 }));
+      }
+
+      setIsLoading(false);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [query, page, limit]);
+
+  // Subject tabs still use mock facets until subjects are wired from the API.
+  const matchedQuery = searchTutors(TUTORS, { query });
 
   return (
     <Container size="landing" className="pb-20 pt-6 text-ink">
+      <StudentRoleWarning />
       <DirectorySearchHeader
         title={PAGE.title}
         backHref={ROUTES.home}
         action={ROUTES.tutors}
         searchLabel="Search tutors"
         placeholder="Search tutors by name, subject, or exam..."
-        query={search.query}
-        hiddenFields={search.subject ? { subject: search.subject } : undefined}
+        query={query}
+        hiddenFields={subject ? { subject } : undefined}
       />
 
       <div className="mt-6 flex items-center justify-between gap-4">
         <p className="text-[1.375rem] font-medium text-ink">
-          {tutors.length} {tutors.length === 1 ? "tutor" : "tutors"} found
+          {isLoading
+            ? "Searching tutors…"
+            : `${pagination.totalCount} ${pagination.totalCount === 1 ? "tutor" : "tutors"} found`}
         </p>
         <label className="hidden items-center gap-2 rounded-control border border-border bg-surface px-4 py-2 text-sm text-body sm:flex">
           <span className="text-muted">Sort by:</span>
           <select defaultValue="Recommended" className="bg-transparent font-bold text-ink focus:outline-none">
-            {
-              ["Recommended", "Top Rated", "Less Rated"].map((item, index) => (
-                <option key={index} value={item}>{item}</option>
-              ))
-            }
+            {["Recommended", "Top Rated", "Less Rated"].map((item, index) => (
+              <option key={index} value={item}>
+                {item}
+              </option>
+            ))}
           </select>
         </label>
       </div>
 
       <TutorSubjectFilter
-        facets={subjectFacets(TUTORS, search.query)}
+        facets={subjectFacets(TUTORS, query)}
         total={matchedQuery.length}
-        query={search.query}
-        subject={search.subject}
+        query={query}
+        subject={subject}
       />
 
       {tutors.length > 0 ? (
@@ -93,25 +125,12 @@ export default async function Page({ searchParams }: PageProps) {
 
             {/* Price */}
             <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm text-gray-500">
-                Price/Hour
-              </legend>
+              <legend className="text-sm text-gray-500">Price/Hour</legend>
 
               <div className="grid gap-3 text-sm text-body">
-                {[
-                  "Under $20",
-                  "$20 - $40",
-                  "$40 - $60",
-                  "$60+",
-                ].map((label) => (
-                  <label
-                    key={label}
-                    className="flex cursor-pointer items-center gap-3"
-                  >
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-brand-500"
-                    />
+                {["Under $20", "$20 - $40", "$40 - $60", "$60+"].map((label) => (
+                  <label key={label} className="flex cursor-pointer items-center gap-3">
+                    <input type="checkbox" className="size-4 accent-brand-500" />
                     {label}
                   </label>
                 ))}
@@ -120,20 +139,12 @@ export default async function Page({ searchParams }: PageProps) {
 
             {/* Lesson Format */}
             <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm text-gray-500">
-                Mode
-              </legend>
+              <legend className="text-sm text-gray-500">Mode</legend>
 
               <div className="grid gap-3 text-sm text-body">
                 {["Online", "In-person", "Both"].map((label) => (
-                  <label
-                    key={label}
-                    className="flex cursor-pointer items-center gap-3"
-                  >
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-brand-500"
-                    />
+                  <label key={label} className="flex cursor-pointer items-center gap-3">
+                    <input type="checkbox" className="size-4 accent-brand-500" />
                     {label}
                   </label>
                 ))}
@@ -142,24 +153,12 @@ export default async function Page({ searchParams }: PageProps) {
 
             {/* Availability */}
             <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm text-gray-500">
-                Availability
-              </legend>
+              <legend className="text-sm text-gray-500">Availability</legend>
 
               <div className="grid gap-3 text-sm text-body">
-                {[
-                  "Available today",
-                  "This week",
-                  "Flexible",
-                ].map((label) => (
-                  <label
-                    key={label}
-                    className="flex cursor-pointer items-center gap-3"
-                  >
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-brand-500"
-                    />
+                {["Available today", "This week", "Flexible"].map((label) => (
+                  <label key={label} className="flex cursor-pointer items-center gap-3">
+                    <input type="checkbox" className="size-4 accent-brand-500" />
                     {label}
                   </label>
                 ))}
@@ -168,20 +167,12 @@ export default async function Page({ searchParams }: PageProps) {
 
             {/* Experience */}
             <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm text-gray-500">
-                Experience
-              </legend>
+              <legend className="text-sm text-gray-500">Experience</legend>
 
               <div className="grid gap-3 text-sm text-body">
                 {["1-3 years", "3-5 years", "5+ years"].map((label) => (
-                  <label
-                    key={label}
-                    className="flex cursor-pointer items-center gap-3"
-                  >
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-brand-500"
-                    />
+                  <label key={label} className="flex cursor-pointer items-center gap-3">
+                    <input type="checkbox" className="size-4 accent-brand-500" />
                     {label}
                   </label>
                 ))}
@@ -190,24 +181,12 @@ export default async function Page({ searchParams }: PageProps) {
 
             {/* Rating */}
             <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm text-gray-500">
-                Rating
-              </legend>
+              <legend className="text-sm text-gray-500">Rating</legend>
 
               <div className="grid gap-3 text-sm text-body">
-                {[
-                  "4.5 & above",
-                  "4.0 & above",
-                  "3.5 & above",
-                ].map((label) => (
-                  <label
-                    key={label}
-                    className="flex cursor-pointer items-center gap-3"
-                  >
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-brand-500"
-                    />
+                {["4.5 & above", "4.0 & above", "3.5 & above"].map((label) => (
+                  <label key={label} className="flex cursor-pointer items-center gap-3">
+                    <input type="checkbox" className="size-4 accent-brand-500" />
                     {label}
                   </label>
                 ))}
@@ -218,7 +197,6 @@ export default async function Page({ searchParams }: PageProps) {
             <fieldset className="mt-6 border-t border-border pt-5">
               <legend className="text-sm text-gray-500">Country</legend>
 
-              {/* Search */}
               <div className="relative mt-3">
                 <input
                   type="text"
@@ -227,7 +205,6 @@ export default async function Page({ searchParams }: PageProps) {
                 />
               </div>
 
-              {/* Countries */}
               <div className="mt-3 grid max-h-48 gap-3 overflow-y-auto text-sm text-body">
                 {[
                   "United States",
@@ -241,23 +218,14 @@ export default async function Page({ searchParams }: PageProps) {
                   "Pakistan",
                   "United Arab Emirates",
                 ].map((country) => (
-                  <label
-                    key={country}
-                    className="flex cursor-pointer items-center gap-3"
-                  >
-                    <input
-                      type="checkbox"
-                      value={country}
-                      className="size-4 accent-brand-500"
-                    />
-
+                  <label key={country} className="flex cursor-pointer items-center gap-3">
+                    <input type="checkbox" value={country} className="size-4 accent-brand-500" />
                     <span>{country}</span>
                   </label>
                 ))}
               </div>
             </fieldset>
 
-            {/* Clear Filters */}
             <Link
               href={ROUTES.tutors}
               className="mt-8 block text-center text-sm font-bold text-brand-500 hover:text-brand-600"
@@ -266,14 +234,14 @@ export default async function Page({ searchParams }: PageProps) {
             </Link>
           </aside>
           <ul className="grid gap-4">
-            {tutors.map((tutor) => (
-              <TutorResultCard key={tutor.slug} tutor={tutor} />
+            {tutors.map((tutor, index) => (
+              <TutorResultCard key={`${tutor.name}-${index}`} tutor={tutor} />
             ))}
 
-            <PaginationComp total={100} />
+            <PaginationComp total={pagination.totalCount} />
           </ul>
         </div>
-      ) : (
+      ) : isLoading ? null : (
         <div className="mt-8 rounded-card border border-border bg-surface px-6 py-14 text-center shadow-card">
           <h2 className="text-lg font-semibold text-ink">No tutors match that search</h2>
           <p className="mx-auto mt-2 max-w-md text-[0.9375rem] text-muted">
