@@ -41,7 +41,7 @@ export function normalizeTutorListItem(row: TutorListItem): Tutor {
   return {
     slug: slugFromName(row.name),
     name: row.name.trim() || "Tutor",
-    avatar: resolveUploadUrl(row.profileImage, "/images/home/avatar-tutor.jpg"),
+    profileImage: resolveUploadUrl(row.profileImage, "/images/home/avatar-tutor.jpg"),
     subjects: subjectLine(row.subjects),
     rating: asNumber(row.ratingAvg),
     reviewCount: asNumber(row.reviewCount),

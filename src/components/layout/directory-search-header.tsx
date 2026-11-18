@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeftIcon } from "@/components/icons";
@@ -39,10 +39,13 @@ export function DirectorySearchHeader({
 }: DirectorySearchHeaderProps): ReactNode {
   const router = useRouter();
   const [value, setValue] = useState(query ?? "");
+  const [committedQuery, setCommittedQuery] = useState(query);
 
-  useEffect(() => {
+  // Keep the input in sync when the URL `q` changes (chips, back, clear).
+  if (query !== committedQuery) {
+    setCommittedQuery(query);
     setValue(query ?? "");
-  }, [query]);
+  }
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

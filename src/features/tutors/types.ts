@@ -67,7 +67,7 @@ export interface Tutor {
   /** Portrait in `public/`. Square, at least 96px so the circle stays sharp. */
   profileImage: string;
   /** Headline subjects, set beside the rating - e.g. "Mathematics, SAT". */
-  subjects: [{id: number, name: string, code: string}];
+  subjects: string;
   /** Average rating out of 5, one decimal. */
   rating: number;
   reviewCount: number;

@@ -33,7 +33,7 @@ export const TUTORS: readonly Tutor[] = [
   {
     slug: "sarah-williams",
     name: "Sarah Williams",
-    avatar: "/images/home/avatar-tutor.jpg",
+    profileImage: "/images/home/avatar-tutor.jpg",
     subjects: "Mathematics, SAT",
     rating: 4.9,
     reviewCount: 127,
@@ -77,7 +77,7 @@ export const TUTORS: readonly Tutor[] = [
     /* Both extra profiles reuse the two portraits shipped in `public/` - the
        real app will serve each tutor their own upload. */
     name: "David Okafor",
-    avatar: "/images/home/avatar-student.jpg",
+    profileImage: "/images/home/avatar-student.jpg",
     subjects: "Physics, Chemistry",
     rating: 4.8,
     reviewCount: 86,
@@ -119,7 +119,7 @@ export const TUTORS: readonly Tutor[] = [
   {
     slug: "lin-chen",
     name: "Lin Chen",
-    avatar: "/images/home/avatar-student.jpg",
+    profileImage: "/images/home/avatar-student.jpg",
     subjects: "IELTS, English",
     rating: 5,
     reviewCount: 64,

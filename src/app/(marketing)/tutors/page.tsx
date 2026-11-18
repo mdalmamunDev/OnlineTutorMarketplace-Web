@@ -53,15 +53,28 @@ export default function Page() {
   const [subjectFacets, setSubjectFacets] = useState<TutorSubjectFacet[]>([]);
   const [allCount, setAllCount] = useState(0);
   const [pagination, setPagination] = useState({ page, limit, totalCount: 0 });
-  const [isLoading, setIsLoading] = useState(true);
+  /** Marks which URL/filter snapshot the list currently reflects. */
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
 
   const filterRecord = tutorListFiltersToRecord(filters);
   const filtersActive = hasTutorListFilters(filters);
 
+  const fetchKey = [
+    query ?? "",
+    subjectId ?? "",
+    page,
+    limit,
+    sortBy,
+    filters.mode ?? "",
+    filters.experience ?? "",
+    filters.minPrice ?? "",
+    filters.maxPrice ?? "",
+    filters.minRating ?? "",
+  ].join("|");
+  const isLoading = loadedKey !== fetchKey;
+
   useEffect(() => {
     let cancelled = false;
-
-    setIsLoading(true);
 
     void (async () => {
       const subjectsResult = await fetchTutorSubjects();
@@ -104,13 +117,14 @@ export default function Page() {
         if (!subjectId) setAllCount(0);
       }
 
-      setIsLoading(false);
+      setLoadedKey(fetchKey);
     })();
 
     return () => {
       cancelled = true;
     };
   }, [
+    fetchKey,
     query,
     page,
     limit,

@@ -119,7 +119,13 @@ export function SearchableMultiSelect({
     if (!open) {
       return;
     }
-    void loadPage(1, debouncedQuery, false);
+
+    // Defer the fetch so loading setState is not synchronous in this effect.
+    const timer = window.setTimeout(() => {
+      void loadPage(1, debouncedQuery, false);
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [open, debouncedQuery, loadPage]);
 
   useEffect(() => {

@@ -42,7 +42,7 @@ export function TutorSummaryCard({ tutor }: TutorSummaryCardProps): ReactNode {
     <section className="rounded-feature border border-border bg-surface p-7 shadow-card">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
         <Image
-          src={tutor.avatar}
+          src={tutor.profileImage}
           alt=""
           width={96}
           height={96}
