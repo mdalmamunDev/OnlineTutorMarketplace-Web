@@ -57,7 +57,9 @@ export function TutorSummaryCard({ tutor }: TutorSummaryCardProps): ReactNode {
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem] leading-5 text-muted">
             <FaStar aria-hidden="true" className="size-3.5 shrink-0 text-amber-500" />
             <span>
-              {tutor.rating} &bull; {tutor.reviewCount} reviews &bull; {tutor.subjects}
+              {tutor.rating} &bull; {tutor.reviewCount} reviews
+              {tutor.subjects ? <> &bull; {tutor.subjects}</> : null}
+              {tutor.exams ? <> &bull; {tutor.exams}</> : null}
             </span>
           </p>
 

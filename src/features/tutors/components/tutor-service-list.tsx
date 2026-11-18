@@ -14,22 +14,31 @@ interface TutorServiceListProps {
  * `aria-disabled` control instead of a button that silently does nothing. Swap
  * it for `Button`/`Link` once bookings exist.
  */
+function durationLabel(hours: number): string {
+  if (!Number.isFinite(hours) || hours <= 0) return "";
+  return hours === 1 ? "1 hr" : `${hours} hrs`;
+}
+
 export function TutorServiceList({ services }: TutorServiceListProps): ReactNode {
   return (
     <section className="rounded-feature border border-border bg-surface p-6 shadow-card">
       <h2 className="text-base leading-5 font-bold text-ink">Services</h2>
 
       <ul className="mt-4 divide-y divide-border border-t border-border">
-        {services.map((service) => (
+        {services.map((service) => {
+          const duration = durationLabel(service.durationHours);
+          const meta = [service.summary, duration, service.mode].filter(Boolean).join(" • ");
+
+          return (
           <li
-            key={service.title}
+            key={service.id ?? service.title}
             className="flex flex-col gap-4 pt-4 pb-8 last:pb-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8"
           >
             <div className="min-w-0">
               <h3 className="text-base leading-6 font-bold text-ink">{service.title}</h3>
-              <p className="mt-3 text-[0.9375rem] leading-5 text-muted">
-                {service.summary} &bull; {service.mode}
-              </p>
+              {meta ? (
+                <p className="mt-3 text-[0.9375rem] leading-5 text-muted">{meta}</p>
+              ) : null}
             </div>
 
             <div className="flex shrink-0 flex-col items-start gap-1.5 sm:items-end">
@@ -49,7 +58,8 @@ export function TutorServiceList({ services }: TutorServiceListProps): ReactNode
               </span>
             </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </section>
   );

@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { ArrowLeftIcon } from "@/components/icons";
 import { Container } from "@/components/layout";
 import { ROUTES } from "@/config";
@@ -11,52 +13,65 @@ import {
   TutorReviewList,
   TutorServiceList,
   TutorSummaryCard,
+  type Tutor,
 } from "@/features/tutors";
 
 /**
  * Route: /tutors/[id] — public tutor profile by tutor user id.
  * Backed by `GET /api/v1/tutors/:id` (+ reviews).
  */
-interface PageProps {
-  params: Promise<{ id: string }>;
-}
-
-function parseTutorUserId(raw: string): number | null {
-  const id = Number(raw);
+function parseTutorUserId(raw: string | string[] | undefined): number | null {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (!value) return null;
+  const id = Number(value);
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { id: rawId } = await params;
-  const tutorUserId = parseTutorUserId(rawId);
-  if (!tutorUserId) {
-    return { title: "Tutor details" };
-  }
+export default function Page() {
+  const params = useParams<{ id: string }>();
+  const tutorUserId = parseTutorUserId(params.id);
 
-  const result = await fetchTutorById(tutorUserId);
-  if (!result.ok) {
-    return { title: "Tutor details" };
-  }
+  const [tutor, setTutor] = useState<Tutor | null>(null);
+  const [status, setStatus] = useState<"loading" | "ready" | "missing">(
+    tutorUserId ? "loading" : "missing",
+  );
 
-  return {
-    title: `${result.data.name}${result.data.subjects ? ` - ${result.data.subjects}` : ""}`,
-  };
-}
+  useEffect(() => {
+    if (!tutorUserId) {
+      setStatus("missing");
+      setTutor(null);
+      return;
+    }
 
-export default async function Page({ params }: PageProps) {
-  const { id: rawId } = await params;
-  const tutorUserId = parseTutorUserId(rawId);
+    let cancelled = false;
+    setStatus("loading");
+    setTutor(null);
 
-  if (!tutorUserId) {
+    void (async () => {
+      const result = await fetchTutorById(tutorUserId);
+      if (cancelled) return;
+
+      if (!result.ok) {
+        setTutor(null);
+        setStatus("missing");
+        return;
+      }
+
+      setTutor(result.data);
+      setStatus("ready");
+      document.title = `${result.data.name}${
+        result.data.subjects ? ` - ${result.data.subjects}` : ""
+      }`;
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [tutorUserId]);
+
+  if (status === "missing") {
     notFound();
   }
-
-  const result = await fetchTutorById(tutorUserId);
-  if (!result.ok) {
-    notFound();
-  }
-
-  const tutor = result.data;
 
   return (
     <Container size="landing" className="flex flex-1 flex-col pb-16 lg:pb-24">
@@ -71,13 +86,17 @@ export default async function Page({ params }: PageProps) {
         <p className="text-xl text-ink">Tutor Details</p>
       </div>
 
-      <div className="mt-6 flex flex-col gap-y-7 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-10">
-        <TutorSummaryCard tutor={tutor} />
-        <TutorBookingCard tutor={tutor} className="lg:col-start-2 lg:row-span-4" />
-        <TutorAboutCard tutor={tutor} />
-        <TutorServiceList services={tutor.services} />
-        <TutorReviewList reviews={tutor.reviews} reviewCount={tutor.reviewCount} />
-      </div>
+      {status === "loading" || !tutor ? (
+        <p className="mt-6 text-[0.9375rem] text-muted">Loading tutor profile…</p>
+      ) : (
+        <div className="mt-6 flex flex-col gap-y-7 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-10">
+          <TutorSummaryCard tutor={tutor} />
+          <TutorBookingCard tutor={tutor} className="lg:col-start-2 lg:row-span-4" />
+          <TutorAboutCard tutor={tutor} />
+          <TutorServiceList services={tutor.services} />
+          <TutorReviewList reviews={tutor.reviews} reviewCount={tutor.reviewCount} />
+        </div>
+      )}
     </Container>
   );
 }

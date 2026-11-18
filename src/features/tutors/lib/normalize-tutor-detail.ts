@@ -34,9 +34,9 @@ function asNumber(value: string | number | null | undefined, fallback = 0): numb
   return fallback;
 }
 
-function subjectLine(subjects: unknown): string {
-  if (!Array.isArray(subjects)) return "";
-  return subjects
+function namedLine(rows: unknown): string {
+  if (!Array.isArray(rows)) return "";
+  return rows
     .map((row) => {
       if (typeof row !== "object" || row === null) return "";
       const name = (row as { name?: unknown }).name;
@@ -46,21 +46,41 @@ function subjectLine(subjects: unknown): string {
     .join(", ");
 }
 
+function formatClock(value: unknown): string {
+  if (typeof value !== "string") return "";
+  // Backend sends "HH:MM:SS" — show "HH:MM".
+  const match = value.trim().match(/^(\d{1,2}:\d{2})(?::\d{2})?$/);
+  return match?.[1] ?? value.trim();
+}
+
 function normalizeAvailability(slots: unknown): AvailabilityDay[] {
-  const available = new Set<string>();
+  const hoursByDay = new Map<string, string[]>();
+
   if (Array.isArray(slots)) {
     for (const slot of slots) {
       if (typeof slot !== "object" || slot === null) continue;
-      const weekday = (slot as { weekday?: unknown }).weekday;
-      if (typeof weekday === "string") available.add(weekday.toLowerCase());
+      const row = slot as Record<string, unknown>;
+      const weekday = typeof row.weekday === "string" ? row.weekday.toLowerCase() : "";
+      if (!weekday) continue;
+
+      const start = formatClock(row.startTime);
+      const end = formatClock(row.endTime);
+      const label = start && end ? `${start}–${end}` : "";
+      const existing = hoursByDay.get(weekday) ?? [];
+      if (label && !existing.includes(label)) existing.push(label);
+      hoursByDay.set(weekday, existing);
     }
   }
 
-  return WEEKDAYS.map((day) => ({
-    short: day.short,
-    name: day.name,
-    available: available.has(day.key),
-  }));
+  return WEEKDAYS.map((day) => {
+    const hours = hoursByDay.get(day.key) ?? [];
+    return {
+      short: day.short,
+      name: day.name,
+      available: hoursByDay.has(day.key),
+      hours: hours.join(", "),
+    };
+  });
 }
 
 function normalizeServices(services: unknown): TutorService[] {
@@ -73,10 +93,13 @@ function normalizeServices(services: unknown): TutorService[] {
       const title = typeof service.title === "string" ? service.title.trim() : "";
       if (!title) return null;
       const mode = typeof service.mode === "string" ? service.mode : "";
+      const id = asNumber(service.id as string | number | null, NaN);
       return {
+        ...(Number.isFinite(id) ? { id } : {}),
         title,
         summary: typeof service.description === "string" ? service.description.trim() : "",
         mode: MODE_LABELS[mode] ?? mode,
+        durationHours: asNumber(service.durationHours as string | number | null),
         pricePerHour: asNumber(service.pricePerHour as string | number | null),
       } satisfies TutorService;
     })
@@ -121,6 +144,7 @@ export function normalizeTutorDetail(raw: unknown, reviews: unknown = []): Tutor
 
   const mode = typeof row.mode === "string" ? row.mode : "both";
   const experience = typeof row.experience === "string" ? row.experience : "";
+  const introVideoRaw = typeof row.introVideo === "string" ? row.introVideo.trim() : "";
 
   return {
     userId,
@@ -129,7 +153,9 @@ export function normalizeTutorDetail(raw: unknown, reviews: unknown = []): Tutor
       typeof user?.profileImage === "string" ? user.profileImage : null,
       "/images/home/avatar-tutor.jpg",
     ),
-    subjects: subjectLine(row.subjects),
+    introVideo: introVideoRaw ? resolveUploadUrl(introVideoRaw) : null,
+    subjects: namedLine(row.subjects),
+    exams: namedLine(row.exams),
     rating: asNumber(user?.ratingAvg as string | number | null),
     reviewCount: asNumber(user?.reviewCount as string | number | null),
     verified: user?.verificationStatus === "verified",

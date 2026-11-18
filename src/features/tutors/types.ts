@@ -37,10 +37,14 @@ export type TutorSubjectFacet = {
 
 /** One bookable lesson, as listed under "Services" on a tutor profile. */
 export interface TutorService {
+  /** Backend service id when present (stable list key). */
+  id?: number;
   title: string;
   summary: string;
   /** Where the lesson happens, shown after the summary - e.g. "Online". */
   mode: string;
+  /** Session length from Backend `durationHours`. */
+  durationHours: number;
   /** Hourly price in whole US dollars. */
   pricePerHour: number;
 }
@@ -60,6 +64,8 @@ export interface AvailabilityDay {
   /** Full day name, used by screen readers and the hover tooltip. */
   name: string;
   available: boolean;
+  /** Slot hours for the day, e.g. "09:00–17:00" (empty when unavailable). */
+  hours: string;
 }
 
 /** A public tutor profile, rendered by `/tutors/[id]`. */
@@ -69,8 +75,12 @@ export interface Tutor {
   name: string;
   /** Absolute or local portrait URL. */
   profileImage: string;
+  /** Absolute intro video URL when the tutor uploaded one. */
+  introVideo: string | null;
   /** Headline subjects, set beside the rating - e.g. "Mathematics, SAT". */
   subjects: string;
+  /** Headline exams, set beside subjects - e.g. "GCSE, IELTS". */
+  exams: string;
   /** Average rating out of 5, one decimal. */
   rating: number;
   reviewCount: number;

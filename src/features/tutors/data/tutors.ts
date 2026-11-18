@@ -20,11 +20,15 @@ type DayName = (typeof DAY_NAMES)[number];
 
 /** Builds the seven-tile availability strip, in the order the mockup draws it. */
 function availability(availableDays: readonly DayName[]): AvailabilityDay[] {
-  return DAY_NAMES.map((name) => ({
-    short: name.charAt(0),
-    name,
-    available: availableDays.includes(name),
-  }));
+  return DAY_NAMES.map((name) => {
+    const open = availableDays.includes(name);
+    return {
+      short: name.charAt(0),
+      name,
+      available: open,
+      hours: open ? "09:00–17:00" : "",
+    };
+  });
 }
 
 export const TUTORS: readonly Tutor[] = [
@@ -32,7 +36,9 @@ export const TUTORS: readonly Tutor[] = [
     userId: 1,
     name: "Sarah Williams",
     profileImage: "/images/home/avatar-tutor.jpg",
+    introVideo: null,
     subjects: "Mathematics, SAT",
+    exams: "SAT",
     rating: 4.9,
     reviewCount: 127,
     verified: true,
@@ -48,12 +54,14 @@ export const TUTORS: readonly Tutor[] = [
         title: "SAT Math Preparation",
         summary: "1-on-1 focused prep covering all SAT Math topics with weekly practice tests.",
         mode: "Online",
+        durationHours: 1,
         pricePerHour: 30,
       },
       {
         title: "Calculus Fundamentals",
         summary: "Build a strong foundation in limits, derivatives, and integrals.",
         mode: "Online + In-person",
+        durationHours: 1,
         pricePerHour: 28,
       },
     ],
@@ -76,7 +84,9 @@ export const TUTORS: readonly Tutor[] = [
        real app will serve each tutor their own upload. */
     name: "David Okafor",
     profileImage: "/images/home/avatar-student.jpg",
+    introVideo: null,
     subjects: "Physics, Chemistry",
+    exams: "GCSE",
     rating: 4.8,
     reviewCount: 86,
     verified: true,
@@ -92,12 +102,14 @@ export const TUTORS: readonly Tutor[] = [
         title: "Physics Crash Course",
         summary: "Mechanics, electricity, and waves revisited against past-paper questions.",
         mode: "Online",
+        durationHours: 1,
         pricePerHour: 24,
       },
       {
         title: "Chemistry Fundamentals",
         summary: "Moles, stoichiometry, and organic basics with weekly problem sets.",
         mode: "Online",
+        durationHours: 1,
         pricePerHour: 26,
       },
     ],
@@ -118,7 +130,9 @@ export const TUTORS: readonly Tutor[] = [
     userId: 3,
     name: "Lin Chen",
     profileImage: "/images/home/avatar-student.jpg",
+    introVideo: null,
     subjects: "IELTS, English",
+    exams: "IELTS",
     rating: 5,
     reviewCount: 64,
     verified: true,
@@ -134,12 +148,14 @@ export const TUTORS: readonly Tutor[] = [
         title: "IELTS Speaking and Writing",
         summary: "Band-focused practice with recorded feedback and model answers.",
         mode: "Online",
+        durationHours: 1,
         pricePerHour: 32,
       },
       {
         title: "Academic English",
         summary: "Essay structure, referencing, and vocabulary for university study.",
         mode: "Online + In-person",
+        durationHours: 1,
         pricePerHour: 34,
       },
     ],

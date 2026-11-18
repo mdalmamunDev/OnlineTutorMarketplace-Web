@@ -49,22 +49,28 @@ export function TutorBookingCard({ tutor, className }: TutorBookingCardProps): R
       <p className="mt-5 text-sm leading-5 text-muted">Availability</p>
 
       <ul className="mt-4 flex items-center gap-1.5">
-        {tutor.availability.map((day) => (
-          <li key={day.name}>
-            <span
-              title={day.name}
-              className={cn(
-                "flex size-9 items-center justify-center rounded-tile text-[0.8125rem]",
-                day.available ? "bg-brand-500/15 text-brand-500" : "text-muted",
-              )}
-            >
-              <span aria-hidden="true">{day.short}</span>
-              <span className="sr-only">
-                {day.name}: {day.available ? "available" : "unavailable"}
+        {tutor.availability.map((day) => {
+          const label = day.available
+            ? day.hours
+              ? `${day.name}: ${day.hours}`
+              : `${day.name}: available`
+            : `${day.name}: unavailable`;
+
+          return (
+            <li key={day.name}>
+              <span
+                title={label}
+                className={cn(
+                  "flex size-9 items-center justify-center rounded-tile text-[0.8125rem]",
+                  day.available ? "bg-brand-500/15 text-brand-500" : "text-muted",
+                )}
+              >
+                <span aria-hidden="true">{day.short}</span>
+                <span className="sr-only">{label}</span>
               </span>
-            </span>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </aside>
   );
