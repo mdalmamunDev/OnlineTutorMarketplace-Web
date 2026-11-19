@@ -8,13 +8,14 @@ import createWebStorage from "redux-persist/lib/storage/createWebStorage";
  */
 function createNoopStorage() {
   return {
-    getItem(_key: string): Promise<null> {
+    getItem(): Promise<null> {
       return Promise.resolve(null);
     },
     setItem(_key: string, value: string): Promise<string> {
+      void _key;
       return Promise.resolve(value);
     },
-    removeItem(_key: string): Promise<void> {
+    removeItem(): Promise<void> {
       return Promise.resolve();
     },
   };

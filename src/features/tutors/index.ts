@@ -10,7 +10,6 @@ export { TutorFiltersSidebar } from "./components/tutor-filters-sidebar";
 export { TutorResultCard } from "./components/tutor-result-card";
 export { TutorReviewList } from "./components/tutor-review-list";
 export { TutorServiceList } from "./components/tutor-service-list";
-export { TutorSubjectFilter } from "./components/tutor-subject-filter";
 export { TutorSummaryCard } from "./components/tutor-summary-card";
 export { getTutor, getTutorSlugs, TUTORS } from "./data/tutors";
 export {

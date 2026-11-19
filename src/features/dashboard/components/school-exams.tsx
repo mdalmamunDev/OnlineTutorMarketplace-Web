@@ -14,7 +14,7 @@ import { SCHOOL_PROGRAMS, type SchoolProgram } from "../data/school-programs";
  * exists, matching how tutor services behave today.
  */
 export function SchoolExams(): ReactNode {
-  const [programs, setPrograms] = useState<readonly SchoolProgram[]>(SCHOOL_PROGRAMS);
+  const [programs] = useState<readonly SchoolProgram[]>(SCHOOL_PROGRAMS);
 
   const [openModal, setOpenModal] = useState(false);
   function handleAdd(): void {

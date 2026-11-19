@@ -46,9 +46,64 @@ function FilterOption({
 }
 
 /**
+ * Draft inputs for country/city. Remount via `key` when URL filters change
+ * instead of syncing with an effect.
+ */
+function LocationFilterForm({
+  country,
+  city,
+  onApply,
+}: {
+  country: string;
+  city: string;
+  onApply: (next: { country: string; city: string }) => void;
+}): ReactNode {
+  const [countryDraft, setCountryDraft] = useState(country);
+  const [cityDraft, setCityDraft] = useState(city);
+
+  const applyLocation = (event: FormEvent) => {
+    event.preventDefault();
+    onApply({
+      country: countryDraft.trim(),
+      city: cityDraft.trim(),
+    });
+  };
+
+  return (
+    <form onSubmit={applyLocation} className="mt-6 border-t border-border pt-5">
+      <fieldset>
+        <legend className="text-sm text-gray-500">Location</legend>
+        <div className="mt-3 grid gap-3">
+          <input
+            type="text"
+            value={countryDraft}
+            onChange={(event) => setCountryDraft(event.target.value)}
+            placeholder="Country"
+            className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-body outline-none placeholder:text-gray-400 focus:border-brand-500"
+          />
+          <input
+            type="text"
+            value={cityDraft}
+            onChange={(event) => setCityDraft(event.target.value)}
+            placeholder="City"
+            className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-body outline-none placeholder:text-gray-400 focus:border-brand-500"
+          />
+          <button
+            type="submit"
+            className="h-9 rounded-full border border-brand-500 text-sm font-semibold text-brand-600 hover:bg-brand-50"
+          >
+            Apply location
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  );
+}
+
+/**
  * URL-driven sidebar filters for `/schools` and `/test-centers`.
  * Schools: location + facilities (education-level chips live in the top row).
- * Test centers: location only (exam chips live in `ProviderExamFilter`).
+ * Test centers: location only (exam chips live in `DirectoryFacetFilter`).
  */
 export function ProviderFiltersSidebar({
   kind,
@@ -60,14 +115,7 @@ export function ProviderFiltersSidebar({
   const searchParams = useSearchParams();
   const hasFilters = hasOrgListFilters(filters);
 
-  const [countryDraft, setCountryDraft] = useState(filters.country ?? "");
-  const [cityDraft, setCityDraft] = useState(filters.city ?? "");
   const [facilities, setFacilities] = useState<OrgFilterOption[]>([]);
-
-  useEffect(() => {
-    setCountryDraft(filters.country ?? "");
-    setCityDraft(filters.city ?? "");
-  }, [filters.country, filters.city]);
 
   useEffect(() => {
     if (kind !== "school") return;
@@ -96,15 +144,6 @@ export function ProviderFiltersSidebar({
     return qs ? `${directoryHref}?${qs}` : directoryHref;
   })();
 
-  const applyLocation = (event: FormEvent) => {
-    event.preventDefault();
-    pushFilters({
-      ...filters,
-      country: countryDraft.trim() || undefined,
-      city: cityDraft.trim() || undefined,
-    });
-  };
-
   const toggleFacility = (value: number) => {
     pushFilters({
       ...filters,
@@ -112,37 +151,25 @@ export function ProviderFiltersSidebar({
     });
   };
 
+  const country = filters.country ?? "";
+  const city = filters.city ?? "";
+
   return (
     <aside className="rounded-card border border-border bg-surface p-5 shadow-card">
       <h2 className="text-lg font-bold text-ink">Filter by</h2>
 
-      <form onSubmit={applyLocation} className="mt-6 border-t border-border pt-5">
-        <fieldset>
-          <legend className="text-sm text-gray-500">Location</legend>
-          <div className="mt-3 grid gap-3">
-            <input
-              type="text"
-              value={countryDraft}
-              onChange={(event) => setCountryDraft(event.target.value)}
-              placeholder="Country"
-              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-body outline-none placeholder:text-gray-400 focus:border-brand-500"
-            />
-            <input
-              type="text"
-              value={cityDraft}
-              onChange={(event) => setCityDraft(event.target.value)}
-              placeholder="City"
-              className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-body outline-none placeholder:text-gray-400 focus:border-brand-500"
-            />
-            <button
-              type="submit"
-              className="h-9 rounded-full border border-brand-500 text-sm font-semibold text-brand-600 hover:bg-brand-50"
-            >
-              Apply location
-            </button>
-          </div>
-        </fieldset>
-      </form>
+      <LocationFilterForm
+        key={`${country}|${city}`}
+        country={country}
+        city={city}
+        onApply={({ country: nextCountry, city: nextCity }) => {
+          pushFilters({
+            ...filters,
+            country: nextCountry || undefined,
+            city: nextCity || undefined,
+          });
+        }}
+      />
 
       {kind === "school" && facilities.length > 0 ? (
         <fieldset className="mt-6 border-t border-border pt-5">

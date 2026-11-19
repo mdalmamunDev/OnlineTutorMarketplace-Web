@@ -6,10 +6,8 @@ import { Button, describedBy, FormField, TextInput } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import {
   AVAILABLE_DAY_OPTIONS,
-  EXAM_OPTIONS,
   FACILITY_OPTIONS,
   ORGANIZATION_TYPE_OPTIONS,
-  PROGRAM_OPTIONS,
   organizationProfileDraftFrom,
   type SchoolOrganizationProfileData,
   type SchoolOrganizationProfileDraft,

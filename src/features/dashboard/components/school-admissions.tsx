@@ -19,7 +19,7 @@ import { Filters } from "./filters";
  * while "Responded" explains where to find the older, answered threads.
  */
 export function SchoolAdmissions(): ReactNode {
-  const [activeFilter, setActiveFilter] = useState<SchoolAdmissionFilter>("new");
+  const [activeFilter] = useState<SchoolAdmissionFilter>("new");
   const inquiries =
     activeFilter === "responded"
       ? []

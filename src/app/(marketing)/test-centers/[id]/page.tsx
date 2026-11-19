@@ -24,20 +24,24 @@ export default function Page() {
   const organizationUserId = parseOrganizationUserId(params.id);
 
   const [provider, setProvider] = useState<ProviderProfile | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "missing">(
-    organizationUserId ? "loading" : "missing",
-  );
+  /** Org id the current `provider` state belongs to. */
+  const [loadedId, setLoadedId] = useState<number | null>(null);
+  /** Org id that failed to load (404 / wrong type / error). */
+  const [failedId, setFailedId] = useState<number | null>(null);
+
+  const isLoading =
+    organizationUserId !== null &&
+    loadedId !== organizationUserId &&
+    failedId !== organizationUserId;
+  const isMissing =
+    organizationUserId === null || failedId === organizationUserId;
 
   useEffect(() => {
-    if (!organizationUserId) {
-      setStatus("missing");
-      setProvider(null);
+    if (organizationUserId === null) {
       return;
     }
 
     let cancelled = false;
-    setStatus("loading");
-    setProvider(null);
 
     void (async () => {
       const result = await fetchOrganizationById(organizationUserId, "test-center");
@@ -45,12 +49,14 @@ export default function Page() {
 
       if (!result.ok || result.data.organizationType === "school") {
         setProvider(null);
-        setStatus("missing");
+        setLoadedId(null);
+        setFailedId(organizationUserId);
         return;
       }
 
       setProvider(result.data);
-      setStatus("ready");
+      setLoadedId(organizationUserId);
+      setFailedId(null);
       document.title = result.data.name;
     })();
 
@@ -59,11 +65,11 @@ export default function Page() {
     };
   }, [organizationUserId]);
 
-  if (status === "missing") {
+  if (isMissing) {
     notFound();
   }
 
-  if (status === "loading" || !provider) {
+  if (isLoading || !provider) {
     return (
       <p className="mx-auto mt-10 max-w-5xl px-4 text-[0.9375rem] text-muted">
         Loading test center profile…

@@ -1,4 +1,3 @@
-import type { ComponentType, SVGProps } from "react";
 import { IconType } from "react-icons";
 
 /** A headline number in the marketplace stats strip. */

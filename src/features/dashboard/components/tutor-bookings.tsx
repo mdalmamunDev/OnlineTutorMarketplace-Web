@@ -19,8 +19,7 @@ const STATUS_STYLES = {
 } as const;
 
 export function TutorBookings(): ReactNode {
-  const [activeFilter, setActiveFilter] =
-    useState<TutorBookingFilter>("all");
+  const [activeFilter] = useState<TutorBookingFilter>("all");
 
   const bookings =
     activeFilter === "all"

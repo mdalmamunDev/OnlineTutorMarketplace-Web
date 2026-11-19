@@ -6,8 +6,6 @@
  * folders - so the structure inside this feature stays free to change.
  */
 export { ProviderDetails } from "./components/provider-details";
-export { ProviderEducationLevelFilter } from "./components/provider-education-level-filter";
-export { ProviderExamFilter } from "./components/provider-exam-filter";
 export { ProviderFiltersSidebar } from "./components/provider-filters-sidebar";
 export { ProviderResultCard } from "./components/provider-result-card";
 export { getProvider, getProviders, getProviderSlugs, PROVIDERS } from "./data/providers";
@@ -30,8 +28,6 @@ export {
   orgApiTypeForKind,
   parseOrgSortBy,
 } from "./services/organizations.service";
-export type { EducationLevelFacet } from "./components/provider-education-level-filter";
-export type { ExamFacet } from "./components/provider-exam-filter";
 export type { ProviderSearch } from "./lib/search";
 export type { OrgListFilters } from "./lib/filters";
 export type {

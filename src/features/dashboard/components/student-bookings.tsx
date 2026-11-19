@@ -23,7 +23,7 @@ const STATUS_STYLES: Record<StudentBookingTone, string> = {
 
 /** Student booking history implemented from the supplied design. */
 export function StudentBookings(): ReactNode {
-  const [activeFilter, setActiveFilter] = useState<StudentBookingFilter>("upcoming");
+  const [activeFilter] = useState<StudentBookingFilter>("upcoming");
   const bookings = STUDENT_BOOKINGS[activeFilter];
 
   return (

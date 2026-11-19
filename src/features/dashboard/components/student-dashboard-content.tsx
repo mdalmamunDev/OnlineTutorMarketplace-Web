@@ -1,15 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Button, buttonStyles } from "@/components/ui";
 import { ROUTES } from "@/config";
 import { FaRegUser } from "react-icons/fa";
 import { RiStarFill } from "react-icons/ri";
-
-const courses = [
-  { title: "Mathematics", detail: "Algebra & Functions", progress: 78, color: "bg-brand-500" },
-  { title: "English Language", detail: "Comprehension & writing", progress: 54, color: "bg-amber-500" },
-  { title: "Biology", detail: "Cell biology", progress: 32, color: "bg-success" },
-] as const;
 
 export function StudentDashboardContent() {
   return (

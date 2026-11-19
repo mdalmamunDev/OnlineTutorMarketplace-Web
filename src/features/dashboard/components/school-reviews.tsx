@@ -1,14 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { FiStar } from "react-icons/fi";
-import { ROUTES } from "@/config";
 import { cn } from "@/lib/utils";
-import {
-  GIVEN_STUDENT_REVIEWS,
-  PENDING_STUDENT_REVIEWS,
-  type GivenStudentReview,
-  type PendingStudentReview,
-} from "../data/student-reviews";
 
 const MAX_RATING = 5;
 
@@ -79,27 +71,4 @@ function StarRating({ rating }: StarRatingProps): ReactNode {
       })}
     </span>
   );
-}
-
-interface QuotePart {
-  text: string;
-  highlighted: boolean;
-}
-
-/** Splits a quote around the highlighted phrase so it can be emphasised. */
-function splitHighlight(review: GivenStudentReview): QuotePart[] {
-  if (!review.highlight) {
-    return [{ text: review.quote, highlighted: false }];
-  }
-
-  const index = review.quote.indexOf(review.highlight);
-  if (index === -1) {
-    return [{ text: review.quote, highlighted: false }];
-  }
-
-  return [
-    { text: review.quote.slice(0, index), highlighted: false },
-    { text: review.highlight, highlighted: true },
-    { text: review.quote.slice(index + review.highlight.length), highlighted: false },
-  ].filter((part) => part.text.length > 0);
 }

@@ -1,9 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Container, DirectorySearchHeader } from "@/components/layout";
+import {
+  Container,
+  DirectoryEmptyState,
+  DirectoryFacetFilter,
+  DirectoryResultsToolbar,
+  DirectorySearchHeader,
+} from "@/components/layout";
 import { PaginationComp } from "@/components/PaginationComp";
 import { ROUTES } from "@/config";
 import {
@@ -15,12 +20,15 @@ import {
   orgListFiltersToRecord,
   parseOrgListFilters,
   parseOrgSortBy,
-  ProviderExamFilter,
   ProviderFiltersSidebar,
   ProviderResultCard,
   type OrgCenterExamFacet,
   type ProviderProfile,
 } from "@/features/providers";
+import {
+  parsePositiveIntParam,
+  pushSortParam,
+} from "@/lib/url/directory-params";
 
 const PAGE = {
   title: "Find a Test Center",
@@ -36,12 +44,7 @@ export default function Page() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const query = searchParams.get("q")?.trim() || undefined;
-  const examParam = searchParams.get("examId")?.trim() || undefined;
-  const examId = (() => {
-    if (!examParam) return undefined;
-    const parsed = Number(examParam);
-    return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
-  })();
+  const examId = parsePositiveIntParam(searchParams, "examId");
   const sortBy = parseOrgSortBy(searchParams.get("sortBy"));
   const filters = useMemo(() => parseOrgListFilters(searchParams), [searchParams]);
   const page = Number(searchParams.get("page") ?? 1) || 1;
@@ -116,16 +119,6 @@ export default function Page() {
     };
   }, [fetchKey, query, page, limit, sortBy, filters.country, filters.city, examId]);
 
-  const onSortChange = (nextSortBy: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    const parsed = parseOrgSortBy(nextSortBy);
-    if (parsed === "rating") params.delete("sortBy");
-    else params.set("sortBy", parsed);
-    params.delete("page");
-    const qs = params.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname);
-  };
-
   const filterFacets = examFacets.map((facet) => ({
     id: facet.id,
     label: facet.name,
@@ -149,7 +142,7 @@ export default function Page() {
   const showSidebarLayout = centers.length > 0 || filtersActive;
 
   return (
-    <Container size="landing" className="flex flex-1 flex-col pb-16 pt-5 text-ink">
+    <Container size="landing" className="pb-20 pt-6 text-ink">
       <DirectorySearchHeader
         title={PAGE.title}
         backHref={ROUTES.home}
@@ -160,35 +153,26 @@ export default function Page() {
         hiddenFields={searchHiddenFields}
       />
 
-      <div className="mt-6 flex items-center justify-between gap-4">
-        <p className="text-lg font-medium text-ink" role="status">
-          {isLoading
-            ? "Searching test centers…"
-            : `${pagination.totalCount} ${
-                pagination.totalCount === 1 ? "test center" : "test centers"
-              } found`}
-        </p>
-        <label className="hidden items-center gap-2 rounded-control border border-border bg-surface px-4 py-2 text-sm text-body sm:flex">
-          <span className="text-muted">Sort by:</span>
-          <select
-            value={sortBy}
-            onChange={(event) => onSortChange(event.target.value)}
-            className="bg-transparent font-bold text-ink focus:outline-none"
-          >
-            {ORG_SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+      <DirectoryResultsToolbar
+        isLoading={isLoading}
+        totalCount={pagination.totalCount}
+        entityLabel="test center"
+        entityLabelPlural="test centers"
+        sortBy={sortBy}
+        sortOptions={ORG_SORT_OPTIONS}
+        onSortChange={(next) =>
+          pushSortParam(router, pathname, searchParams, parseOrgSortBy(next))
+        }
+      />
 
-      <ProviderExamFilter
+      <DirectoryFacetFilter
+        pathname={ROUTES.testCenters}
+        ariaLabel="Filter test centers by exam"
         facets={filterFacets}
         total={allCount}
+        paramName="examId"
+        selectedId={examId}
         query={query}
-        examId={examId !== undefined ? String(examId) : undefined}
         sortBy={sortBy}
         extraQuery={filterRecord}
       />
@@ -209,33 +193,21 @@ export default function Page() {
               <PaginationComp total={pagination.totalCount} />
             </ul>
           ) : isLoading ? null : (
-            <div className="rounded-feature border border-border bg-surface px-6 py-14 text-center shadow-card">
-              <h2 className="text-lg font-bold text-ink">No test centers match that search</h2>
-              <p className="mt-2 text-[0.9375rem] text-muted">
-                Try another exam or clear the filters to see every center.
-              </p>
-              <Link
-                href={clearFiltersHref}
-                className="mt-6 inline-flex h-10 items-center rounded-full bg-brand-500 px-5 text-sm font-bold text-white"
-              >
-                Clear filters
-              </Link>
-            </div>
+            <DirectoryEmptyState
+              title="No test centers match that search"
+              description="Try another exam or clear the filters to see every center."
+              clearHref={clearFiltersHref}
+            />
           )}
         </div>
       ) : isLoading ? null : (
-        <div className="mt-8 rounded-feature border border-border bg-surface px-6 py-14 text-center shadow-card">
-          <h2 className="text-lg font-bold text-ink">No test centers match that search</h2>
-          <p className="mt-2 text-[0.9375rem] text-muted">
-            Try an exam such as SAT or IELTS, or clear the search to see every center.
-          </p>
-          <Link
-            href={ROUTES.testCenters}
-            className="mt-6 inline-flex h-10 items-center rounded-full bg-brand-500 px-5 text-sm font-bold text-white"
-          >
-            Clear search
-          </Link>
-        </div>
+        <DirectoryEmptyState
+          spaced
+          title="No test centers match that search"
+          description="Try an exam such as SAT or IELTS, or clear the search to see every center."
+          clearHref={ROUTES.testCenters}
+          clearLabel="Clear search"
+        />
       )}
     </Container>
   );

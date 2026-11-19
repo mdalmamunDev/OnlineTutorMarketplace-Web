@@ -1,23 +1,33 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-// `Link` types its `href` as `string | UrlObject`; Next 16 keeps that union
-// internal, so mirror it from the same source `next/link` uses.
 import type { UrlObject } from "url";
-import { ROUTES } from "@/config";
 import { cn } from "@/lib/utils";
-import type { SubjectFacet } from "../lib/search";
 
-interface TutorSubjectFilterProps {
-  /** Subject chips with their counts; the "All" chip is added by this row. */
-  facets: readonly SubjectFacet[];
-  /** Tutors matching the free-text query, i.e. the count behind "All". */
+export interface DirectoryFacet {
+  id: number;
+  label: string;
+  count: number;
+}
+
+export interface DirectoryFacetFilterProps {
+  /** Directory route used as chip link pathname. */
+  pathname: string;
+  /** Accessible label for the chip row. */
+  ariaLabel: string;
+  /** Facet chips with counts; the "All" chip is added by this row. */
+  facets: readonly DirectoryFacet[];
+  /** Count behind the "All" chip. */
   total: number;
-  /** Current query, carried across so picking a chip never drops it. */
+  /** URL query param name for the selected facet id. */
+  paramName: string;
+  /** Currently selected facet id from the URL, if any. */
+  selectedId?: number;
+  /** Current free-text query, preserved across chip links. */
   query?: string;
-  /** Currently selected subject id from `?subject=`, if any. */
-  subject?: string;
-  /** Current sort, carried across chip links. */
+  /** Current sort, preserved across chip links (omitted when default). */
   sortBy?: string;
+  /** Default sort value that should not appear in chip URLs. */
+  defaultSortBy?: string;
   /** Extra query params to preserve (sidebar filters). */
   extraQuery?: Readonly<Record<string, string>>;
 }
@@ -47,42 +57,43 @@ function FilterChip({ href, label, count, active }: FilterChipProps): ReactNode 
 }
 
 /**
- * The subject chip row below the search field.
- *
- * Chips are links, not buttons: each one is a `?subject=<id>` URL that the page
- * passes through to `GET /tutors?subjectId=`. That keeps every filtered view
- * shareable and lets the browser's back button step through filters.
+ * Shared URL-driven facet chip row for tutors / schools / test-centers.
  */
-export function TutorSubjectFilter({
+export function DirectoryFacetFilter({
+  pathname,
+  ariaLabel,
   facets,
   total,
+  paramName,
+  selectedId,
   query,
-  subject,
   sortBy,
+  defaultSortBy = "rating",
   extraQuery,
-}: TutorSubjectFilterProps): ReactNode {
-  const selectedId = subject ? Number(subject) : undefined;
+}: DirectoryFacetFilterProps): ReactNode {
   const queryPart = {
     ...(query ? { q: query } : {}),
-    ...(sortBy && sortBy !== "rating" ? { sortBy } : {}),
+    ...(sortBy && sortBy !== defaultSortBy ? { sortBy } : {}),
     ...extraQuery,
   };
 
+  const noneSelected = selectedId === undefined || Number.isNaN(selectedId);
+
   return (
-    <nav aria-label="Filter tutors by subject" className="mt-5 flex flex-wrap items-center gap-2">
+    <nav aria-label={ariaLabel} className="mt-5 flex flex-wrap items-center gap-2">
       <FilterChip
-        href={{ pathname: ROUTES.tutors, query: queryPart }}
+        href={{ pathname, query: queryPart }}
         label="All"
         count={total}
-        active={selectedId === undefined || Number.isNaN(selectedId)}
+        active={noneSelected}
       />
 
       {facets.map((facet) => (
         <FilterChip
           key={facet.id}
           href={{
-            pathname: ROUTES.tutors,
-            query: { ...queryPart, subject: String(facet.id) },
+            pathname,
+            query: { ...queryPart, [paramName]: String(facet.id) },
           }}
           label={facet.label}
           count={facet.count}
