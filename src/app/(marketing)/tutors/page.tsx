@@ -6,6 +6,8 @@ import {
   Container,
   DirectoryEmptyState,
   DirectoryFacetFilter,
+  DirectoryFacetSkeleton,
+  DirectoryResultsSkeleton,
   DirectoryResultsToolbar,
   DirectorySearchHeader,
 } from "@/components/layout";
@@ -79,46 +81,44 @@ export default function Page() {
     let cancelled = false;
 
     void (async () => {
-      const subjectsResult = await fetchTutorSubjects();
+      // Fetch in parallel and commit once — avoids chips painting before cards.
+      const [subjectsResult, tutorsResult] = await Promise.all([
+        fetchTutorSubjects(),
+        fetchTutors({
+          q: query,
+          subjectId,
+          page,
+          limit,
+          sortBy,
+          mode: filters.mode,
+          experience: filters.experience,
+          minPrice: filters.minPrice,
+          maxPrice: filters.maxPrice,
+          minRating: filters.minRating,
+        }),
+      ]);
       if (cancelled) return;
 
       const facets = subjectsResult.ok ? subjectsResult.data.subjects : [];
-      setSubjectFacets(facets);
-
+      let nextAllCount = 0;
       if (subjectsResult.ok && !query) {
-        setAllCount(subjectsResult.data.allTutorCount);
+        nextAllCount = subjectsResult.data.allTutorCount;
       }
 
-      const tutorsResult = await fetchTutors({
-        q: query,
-        subjectId,
-        page,
-        limit,
-        sortBy,
-        mode: filters.mode,
-        experience: filters.experience,
-        minPrice: filters.minPrice,
-        maxPrice: filters.maxPrice,
-        minRating: filters.minRating,
-      });
-
-      if (cancelled) return;
-
       if (tutorsResult.ok) {
-        setTutors(tutorsResult.data.data);
         const totalCount =
           tutorsResult.data.pagination?.totalCount ?? tutorsResult.data.data.length;
+        setTutors(tutorsResult.data.data);
         setPagination((prev) => ({ ...prev, totalCount }));
-
-        if (subjectId === undefined) {
-          setAllCount(totalCount);
-        }
+        if (subjectId === undefined) nextAllCount = totalCount;
       } else {
         setTutors([]);
         setPagination((prev) => ({ ...prev, totalCount: 0 }));
-        if (subjectId === undefined) setAllCount(0);
+        if (subjectId === undefined) nextAllCount = 0;
       }
 
+      setSubjectFacets(facets);
+      setAllCount(nextAllCount);
       setLoadedKey(fetchKey);
     })();
 
@@ -159,7 +159,7 @@ export default function Page() {
     return qs ? `${ROUTES.tutors}?${qs}` : ROUTES.tutors;
   })();
 
-  const showSidebarLayout = tutors.length > 0 || filtersActive;
+  const showSidebarLayout = tutors.length > 0 || filtersActive || isLoading;
 
   return (
     <Container size="landing" className="pb-20 pt-6 text-ink">
@@ -187,30 +187,36 @@ export default function Page() {
         }
       />
 
-      <DirectoryFacetFilter
-        pathname={ROUTES.tutors}
-        ariaLabel="Filter tutors by subject"
-        facets={filterFacets}
-        total={allCount}
-        paramName="subject"
-        selectedId={subjectId}
-        query={query}
-        sortBy={sortBy}
-        extraQuery={filterRecord}
-      />
+      {isLoading ? (
+        <DirectoryFacetSkeleton />
+      ) : (
+        <DirectoryFacetFilter
+          pathname={ROUTES.tutors}
+          ariaLabel="Filter tutors by subject"
+          facets={filterFacets}
+          total={allCount}
+          paramName="subject"
+          selectedId={subjectId}
+          query={query}
+          sortBy={sortBy}
+          extraQuery={filterRecord}
+        />
+      )}
 
       {showSidebarLayout ? (
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
           <TutorFiltersSidebar filters={filters} />
 
-          {tutors.length > 0 ? (
+          {isLoading ? (
+            <DirectoryResultsSkeleton count={limit} />
+          ) : tutors.length > 0 ? (
             <ul className="grid gap-4">
               {tutors.map((tutor) => (
                 <TutorResultCard key={tutor.userId} tutor={tutor} />
               ))}
               <PaginationComp total={pagination.totalCount} />
             </ul>
-          ) : isLoading ? null : (
+          ) : (
             <DirectoryEmptyState
               title="No tutors match that search"
               description="Try another subject or clear the filters to see every tutor on the marketplace."
@@ -218,7 +224,7 @@ export default function Page() {
             />
           )}
         </div>
-      ) : isLoading ? null : (
+      ) : (
         <DirectoryEmptyState
           spaced
           title="No tutors match that search"

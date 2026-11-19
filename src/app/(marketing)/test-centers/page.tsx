@@ -6,6 +6,8 @@ import {
   Container,
   DirectoryEmptyState,
   DirectoryFacetFilter,
+  DirectoryFacetSkeleton,
+  DirectoryResultsSkeleton,
   DirectoryResultsToolbar,
   DirectorySearchHeader,
 } from "@/components/layout";
@@ -21,7 +23,7 @@ import {
   parseOrgListFilters,
   parseOrgSortBy,
   ProviderFiltersSidebar,
-  ProviderResultCard,
+  TestCenterResultCard,
   type OrgCenterExamFacet,
   type ProviderProfile,
 } from "@/features/providers";
@@ -74,43 +76,42 @@ export default function Page() {
     let cancelled = false;
 
     void (async () => {
-      const examsResult = await fetchOrganizationExams();
+      // Fetch in parallel and commit once — avoids chips painting before cards.
+      const [examsResult, result] = await Promise.all([
+        fetchOrganizationExams(),
+        fetchOrganizations({
+          kind: "test-center",
+          q: query,
+          page,
+          limit,
+          sortBy,
+          country: filters.country,
+          city: filters.city,
+          examId,
+        }),
+      ]);
       if (cancelled) return;
 
       const facets = examsResult.ok ? examsResult.data.exams : [];
-      setExamFacets(facets);
-
+      let nextAllCount = 0;
       if (examsResult.ok && !query) {
-        setAllCount(examsResult.data.allCenterCount);
+        nextAllCount = examsResult.data.allCenterCount;
       }
 
-      const result = await fetchOrganizations({
-        kind: "test-center",
-        q: query,
-        page,
-        limit,
-        sortBy,
-        country: filters.country,
-        city: filters.city,
-        examId,
-      });
-      if (cancelled) return;
-
       if (result.ok) {
-        setCenters(result.data.data);
         const totalCount =
           result.data.pagination?.totalCount ?? result.data.data.length;
+        setCenters(result.data.data);
         setPagination({ page, limit, totalCount });
-
-        if (examId === undefined) {
-          setAllCount(totalCount);
-        }
+        if (examId === undefined) nextAllCount = totalCount;
       } else {
         setCenters([]);
         setPagination((prev) => ({ ...prev, totalCount: 0 }));
-        if (examId === undefined) setAllCount(0);
+        if (examId === undefined) nextAllCount = 0;
       }
 
+      setExamFacets(facets);
+      setAllCount(nextAllCount);
       setLoadedKey(fetchKey);
     })();
 
@@ -139,7 +140,7 @@ export default function Page() {
     return qs ? `${ROUTES.testCenters}?${qs}` : ROUTES.testCenters;
   })();
 
-  const showSidebarLayout = centers.length > 0 || filtersActive;
+  const showSidebarLayout = centers.length > 0 || filtersActive || isLoading;
 
   return (
     <Container size="landing" className="pb-20 pt-6 text-ink">
@@ -165,17 +166,21 @@ export default function Page() {
         }
       />
 
-      <DirectoryFacetFilter
-        pathname={ROUTES.testCenters}
-        ariaLabel="Filter test centers by exam"
-        facets={filterFacets}
-        total={allCount}
-        paramName="examId"
-        selectedId={examId}
-        query={query}
-        sortBy={sortBy}
-        extraQuery={filterRecord}
-      />
+      {isLoading ? (
+        <DirectoryFacetSkeleton />
+      ) : (
+        <DirectoryFacetFilter
+          pathname={ROUTES.testCenters}
+          ariaLabel="Filter test centers by exam"
+          facets={filterFacets}
+          total={allCount}
+          paramName="examId"
+          selectedId={examId}
+          query={query}
+          sortBy={sortBy}
+          extraQuery={filterRecord}
+        />
+      )}
 
       {showSidebarLayout ? (
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
@@ -185,14 +190,16 @@ export default function Page() {
             directoryHref={ROUTES.testCenters}
           />
 
-          {centers.length > 0 ? (
+          {isLoading ? (
+            <DirectoryResultsSkeleton count={limit} />
+          ) : centers.length > 0 ? (
             <ul className="grid gap-4">
               {centers.map((center) => (
-                <ProviderResultCard key={center.userId} provider={center} />
+                <TestCenterResultCard key={center.userId} center={center} />
               ))}
               <PaginationComp total={pagination.totalCount} />
             </ul>
-          ) : isLoading ? null : (
+          ) : (
             <DirectoryEmptyState
               title="No test centers match that search"
               description="Try another exam or clear the filters to see every center."
@@ -200,7 +207,7 @@ export default function Page() {
             />
           )}
         </div>
-      ) : isLoading ? null : (
+      ) : (
         <DirectoryEmptyState
           spaced
           title="No test centers match that search"

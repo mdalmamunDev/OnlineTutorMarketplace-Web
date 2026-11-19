@@ -6,6 +6,8 @@ import {
   Container,
   DirectoryEmptyState,
   DirectoryFacetFilter,
+  DirectoryFacetSkeleton,
+  DirectoryResultsSkeleton,
   DirectoryResultsToolbar,
   DirectorySearchHeader,
 } from "@/components/layout";
@@ -21,7 +23,7 @@ import {
   parseOrgListFilters,
   parseOrgSortBy,
   ProviderFiltersSidebar,
-  ProviderResultCard,
+  SchoolResultCard,
   type OrgEducationLevelFacet,
   type ProviderProfile,
 } from "@/features/providers";
@@ -75,44 +77,43 @@ export default function Page() {
     let cancelled = false;
 
     void (async () => {
-      const levelsResult = await fetchOrganizationEducationLevels();
+      // Fetch in parallel and commit once — avoids chips painting before cards.
+      const [levelsResult, result] = await Promise.all([
+        fetchOrganizationEducationLevels(),
+        fetchOrganizations({
+          kind: "school",
+          q: query,
+          page,
+          limit,
+          sortBy,
+          country: filters.country,
+          city: filters.city,
+          educationLevelId,
+          facilityId: filters.facilityId,
+        }),
+      ]);
       if (cancelled) return;
 
       const facets = levelsResult.ok ? levelsResult.data.educationLevels : [];
-      setLevelFacets(facets);
-
+      let nextAllCount = 0;
       if (levelsResult.ok && !query) {
-        setAllCount(levelsResult.data.allSchoolCount);
+        nextAllCount = levelsResult.data.allSchoolCount;
       }
 
-      const result = await fetchOrganizations({
-        kind: "school",
-        q: query,
-        page,
-        limit,
-        sortBy,
-        country: filters.country,
-        city: filters.city,
-        educationLevelId,
-        facilityId: filters.facilityId,
-      });
-      if (cancelled) return;
-
       if (result.ok) {
-        setSchools(result.data.data);
         const totalCount =
           result.data.pagination?.totalCount ?? result.data.data.length;
+        setSchools(result.data.data);
         setPagination({ page, limit, totalCount });
-
-        if (educationLevelId === undefined) {
-          setAllCount(totalCount);
-        }
+        if (educationLevelId === undefined) nextAllCount = totalCount;
       } else {
         setSchools([]);
         setPagination((prev) => ({ ...prev, totalCount: 0 }));
-        if (educationLevelId === undefined) setAllCount(0);
+        if (educationLevelId === undefined) nextAllCount = 0;
       }
 
+      setLevelFacets(facets);
+      setAllCount(nextAllCount);
       setLoadedKey(fetchKey);
     })();
 
@@ -153,7 +154,7 @@ export default function Page() {
     return qs ? `${ROUTES.schools}?${qs}` : ROUTES.schools;
   })();
 
-  const showSidebarLayout = schools.length > 0 || filtersActive;
+  const showSidebarLayout = schools.length > 0 || filtersActive || isLoading;
 
   return (
     <Container size="landing" className="pb-20 pt-6 text-ink">
@@ -179,17 +180,21 @@ export default function Page() {
         }
       />
 
-      <DirectoryFacetFilter
-        pathname={ROUTES.schools}
-        ariaLabel="Filter schools by education level"
-        facets={filterFacets}
-        total={allCount}
-        paramName="educationLevelId"
-        selectedId={educationLevelId}
-        query={query}
-        sortBy={sortBy}
-        extraQuery={filterRecord}
-      />
+      {isLoading ? (
+        <DirectoryFacetSkeleton />
+      ) : (
+        <DirectoryFacetFilter
+          pathname={ROUTES.schools}
+          ariaLabel="Filter schools by education level"
+          facets={filterFacets}
+          total={allCount}
+          paramName="educationLevelId"
+          selectedId={educationLevelId}
+          query={query}
+          sortBy={sortBy}
+          extraQuery={filterRecord}
+        />
+      )}
 
       {showSidebarLayout ? (
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
@@ -199,14 +204,16 @@ export default function Page() {
             directoryHref={ROUTES.schools}
           />
 
-          {schools.length > 0 ? (
+          {isLoading ? (
+            <DirectoryResultsSkeleton count={limit} />
+          ) : schools.length > 0 ? (
             <ul className="grid gap-4">
               {schools.map((school) => (
-                <ProviderResultCard key={school.userId} provider={school} />
+                <SchoolResultCard key={school.userId} school={school} />
               ))}
               <PaginationComp total={pagination.totalCount} />
             </ul>
-          ) : isLoading ? null : (
+          ) : (
             <DirectoryEmptyState
               title="No schools match that search"
               description="Try another name or clear the filters to see every school."
@@ -214,7 +221,7 @@ export default function Page() {
             />
           )}
         </div>
-      ) : isLoading ? null : (
+      ) : (
         <DirectoryEmptyState
           spaced
           title="No schools match that search"

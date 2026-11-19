@@ -7,7 +7,8 @@
  */
 export { ProviderDetails } from "./components/provider-details";
 export { ProviderFiltersSidebar } from "./components/provider-filters-sidebar";
-export { ProviderResultCard } from "./components/provider-result-card";
+export { SchoolResultCard } from "./components/school-result-card";
+export { TestCenterResultCard } from "./components/test-center-result-card";
 export { getProvider, getProviders, getProviderSlugs, PROVIDERS } from "./data/providers";
 export {
   applyOrgListFilters,

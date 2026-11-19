@@ -39,3 +39,34 @@
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+
+/**
+ * Soft shimmer wash for directory list skeletons (avoids layout jitter while
+ * tutors / schools / centers load).
+ */
+.directory-shimmer {
+  background: linear-gradient(
+    90deg,
+    #e8f0ef 0%,
+    #f4f8f8 45%,
+    #e8f0ef 90%
+  );
+  background-size: 200% 100%;
+  animation: directory-shimmer 1.35s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .directory-shimmer {
+    animation: none;
+    background: #e8f0ef;
+  }
+}
+
+@keyframes directory-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
