@@ -99,7 +99,6 @@ export interface OrgFilterOption {
 }
 
 export interface OrgFilterOptions {
-  educationLevels: OrgFilterOption[];
   facilities: OrgFilterOption[];
 }
 
@@ -110,15 +109,30 @@ export type OrgCenterExamFacet = {
   centerCount: number;
 };
 
+/** Public education-level facet from Backend `GET /organizations/education-levels`. */
+export type OrgEducationLevelFacet = {
+  id: number;
+  name: string;
+  schoolCount: number;
+};
+
 export interface FetchOrganizationExamsQuery {
   q?: string;
   page?: number;
   limit?: number;
 }
 
+export type FetchOrganizationEducationLevelsQuery = FetchOrganizationExamsQuery;
+
 export interface OrganizationExamsPage {
   exams: OrgCenterExamFacet[];
   allCenterCount: number;
+  pagination?: ApiPagination;
+}
+
+export interface OrganizationEducationLevelsPage {
+  educationLevels: OrgEducationLevelFacet[];
+  allSchoolCount: number;
   pagination?: ApiPagination;
 }
 
@@ -134,21 +148,18 @@ function normalizeNamedOptions(rows: unknown): OrgFilterOption[] {
   });
 }
 
-/** Catalog options for the school directory sidebar. */
+/** Facility catalog options for the school directory sidebar. */
 export function fetchOrgFilterOptions(): Promise<Result<OrgFilterOptions>> {
   return cachedGet(`${ORG_CACHE_PREFIX}GET filter-options`, async () => {
-    const [levelsResult, facilitiesResult] = await Promise.all([
-      apiRequestEnvelope<unknown>("/catalogs?type=education_level&limit=50"),
-      apiRequestEnvelope<unknown>("/catalogs?type=facility&limit=50"),
-    ]);
+    const facilitiesResult = await apiRequestEnvelope<unknown>(
+      "/catalogs?type=facility&limit=50",
+    );
 
-    if (!levelsResult.ok) return levelsResult;
     if (!facilitiesResult.ok) return facilitiesResult;
 
     return {
       ok: true,
       data: {
-        educationLevels: normalizeNamedOptions(levelsResult.data.data),
         facilities: normalizeNamedOptions(facilitiesResult.data.data),
       },
     };
@@ -185,6 +196,42 @@ export function fetchOrganizationExams(
       data: {
         exams: Array.isArray(result.data.data) ? result.data.data : [],
         allCenterCount,
+        pagination: result.data.pagination,
+      },
+    };
+  });
+}
+
+/**
+ * `GET /api/v1/organizations/education-levels` — levels offered by public schools
+ * (`org_school_cat_education_levels`), ordered by school count.
+ */
+export function fetchOrganizationEducationLevels(
+  query: FetchOrganizationEducationLevelsQuery = {},
+): Promise<Result<OrganizationEducationLevelsPage>> {
+  const params = new URLSearchParams();
+  const q = query.q?.trim();
+  if (q) params.set("q", q);
+  if (query.page !== undefined) params.set("page", String(query.page));
+  params.set("limit", String(query.limit ?? 50));
+
+  const qs = params.toString();
+  const path = `/organizations/education-levels?${qs}`;
+
+  return cachedGet(`${ORG_CACHE_PREFIX}GET ${path}`, async () => {
+    const result = await apiRequestEnvelope<OrgEducationLevelFacet[]>(path);
+    if (!result.ok) return result;
+
+    const allSchoolCount =
+      typeof result.data.extra?.allSchoolCount === "number"
+        ? result.data.extra.allSchoolCount
+        : 0;
+
+    return {
+      ok: true,
+      data: {
+        educationLevels: Array.isArray(result.data.data) ? result.data.data : [],
+        allSchoolCount,
         pagination: result.data.pagination,
       },
     };

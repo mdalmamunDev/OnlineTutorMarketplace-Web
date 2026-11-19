@@ -47,7 +47,7 @@ function FilterOption({
 
 /**
  * URL-driven sidebar filters for `/schools` and `/test-centers`.
- * Schools: location + education level + facilities.
+ * Schools: location + facilities (education-level chips live in the top row).
  * Test centers: location only (exam chips live in `ProviderExamFilter`).
  */
 export function ProviderFiltersSidebar({
@@ -62,7 +62,6 @@ export function ProviderFiltersSidebar({
 
   const [countryDraft, setCountryDraft] = useState(filters.country ?? "");
   const [cityDraft, setCityDraft] = useState(filters.city ?? "");
-  const [educationLevels, setEducationLevels] = useState<OrgFilterOption[]>([]);
   const [facilities, setFacilities] = useState<OrgFilterOption[]>([]);
 
   useEffect(() => {
@@ -76,7 +75,6 @@ export function ProviderFiltersSidebar({
     void (async () => {
       const result = await fetchOrgFilterOptions();
       if (cancelled || !result.ok) return;
-      setEducationLevels(result.data.educationLevels);
       setFacilities(result.data.facilities);
     })();
     return () => {
@@ -107,10 +105,10 @@ export function ProviderFiltersSidebar({
     });
   };
 
-  const toggleId = (key: "educationLevelId" | "facilityId", value: number) => {
+  const toggleFacility = (value: number) => {
     pushFilters({
       ...filters,
-      [key]: filters[key] === value ? undefined : value,
+      facilityId: filters.facilityId === value ? undefined : value,
     });
   };
 
@@ -146,40 +144,20 @@ export function ProviderFiltersSidebar({
         </fieldset>
       </form>
 
-      {kind === "school" ? (
-        <>
-          {educationLevels.length > 0 ? (
-            <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm text-gray-500">Education level</legend>
-              <div className="mt-3 grid max-h-48 gap-3 overflow-y-auto text-sm text-body">
-                {educationLevels.map((option) => (
-                  <FilterOption
-                    key={option.id}
-                    label={option.name}
-                    checked={filters.educationLevelId === option.id}
-                    onToggle={() => toggleId("educationLevelId", option.id)}
-                  />
-                ))}
-              </div>
-            </fieldset>
-          ) : null}
-
-          {facilities.length > 0 ? (
-            <fieldset className="mt-6 border-t border-border pt-5">
-              <legend className="text-sm text-gray-500">Facilities</legend>
-              <div className="mt-3 grid max-h-48 gap-3 overflow-y-auto text-sm text-body">
-                {facilities.map((option) => (
-                  <FilterOption
-                    key={option.id}
-                    label={option.name}
-                    checked={filters.facilityId === option.id}
-                    onToggle={() => toggleId("facilityId", option.id)}
-                  />
-                ))}
-              </div>
-            </fieldset>
-          ) : null}
-        </>
+      {kind === "school" && facilities.length > 0 ? (
+        <fieldset className="mt-6 border-t border-border pt-5">
+          <legend className="text-sm text-gray-500">Facilities</legend>
+          <div className="mt-3 grid max-h-48 gap-3 overflow-y-auto text-sm text-body">
+            {facilities.map((option) => (
+              <FilterOption
+                key={option.id}
+                label={option.name}
+                checked={filters.facilityId === option.id}
+                onToggle={() => toggleFacility(option.id)}
+              />
+            ))}
+          </div>
+        </fieldset>
       ) : null}
 
       {hasFilters ? (

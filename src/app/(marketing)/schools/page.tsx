@@ -8,14 +8,17 @@ import { PaginationComp } from "@/components/PaginationComp";
 import { ROUTES } from "@/config";
 import {
   clearOrgListFilters,
+  fetchOrganizationEducationLevels,
   fetchOrganizations,
   hasOrgListFilters,
   ORG_SORT_OPTIONS,
   orgListFiltersToRecord,
   parseOrgListFilters,
   parseOrgSortBy,
+  ProviderEducationLevelFilter,
   ProviderFiltersSidebar,
   ProviderResultCard,
+  type OrgEducationLevelFacet,
   type ProviderProfile,
 } from "@/features/providers";
 
@@ -26,32 +29,41 @@ const PAGE = {
 /**
  * Route: /schools — public school directory.
  * Backed by `GET /api/v1/organizations?type=school`.
+ * Education-level chips come from `GET /organizations/education-levels`.
  */
 export default function Page() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const query = searchParams.get("q")?.trim() || undefined;
+  const levelParam = searchParams.get("educationLevelId")?.trim() || undefined;
+  const educationLevelId = (() => {
+    if (!levelParam) return undefined;
+    const parsed = Number(levelParam);
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
+  })();
   const sortBy = parseOrgSortBy(searchParams.get("sortBy"));
   const filters = useMemo(() => parseOrgListFilters(searchParams), [searchParams]);
   const page = Number(searchParams.get("page") ?? 1) || 1;
   const limit = Number(searchParams.get("pageSize") ?? 10) || 10;
 
   const [schools, setSchools] = useState<ProviderProfile[]>([]);
+  const [levelFacets, setLevelFacets] = useState<OrgEducationLevelFacet[]>([]);
+  const [allCount, setAllCount] = useState(0);
   const [pagination, setPagination] = useState({ page, limit, totalCount: 0 });
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
 
   const filterRecord = orgListFiltersToRecord(filters);
-  const filtersActive = hasOrgListFilters(filters);
+  const filtersActive = hasOrgListFilters(filters) || educationLevelId !== undefined;
 
   const fetchKey = [
     query ?? "",
+    educationLevelId ?? "",
     page,
     limit,
     sortBy,
     filters.country ?? "",
     filters.city ?? "",
-    filters.educationLevelId ?? "",
     filters.facilityId ?? "",
   ].join("|");
   const isLoading = loadedKey !== fetchKey;
@@ -60,6 +72,16 @@ export default function Page() {
     let cancelled = false;
 
     void (async () => {
+      const levelsResult = await fetchOrganizationEducationLevels();
+      if (cancelled) return;
+
+      const facets = levelsResult.ok ? levelsResult.data.educationLevels : [];
+      setLevelFacets(facets);
+
+      if (levelsResult.ok && !query) {
+        setAllCount(levelsResult.data.allSchoolCount);
+      }
+
       const result = await fetchOrganizations({
         kind: "school",
         q: query,
@@ -68,21 +90,24 @@ export default function Page() {
         sortBy,
         country: filters.country,
         city: filters.city,
-        educationLevelId: filters.educationLevelId,
+        educationLevelId,
         facilityId: filters.facilityId,
       });
       if (cancelled) return;
 
       if (result.ok) {
         setSchools(result.data.data);
-        setPagination({
-          page,
-          limit,
-          totalCount: result.data.pagination?.totalCount ?? result.data.data.length,
-        });
+        const totalCount =
+          result.data.pagination?.totalCount ?? result.data.data.length;
+        setPagination({ page, limit, totalCount });
+
+        if (educationLevelId === undefined) {
+          setAllCount(totalCount);
+        }
       } else {
         setSchools([]);
         setPagination((prev) => ({ ...prev, totalCount: 0 }));
+        if (educationLevelId === undefined) setAllCount(0);
       }
 
       setLoadedKey(fetchKey);
@@ -99,8 +124,8 @@ export default function Page() {
     sortBy,
     filters.country,
     filters.city,
-    filters.educationLevelId,
     filters.facilityId,
+    educationLevelId,
   ]);
 
   const onSortChange = (nextSortBy: string) => {
@@ -113,13 +138,23 @@ export default function Page() {
     router.push(qs ? `${pathname}?${qs}` : pathname);
   };
 
+  const filterFacets = levelFacets.map((facet) => ({
+    id: facet.id,
+    label: facet.name,
+    count: facet.schoolCount,
+  }));
+
   const searchHiddenFields = {
+    ...(educationLevelId !== undefined
+      ? { educationLevelId: String(educationLevelId) }
+      : {}),
     ...(sortBy !== "rating" ? { sortBy } : {}),
     ...filterRecord,
   };
 
   const clearFiltersHref = (() => {
     const params = clearOrgListFilters(new URLSearchParams(searchParams.toString()));
+    params.delete("educationLevelId");
     params.delete("page");
     const qs = params.toString();
     return qs ? `${ROUTES.schools}?${qs}` : ROUTES.schools;
@@ -160,6 +195,17 @@ export default function Page() {
           </select>
         </label>
       </div>
+
+      <ProviderEducationLevelFilter
+        facets={filterFacets}
+        total={allCount}
+        query={query}
+        educationLevelId={
+          educationLevelId !== undefined ? String(educationLevelId) : undefined
+        }
+        sortBy={sortBy}
+        extraQuery={filterRecord}
+      />
 
       {showSidebarLayout ? (
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
