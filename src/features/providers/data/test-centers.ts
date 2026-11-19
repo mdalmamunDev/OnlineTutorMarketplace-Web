@@ -12,7 +12,7 @@ const CREST = "/images/test-centers/abc-crest.jpg";
 
 export const TEST_CENTERS: readonly ProviderProfile[] = [
   {
-    slug: "abc-test-center",
+    userId: 5,
     kind: "test-center",
     name: "ABC Test Center",
     city: "Lagos",
@@ -27,6 +27,10 @@ export const TEST_CENTERS: readonly ProviderProfile[] = [
       "ABC Test Center is an officially authorized testing site in Lagos, offering computer-based and paper-based exams across a range of international standardized tests. Our facility is equipped with protected testing rooms and quiet study areas.",
     rating: 4.8,
     reviewCount: 89,
+    introVideo: null,
+    admissionInfo: "",
+    programs: [],
+    tutoringServices: [],
     offerings: {
       title: "Available Exams",
       items: ["SAT", "IELTS", "TOEFL", "GRE"],
@@ -63,7 +67,7 @@ export const TEST_CENTERS: readonly ProviderProfile[] = [
     ],
   },
   {
-    slug: "prime-exam-center",
+    userId: 6,
     kind: "test-center",
     name: "Prime Exam Center",
     city: "Nairobi",
@@ -78,6 +82,10 @@ export const TEST_CENTERS: readonly ProviderProfile[] = [
       "A calm, centrally located examination venue with secure testing rooms, reliable internet access and helpful check-in staff for internationally recognized exams.",
     rating: 4.7,
     reviewCount: 61,
+    introVideo: null,
+    admissionInfo: "",
+    programs: [],
+    tutoringServices: [],
     offerings: {
       title: "Available Exams",
       items: ["SAT", "ACT", "IELTS"],
@@ -103,7 +111,7 @@ export const TEST_CENTERS: readonly ProviderProfile[] = [
     ],
   },
   {
-    slug: "global-test-prep-institute",
+    userId: 7,
     kind: "test-center",
     name: "Global Test Prep Institute",
     city: "Dhaka",
@@ -118,6 +126,10 @@ export const TEST_CENTERS: readonly ProviderProfile[] = [
       "A modern school-based testing center supporting international admissions and English-language examinations, with dedicated rooms for computer and paper exams.",
     rating: 4.9,
     reviewCount: 104,
+    introVideo: null,
+    admissionInfo: "",
+    programs: [],
+    tutoringServices: [],
     offerings: {
       title: "Available Exams",
       items: ["SAT", "ACT", "IELTS", "TOEFL"],

@@ -1,11 +1,13 @@
 /**
  * The two organization kinds that share a profile page.
  *
- * A test center is a school that also sits exams - the product has no separate
- * role for either - so both are modelled as one `ProviderProfile` and the
- * `kind` only selects the directory and the labels around it.
+ * Backend uses `school` | `center` (and sometimes `both`); Web directories map
+ * those onto one of these two marketplace kinds.
  */
 export type ProviderKind = "school" | "test-center";
+
+/** Backend `GET /organizations` `type` query / response. */
+export type OrganizationApiType = "school" | "center" | "both";
 
 /** One day in a provider's schedule, e.g. a testing day or an opening day. */
 export interface ProviderHours {
@@ -30,10 +32,54 @@ export interface ProviderOfferings {
   items: readonly string[];
 }
 
+/** Programme / exam row with optional description (details page). */
+export interface ProviderProgram {
+  label: string;
+  description: string;
+}
+
+/** Org-run tutoring service shown on school details. */
+export interface ProviderTutoringService {
+  id?: number;
+  title: string;
+  enrolledCount: number;
+}
+
+/**
+ * Public list item from Backend `GET /organizations`
+ * (after list enrichment with programTitles / examNames).
+ */
+export type OrganizationListItem = {
+  userId: number;
+  description: string | null;
+  introVideo: string | null;
+  country: string | null;
+  city: string | null;
+  website: string | null;
+  admissionInfo: string | null;
+  type: OrganizationApiType | null;
+  programTitles?: string[];
+  examNames?: string[];
+  user: {
+    id: number;
+    name: string;
+    profileImage: string | null;
+    phone: string | null;
+    address: string | null;
+    ratingAvg: string | number;
+    reviewCount: number;
+    verificationStatus: "pending" | "verified" | "rejected";
+    roles: string[];
+  };
+};
+
 /** An organization as shown in a directory and on its details page. */
 export interface ProviderProfile {
-  slug: string;
+  /** Organization account id (`userId`) — used by `/schools/[id]` and `/test-centers/[id]`. */
+  userId: number;
   kind: ProviderKind;
+  /** Raw Backend type when known (`school` | `center` | `both`). */
+  organizationType?: OrganizationApiType | null;
   name: string;
   city: string;
   country: string;
@@ -42,16 +88,23 @@ export interface ProviderProfile {
   badge: string;
   address: string;
   phone: string;
+  /** Not returned by public org API today; kept empty when unknown. */
   email: string;
   website: string;
   description: string;
+  /** Absolute intro video URL when present. */
+  introVideo: string | null;
+  admissionInfo: string;
   rating: number;
   /** Total on the profile, which is larger than the list of shown reviews. */
   reviewCount: number;
   offerings: ProviderOfferings;
+  /** Full programme/exam rows for the details page. */
+  programs: readonly ProviderProgram[];
+  tutoringServices: readonly ProviderTutoringService[];
   facilities: readonly string[];
   facts: readonly ProviderFact[];
-  /** Seven days, Monday first. */
+  /** Opening / testing days that have hours (closed days omitted). */
   hours: readonly ProviderHours[];
   mapImage: string;
   /** A search-engine-friendly outbound map query. */

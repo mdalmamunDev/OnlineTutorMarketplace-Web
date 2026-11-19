@@ -38,9 +38,10 @@ export const ROUTES = {
   tutors: "/tutors",
   tutorDetails: (tutorUserId: number | string) => `/tutors/${tutorUserId}`,
   schools: "/schools",
-  schoolDetails: (slug: string) => `/schools/${slug}`,
+  schoolDetails: (organizationUserId: number | string) => `/schools/${organizationUserId}`,
   testCenters: "/test-centers",
-  testCenterDetails: (slug: string) => `/test-centers/${slug}`,
+  testCenterDetails: (organizationUserId: number | string) =>
+    `/test-centers/${organizationUserId}`,
   examGlossary: "/exam-glossary",
   examGlossaryDetails: (slug: string) => `/exam-glossary/${slug}`,
 

@@ -12,7 +12,7 @@ const CREST = "/images/schools/school-1.png";
 
 export const SCHOOLS: readonly ProviderProfile[] = [
   {
-    slug: "abc-international-school",
+    userId: 1,
     kind: "school",
     name: "ABC International School",
     city: "Lagos",
@@ -27,6 +27,10 @@ export const SCHOOLS: readonly ProviderProfile[] = [
       "A welcoming international learning community helping students build the confidence, curiosity, and skills to thrive in a changing world.",
     rating: 4.8,
     reviewCount: 156,
+    introVideo: null,
+    admissionInfo: "",
+    programs: [],
+    tutoringServices: [],
     offerings: {
       title: "Programmes and Pathways",
       items: ["Cambridge International", "West African Examinations", "SAT preparation"],
@@ -56,7 +60,7 @@ export const SCHOOLS: readonly ProviderProfile[] = [
     ],
   },
   {
-    slug: "greenwood-academy",
+    userId: 2,
     kind: "school",
     name: "Greenwood Academy",
     city: "Accra",
@@ -71,6 +75,10 @@ export const SCHOOLS: readonly ProviderProfile[] = [
       "A focused, community-led academy where strong academics and meaningful student life come together every day.",
     rating: 4.7,
     reviewCount: 134,
+    introVideo: null,
+    admissionInfo: "",
+    programs: [],
+    tutoringServices: [],
     offerings: {
       title: "Programmes and Pathways",
       items: ["International Baccalaureate", "Leadership programme", "University guidance"],
@@ -95,7 +103,7 @@ export const SCHOOLS: readonly ProviderProfile[] = [
     ],
   },
   {
-    slug: "bright-path-college",
+    userId: 3,
     kind: "school",
     name: "Bright Path College",
     city: "Nairobi",
@@ -110,6 +118,10 @@ export const SCHOOLS: readonly ProviderProfile[] = [
       "An ambitious college blending practical STEM learning, creative expression, and personal mentorship.",
     rating: 4.9,
     reviewCount: 188,
+    introVideo: null,
+    admissionInfo: "",
+    programs: [],
+    tutoringServices: [],
     offerings: {
       title: "Programmes and Pathways",
       items: ["STEM pathway", "Creative arts", "Exam preparation"],
@@ -139,7 +151,7 @@ export const SCHOOLS: readonly ProviderProfile[] = [
     ],
   },
   {
-    slug: "cedar-valley-school",
+    userId: 4,
     kind: "school",
     name: "Cedar Valley School",
     city: "Kampala",
@@ -154,6 +166,10 @@ export const SCHOOLS: readonly ProviderProfile[] = [
       "A nurturing school with a clear academic foundation and room for every learner to discover what they do best.",
     rating: 4.6,
     reviewCount: 96,
+    introVideo: null,
+    admissionInfo: "",
+    programs: [],
+    tutoringServices: [],
     offerings: {
       title: "Programmes and Pathways",
       items: ["Primary curriculum", "Secondary curriculum", "After-school enrichment"],

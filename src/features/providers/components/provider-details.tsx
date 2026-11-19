@@ -2,16 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FaCheck, FaGlobe, FaLightbulb, FaPhoneAlt, FaStar } from "react-icons/fa";
+import { FaLocationDot } from "react-icons/fa6";
+import { LuDot } from "react-icons/lu";
+import type { IconType } from "react-icons";
+import { MdEmail } from "react-icons/md";
 import { ArrowLeftIcon } from "@/components/icons";
 import { Container } from "@/components/layout";
 import { Button, buttonStyles } from "@/components/ui";
 import { ROUTES } from "@/config";
 import { cn } from "@/lib/utils";
-import type { ProviderKind, ProviderProfile } from "../types";
-import { FaLocationDot } from "react-icons/fa6";
-import { LuDot } from "react-icons/lu";
-import { IconType } from "react-icons";
-import { MdEmail } from "react-icons/md";
+import type { ProviderKind, ProviderProfile, ProviderProgram } from "../types";
 
 interface ProviderCopy {
   /** Section label beside the back link. */
@@ -46,12 +46,6 @@ function DetailCard({ children, className }: { children: ReactNode; className?: 
   );
 }
 
-/**
- * Filled stars for a review.
- *
- * Decorative: the wrapper carries the rating as its accessible name, so the
- * stars are not announced one by one.
- */
 function StarRating({ rating }: { rating: number }): ReactNode {
   return (
     <span role="img" aria-label={`Rated ${rating} out of 5`} className="flex items-center">
@@ -62,8 +56,16 @@ function StarRating({ rating }: { rating: number }): ReactNode {
   );
 }
 
+function websiteHref(website: string): string {
+  const trimmed = website.trim();
+  if (!trimmed) return "";
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
 /** Crest, name, location, verification chips and the rating line. */
 function ProviderSummaryCard({ provider }: { provider: ProviderProfile }): ReactNode {
+  const location = [provider.city, provider.country].filter(Boolean).join(", ");
+
   return (
     <DetailCard>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
@@ -73,6 +75,7 @@ function ProviderSummaryCard({ provider }: { provider: ProviderProfile }): React
           width={96}
           height={96}
           className="size-24 shrink-0 rounded-card object-cover"
+          unoptimized
         />
 
         <div className="min-w-0">
@@ -80,16 +83,20 @@ function ProviderSummaryCard({ provider }: { provider: ProviderProfile }): React
             {provider.name}
           </h1>
           <p className="mt-1 flex flex-wrap items-center gap-1 text-[0.9375rem] text-muted">
-            <div className="flex items-center gap-1">
+            <span className="flex items-center gap-1">
               <FaStar aria-hidden="true" className="size-4 shrink-0 text-amber-500" />
               <span className="font-semibold text-ink">{provider.rating.toFixed(1)}</span>
               <span>({provider.reviewCount} reviews)</span>
-            </div>
-            <LuDot />
-            <div className="flex items-center gap-1">
-              <FaLocationDot />
-              <span>{provider.city}, {provider.country}</span>
-            </div>
+            </span>
+            {location ? (
+              <>
+                <LuDot />
+                <span className="flex items-center gap-1">
+                  <FaLocationDot />
+                  <span>{location}</span>
+                </span>
+              </>
+            ) : null}
           </p>
 
           <ul className="mt-3 flex flex-wrap items-center gap-2">
@@ -109,8 +116,6 @@ function ProviderSummaryCard({ provider }: { provider: ProviderProfile }): React
   );
 }
 
-
-/** Programmes or exams, as the chips on an offerings or facilities card. */
 function TagList({ items }: { items: readonly string[] }): ReactNode {
   return (
     <ul className="mt-4 flex flex-wrap gap-2.5">
@@ -123,17 +128,15 @@ function TagList({ items }: { items: readonly string[] }): ReactNode {
   );
 }
 
-/**
- * The seven-day strip: opening days for a school, testing days for a center.
- *
- * The day letter is the visible label; the full day and its hours go to the
- * screen reader and the tooltip so the times are not lost.
- */
 function ProviderScheduleCard({ provider }: { provider: ProviderProfile }): ReactNode {
+  if (provider.hours.length === 0) return null;
+
   return (
     <DetailCard>
-      <h2 className="text-base font-bold text-ink">Opening Days</h2>
-      <ul className="mt-4 flex flex-wrap gap-2" aria-label="Opening Days">
+      <h2 className="text-base font-bold text-ink">
+        {provider.kind === "test-center" ? "Testing Days" : "Opening Days"}
+      </h2>
+      <ul className="mt-4 flex flex-wrap gap-2" aria-label="Schedule">
         {provider.hours.map((entry) => (
           <li
             key={entry.day}
@@ -155,32 +158,38 @@ function ProviderReviewCard({ provider }: { provider: ProviderProfile }): ReactN
   return (
     <DetailCard>
       <h2 className="text-base font-bold text-ink">Reviews ({provider.reviewCount})</h2>
-      <ul className="mt-4 space-y-4">
-        {provider.reviews.map((review) => (
-          <li key={review.author}>
-            <div className="flex items-center gap-2">
-              <p className="font-semibold text-ink">{review.author}</p>
-              <StarRating rating={review.rating} />
-            </div>
-            <p className="mt-1.5 text-[0.9375rem] leading-5 text-muted">{review.body}</p>
-          </li>
-        ))}
-      </ul>
+      {provider.reviews.length > 0 ? (
+        <ul className="mt-4 space-y-4">
+          {provider.reviews.map((review, index) => (
+            <li key={`${review.author}-${index}`}>
+              <div className="flex items-center gap-2">
+                <p className="font-semibold text-ink">{review.author}</p>
+                <StarRating rating={review.rating} />
+              </div>
+              {review.body ? (
+                <p className="mt-1.5 text-[0.9375rem] leading-5 text-muted">{review.body}</p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-3 text-[0.9375rem] text-muted">No reviews yet.</p>
+      )}
     </DetailCard>
   );
 }
 
-/** Test centers only: registration is bought from the exam board, not here. */
 function PrepTutorBanner({ exam }: { exam: string }): ReactNode {
   return (
     <aside className="flex flex-col gap-4 rounded-feature bg-brand-100/80 p-5 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm leading-5 text-ink flex">
-        <FaLightbulb className="text-amber-600 text-lg" />
-        This center doesn&apos;t sell exam registration directly — find tutors offering prep for your exam.
+      <p className="flex text-sm leading-5 text-ink">
+        <FaLightbulb className="text-lg text-amber-600" />
+        This center doesn&apos;t sell exam registration directly — find tutors offering prep for
+        your exam.
       </p>
       <Link
         href={{ pathname: ROUTES.tutors, query: { q: exam } }}
-        className={buttonStyles({ size: 'sm' })}
+        className={buttonStyles({ size: "sm" })}
       >
         Find Prep Tutors
       </Link>
@@ -192,17 +201,17 @@ function ContactLink({
   href,
   children,
   external = false,
-  Icon
+  Icon,
 }: {
   href: string;
   children: string;
   external?: boolean;
-  Icon: IconType
+  Icon: IconType;
 }): ReactNode {
   return (
     <div className="flex gap-3">
       <dt className="sr-only">{children}</dt>
-      <dd className="flex items-center min-w-0 gap-3">
+      <dd className="flex min-w-0 items-center gap-3">
         <Icon />
         <a
           href={href}
@@ -217,7 +226,6 @@ function ContactLink({
   );
 }
 
-/** Map, address, the two actions, contact links and the "At a glance" facts. */
 function ProviderContactRail({
   provider,
   copy,
@@ -226,17 +234,20 @@ function ProviderContactRail({
   copy: ProviderCopy;
 }): ReactNode {
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(provider.mapQuery)}`;
+  const site = websiteHref(provider.website);
 
   return (
     <aside className="rounded-feature border border-border bg-surface p-5 shadow-card lg:sticky lg:top-28">
       <Image
         src={provider.mapImage}
-        alt={`Map showing ${provider.city}`}
+        alt={provider.city ? `Map showing ${provider.city}` : "Map"}
         width={600}
         height={400}
         className="h-36 w-full rounded-card object-cover"
       />
-      <p className="mt-4 text-sm leading-5 text-ink">{provider.address}</p>
+      {provider.address ? (
+        <p className="mt-4 text-sm leading-5 text-ink">{provider.address}</p>
+      ) : null}
 
       <div className="mt-5 grid gap-3">
         <a
@@ -256,47 +267,74 @@ function ProviderContactRail({
       </div>
 
       <dl className="mt-6 space-y-4 border-t border-border pt-5 text-sm">
-        <ContactLink Icon={FaGlobe} href={`https://${provider.website}`} external>
-          {provider.website}
-        </ContactLink>
-        <ContactLink Icon={MdEmail} href={`mailto:${provider.email}`}>{provider.email}</ContactLink>
-        <ContactLink Icon={FaPhoneAlt} href={`tel:${provider.phone.replace(/\s/g, "")}`}>{provider.phone}</ContactLink>
+        {site ? (
+          <ContactLink Icon={FaGlobe} href={site} external>
+            {provider.website.replace(/^https?:\/\//i, "")}
+          </ContactLink>
+        ) : null}
+        {provider.email ? (
+          <ContactLink Icon={MdEmail} href={`mailto:${provider.email}`}>
+            {provider.email}
+          </ContactLink>
+        ) : null}
+        {provider.phone ? (
+          <ContactLink Icon={FaPhoneAlt} href={`tel:${provider.phone.replace(/\s/g, "")}`}>
+            {provider.phone}
+          </ContactLink>
+        ) : null}
       </dl>
+
+      {provider.facts.length > 0 ? (
+        <dl className="mt-6 space-y-3 border-t border-border pt-5 text-sm">
+          <p className="font-semibold text-ink">At a glance</p>
+          {provider.facts.map(([label, value]) => (
+            <div key={label} className="flex flex-col gap-0.5">
+              <dt className="text-muted">{label}</dt>
+              <dd className="text-ink">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
     </aside>
   );
 }
 
-function ProgramSection({ title, programs }: { title: string, programs: { label: string, description: string }[] }): ReactNode {
+function ProgramSection({
+  title,
+  programs,
+}: {
+  title: string;
+  programs: readonly ProviderProgram[];
+}): ReactNode {
+  if (programs.length === 0) return null;
+
   return (
     <DetailCard>
       <h2 className="text-base font-bold text-ink">{title}</h2>
       <div className="mt-2 flex flex-col gap-2">
-        {
-          programs.map((item, index) => (
-            <div key={index}>
-              <div className="flex items-center">
-                <LuDot />
-                <h4>{item.label}</h4>
-              </div>
-              <p className="ms-4 text-gray-500">{item.description}</p>
+        {programs.map((item) => (
+          <div key={item.label}>
+            <div className="flex items-center">
+              <LuDot />
+              <h4>{item.label}</h4>
             </div>
-          ))
-        }
+            {item.description ? (
+              <p className="ms-4 text-gray-500">{item.description}</p>
+            ) : null}
+          </div>
+        ))}
       </div>
     </DetailCard>
-  )
+  );
 }
 
 /**
- * The one organization profile behind `/schools/[slug]` and
- * `/test-centers/[slug]`.
- *
- * Both routes render this component with a `ProviderProfile`; only the labels in
- * `PROVIDER_COPY` and the test-center-only prep banner change. Layout follows
- * `docs/design/find-a-test-center-details.svg`.
+ * Shared organization profile behind `/schools/[id]` and `/test-centers/[id]`.
  */
 export function ProviderDetails({ provider }: { provider: ProviderProfile }): ReactNode {
   const copy = PROVIDER_COPY[provider.kind];
+  const heroSrc = provider.heroImage || provider.crestImage;
+  const prepExam = provider.offerings.items[0] || provider.programs[0]?.label || "";
 
   return (
     <div className="flex flex-1 flex-col">
@@ -313,18 +351,17 @@ export function ProviderDetails({ provider }: { provider: ProviderProfile }): Re
             <p className="text-xl font-semibold text-ink">{copy.detailsTitle}</p>
           </div>
 
-          {true ? (
+          {provider.heroImage ? (
             <Image
-              src="/images/test-centers/abc-school.jpg"
+              src={heroSrc}
               alt={`${provider.name} campus`}
               width={1600}
               height={1067}
               priority
               className="mt-5 h-52 w-full object-cover object-center sm:h-56"
+              unoptimized
             />
           ) : (
-            /* No campus photography yet, so the banner keeps the provider's
-               gradient instead of stretching a thumbnail across the band. */
             <div
               aria-hidden="true"
               className={cn("mt-5 h-52 w-full sm:h-56", `bg-gradient-to-br ${provider.tone}`)}
@@ -340,62 +377,85 @@ export function ProviderDetails({ provider }: { provider: ProviderProfile }): Re
         <div className="min-w-0 space-y-6">
           <ProviderSummaryCard provider={provider} />
 
-          <DetailCard>
-            <h2 className="text-base font-bold text-ink">About</h2>
-            <p className="mt-3 text-[0.9375rem] leading-5 text-muted">{provider.description}</p>
-          </DetailCard>
+          {(provider.description || provider.introVideo) && (
+            <DetailCard>
+              <h2 className="text-base font-bold text-ink">About</h2>
+              {provider.introVideo ? (
+                <video
+                  className="mt-4 aspect-video w-full rounded-tile bg-ink/5 object-cover"
+                  src={provider.introVideo}
+                  controls
+                  preload="metadata"
+                  playsInline
+                >
+                  Your browser does not support the video tag.
+                </video>
+              ) : null}
+              {provider.description ? (
+                <p className="mt-3 text-[0.9375rem] leading-5 text-muted">{provider.description}</p>
+              ) : null}
+            </DetailCard>
+          )}
 
-          {provider.kind === 'school' &&
+          {provider.kind === "school" ? (
             <>
-              <ProgramSection
-                title="Programs"
-                programs={[
-                  { label: "K-12 General Curriculum", description: "Full primary through secondary education, IB-aligned." },
-                  { label: "IB Diploma Programme", description: "Two-year pre-university program for grades 11–12." },
-                  { label: "SAT / IELTS Prep Track", description: "Integrated exam-prep track alongside regular coursework." },
-                ]}
-              />
+              <ProgramSection title="Programs" programs={provider.programs} />
 
-              <DetailCard>
-                <h2 className="text-base font-bold text-ink">Admissions</h2>
-                <p className="text-gray-500 mt-1">Admissions are open for the upcoming academic year. Applications are reviewed on a rolling basis and include an entrance assessment and family interview.</p>
+              {provider.admissionInfo ? (
+                <DetailCard>
+                  <h2 className="text-base font-bold text-ink">Admissions</h2>
+                  <p className="mt-1 text-gray-500">{provider.admissionInfo}</p>
+                  <Button className="mt-3" size="sm" disabled>
+                    Send Admission Inquiry
+                  </Button>
+                </DetailCard>
+              ) : null}
 
-                <Button className="mt-3" size="sm">Send Admission Inquiry</Button>
-              </DetailCard>
-
-              <DetailCard>
-                <h2 className="text-base font-bold text-ink">Tutoring Services</h2>
-                <div className="mt-4 flex items-center justify-between gap-6">
-                  <div>
-                    <h3 className="m-0 text-base font-semibold">SAT & IELTS Group Prep</h3>
-                    <p className="mt-2 mb-0 text-sm text-gray-500">Small-group sessions with expert tutors and regular practice tests.</p>
-                  </div>
-
-                  <Button variant="outline" size="sm">View Tutors</Button>
-                </div>
-              </DetailCard>
-            </>
-          }
-          {provider.kind === 'test-center' &&
-            <>
-              <ProgramSection
-                title="Exams"
-                programs={[
-                  { label: "STA Exam", description: "Full primary through secondary education, IB-aligned." },
-                  { label: "SAT / IELTS Prep Track Exam", description: "Integrated exam-prep track alongside regular coursework." },
-                ]}
-              />
+              {provider.tutoringServices.length > 0 ? (
+                <DetailCard>
+                  <h2 className="text-base font-bold text-ink">Tutoring Services</h2>
+                  <ul className="mt-4 divide-y divide-border border-t border-border">
+                    {provider.tutoringServices.map((service) => (
+                      <li
+                        key={service.id ?? service.title}
+                        className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div>
+                          <h3 className="m-0 text-base font-semibold">{service.title}</h3>
+                          {service.enrolledCount > 0 ? (
+                            <p className="mt-1 mb-0 text-sm text-gray-500">
+                              {service.enrolledCount} enrolled
+                            </p>
+                          ) : null}
+                        </div>
+                        <Link
+                          href={ROUTES.tutors}
+                          className={buttonStyles({ variant: "outline", size: "sm" })}
+                        >
+                          View Tutors
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </DetailCard>
+              ) : null}
 
               <ProviderScheduleCard provider={provider} />
-              <PrepTutorBanner exam={provider.offerings.items[0]} />
             </>
-          }
+          ) : (
+            <>
+              <ProgramSection title="Exams" programs={provider.programs} />
+              <ProviderScheduleCard provider={provider} />
+              {prepExam ? <PrepTutorBanner exam={prepExam} /> : null}
+            </>
+          )}
 
-
-          <DetailCard>
-            <h2 className="text-base font-bold text-ink">Facilities</h2>
-            <TagList items={provider.facilities} />
-          </DetailCard>
+          {provider.facilities.length > 0 ? (
+            <DetailCard>
+              <h2 className="text-base font-bold text-ink">Facilities</h2>
+              <TagList items={provider.facilities} />
+            </DetailCard>
+          ) : null}
 
           <ProviderReviewCard provider={provider} />
         </div>

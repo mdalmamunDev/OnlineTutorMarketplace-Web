@@ -98,7 +98,7 @@ export function TutorResultCard({ tutor }: TutorResultCardProps): ReactNode {
             </div>
           ) : null}
 
-          <span className={buttonStyles()}>View profile</span>
+          <span className={buttonStyles({ size: 'md' })}>View profile</span>
         </div>
       </Link>
     </li>

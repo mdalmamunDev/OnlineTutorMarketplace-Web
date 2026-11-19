@@ -14,8 +14,8 @@ const ACTION_LABEL: Record<ProviderKind, string> = {
 
 function detailsRoute(provider: ProviderProfile): string {
   return provider.kind === "school"
-    ? ROUTES.schoolDetails(provider.slug)
-    : ROUTES.testCenterDetails(provider.slug);
+    ? ROUTES.schoolDetails(provider.userId)
+    : ROUTES.testCenterDetails(provider.userId);
 }
 
 interface ProviderResultCardProps {
@@ -36,6 +36,7 @@ export function ProviderResultCard({ provider }: ProviderResultCardProps): React
           width={112}
           height={112}
           className="size-20 shrink-0 rounded-card object-cover sm:size-25"
+          unoptimized
         />
 
         {/* `min-w-0` lets this column shrink below its content width; without it
@@ -64,14 +65,20 @@ export function ProviderResultCard({ provider }: ProviderResultCardProps): React
             <span>{provider.badge}</span>
           </p>
 
-          <p className="mt-2 text-[0.9375rem] text-muted">
-            {provider.city}, {provider.country}
-          </p>
+          {(provider.city || provider.country) && (
+            <p className="mt-2 text-[0.9375rem] text-muted">
+              {[provider.city, provider.country].filter(Boolean).join(", ")}
+            </p>
+          )}
 
-          <p className="mt-2 text-sm leading-5 text-muted">
-            <span className="font-semibold text-ink">{provider.offerings.title}:</span>{" "}
-            {provider.offerings.items.join(", ")}
-          </p>
+          {provider.offerings.items.length > 0 ? (
+            <p className="mt-2 text-sm leading-5 text-muted">
+              <span className="font-semibold text-ink">{provider.offerings.title}:</span>{" "}
+              {provider.offerings.items.join(", ")}
+            </p>
+          ) : provider.description ? (
+            <p className="mt-2 line-clamp-2 text-sm leading-5 text-muted">{provider.description}</p>
+          ) : null}
         </div>
 
         <span className="col-span-2 inline-flex h-11 w-fit items-center justify-center rounded-full bg-brand-500 px-6 text-[0.9375rem] font-bold text-white sm:col-span-1">
