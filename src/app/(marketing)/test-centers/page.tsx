@@ -202,7 +202,7 @@ export default function Page() {
           />
 
           {centers.length > 0 ? (
-            <ul className="grid gap-5">
+            <ul className="grid gap-4">
               {centers.map((center) => (
                 <ProviderResultCard key={center.userId} provider={center} />
               ))}

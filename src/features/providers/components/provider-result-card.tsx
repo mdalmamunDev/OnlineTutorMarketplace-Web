@@ -2,15 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { FaStar } from "react-icons/fa";
-import { FiCheck } from "react-icons/fi";
 import { ROUTES } from "@/config";
-import type { ProviderKind, ProviderProfile } from "../types";
-
-/** `/schools` and `/test-centers` share one directory row; only the CTA differs. */
-const ACTION_LABEL: Record<ProviderKind, string> = {
-  school: "View School",
-  "test-center": "View Details",
-};
+import { buttonStyles } from "@/components/ui";
+import type { ProviderProfile } from "../types";
 
 function detailsRoute(provider: ProviderProfile): string {
   return provider.kind === "school"
@@ -18,72 +12,80 @@ function detailsRoute(provider: ProviderProfile): string {
     : ROUTES.testCenterDetails(provider.userId);
 }
 
+function offeringsLine(provider: ProviderProfile): string {
+  return provider.offerings.items
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .join(", ");
+}
+
+function locationLabel(provider: ProviderProfile): string {
+  return [provider.city, provider.country].filter(Boolean).join(", ");
+}
+
 interface ProviderResultCardProps {
   provider: ProviderProfile;
 }
 
-/** One wide directory row: crest, name, rating, location, offerings and action. */
+/**
+ * One row of school / test-center search results.
+ * Layout mirrors `TutorResultCard` so directory lists feel consistent.
+ */
 export function ProviderResultCard({ provider }: ProviderResultCardProps): ReactNode {
+  const offerings = offeringsLine(provider);
+  const location = locationLabel(provider);
+  const rating = Number.isFinite(provider.rating) ? provider.rating : 0;
+
   return (
     <li>
       <Link
         href={detailsRoute(provider)}
-        className="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 rounded-feature border border-border bg-surface p-6 shadow-card transition-colors hover:border-brand-200 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-6"
+        className="group flex min-h-[152px] flex-col items-stretch gap-5 rounded-[16px] border border-border bg-white p-6 shadow-[0_4px_14px_rgba(23,51,59,0.05)] transition-colors hover:border-brand-200 sm:flex-row sm:items-center"
       >
         <Image
           src={provider.crestImage}
           alt=""
-          width={112}
-          height={112}
-          className="size-20 shrink-0 rounded-card object-cover sm:size-25"
+          width={72}
+          height={72}
+          className="size-[72px] shrink-0 rounded-full object-cover"
           unoptimized
         />
 
-        {/* `min-w-0` lets this column shrink below its content width; without it
-            a long provider name refuses to wrap and pushes the row wide. */}
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-lg font-bold text-ink transition-colors group-hover:text-brand-600">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h2 className="text-lg font-semibold leading-tight transition-colors group-hover:text-brand-600">
               {provider.name}
             </h2>
-            {provider.verified ? (
-              <span className="inline-flex h-7 items-center gap-1 rounded-full bg-brand-50 px-2.5 text-[0.8125rem] font-semibold text-brand-600">
-                <FiCheck aria-hidden="true" className="size-3.5" />
-                Verified
-              </span>
-            ) : null}
+            <p className="flex items-center gap-1.5 text-sm text-gray-600">
+              <FaStar aria-hidden="true" className="size-3.5 shrink-0 text-amber-500" />
+              {rating.toFixed(1)} ({provider.reviewCount})
+            </p>
           </div>
 
-          <p className="mt-2 flex flex-wrap items-center gap-1 text-[0.9375rem] text-muted">
-            <FaStar aria-hidden="true" className="size-3.5 shrink-0 text-amber-500" />
-            <span>
-              {provider.rating.toFixed(1)} ({provider.reviewCount})
-            </span>
-            <span className="mx-1" aria-hidden="true">
-              &bull;
-            </span>
-            <span>{provider.badge}</span>
-          </p>
+          {offerings ? (
+            <p className="mt-1 text-sm leading-snug text-brand-600">{offerings}</p>
+          ) : null}
 
-          {(provider.city || provider.country) && (
-            <p className="mt-2 text-[0.9375rem] text-muted">
-              {[provider.city, provider.country].filter(Boolean).join(", ")}
+          {provider.description?.trim() ? (
+            <p className="mt-2 line-clamp-2 text-[13px] leading-[1.35] text-gray-600">
+              {provider.description.trim()}
             </p>
-          )}
-
-          {provider.offerings.items.length > 0 ? (
-            <p className="mt-2 text-sm leading-5 text-muted">
-              <span className="font-semibold text-ink">{provider.offerings.title}:</span>{" "}
-              {provider.offerings.items.join(", ")}
-            </p>
-          ) : provider.description ? (
-            <p className="mt-2 line-clamp-2 text-sm leading-5 text-muted">{provider.description}</p>
           ) : null}
         </div>
 
-        <span className="col-span-2 inline-flex h-11 w-fit items-center justify-center rounded-full bg-brand-500 px-6 text-[0.9375rem] font-bold text-white sm:col-span-1">
-          {ACTION_LABEL[provider.kind]}
-        </span>
+        <div className="flex shrink-0 flex-row items-center justify-between gap-4 sm:flex-col sm:items-end sm:gap-3">
+          <p className="max-w-[12rem] truncate whitespace-nowrap text-sm text-gray-600 sm:text-right">
+            {location || "—"}
+          </p>
+
+          {provider.badge ? (
+            <div className="rounded-lg border border-border px-2 text-sm text-gray-600">
+              {provider.badge}
+            </div>
+          ) : null}
+
+          <span className={buttonStyles({ size: "md" })}>View profile</span>
+        </div>
       </Link>
     </li>
   );
