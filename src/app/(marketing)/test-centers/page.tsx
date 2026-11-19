@@ -55,6 +55,7 @@ export default function Page() {
   const [centers, setCenters] = useState<ProviderProfile[]>([]);
   const [examFacets, setExamFacets] = useState<OrgCenterExamFacet[]>([]);
   const [allCount, setAllCount] = useState(0);
+  const [facetsReady, setFacetsReady] = useState(false);
   const [pagination, setPagination] = useState({ page, limit, totalCount: 0 });
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
 
@@ -72,46 +73,56 @@ export default function Page() {
   ].join("|");
   const isLoading = loadedKey !== fetchKey;
 
+  // Exam chips are catalog data — keep them mounted across filter changes.
   useEffect(() => {
     let cancelled = false;
 
     void (async () => {
-      // Fetch in parallel and commit once — avoids chips painting before cards.
-      const [examsResult, result] = await Promise.all([
-        fetchOrganizationExams(),
-        fetchOrganizations({
-          kind: "test-center",
-          q: query,
-          page,
-          limit,
-          sortBy,
-          country: filters.country,
-          city: filters.city,
-          examId,
-        }),
-      ]);
+      const examsResult = await fetchOrganizationExams();
       if (cancelled) return;
 
-      const facets = examsResult.ok ? examsResult.data.exams : [];
-      let nextAllCount = 0;
-      if (examsResult.ok && !query) {
-        nextAllCount = examsResult.data.allCenterCount;
+      if (examsResult.ok) {
+        setExamFacets(examsResult.data.exams);
+        if (!query) setAllCount(examsResult.data.allCenterCount);
+      } else {
+        setExamFacets([]);
       }
+      setFacetsReady(true);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [query]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void (async () => {
+      const result = await fetchOrganizations({
+        kind: "test-center",
+        q: query,
+        page,
+        limit,
+        sortBy,
+        country: filters.country,
+        city: filters.city,
+        examId,
+      });
+      if (cancelled) return;
 
       if (result.ok) {
         const totalCount =
           result.data.pagination?.totalCount ?? result.data.data.length;
         setCenters(result.data.data);
         setPagination({ page, limit, totalCount });
-        if (examId === undefined) nextAllCount = totalCount;
+        if (examId === undefined) setAllCount(totalCount);
       } else {
         setCenters([]);
         setPagination((prev) => ({ ...prev, totalCount: 0 }));
-        if (examId === undefined) nextAllCount = 0;
+        if (examId === undefined) setAllCount(0);
       }
 
-      setExamFacets(facets);
-      setAllCount(nextAllCount);
       setLoadedKey(fetchKey);
     })();
 
@@ -166,7 +177,7 @@ export default function Page() {
         }
       />
 
-      {isLoading ? (
+      {!facetsReady ? (
         <DirectoryFacetSkeleton />
       ) : (
         <DirectoryFacetFilter

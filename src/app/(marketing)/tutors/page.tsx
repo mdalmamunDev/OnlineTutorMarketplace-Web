@@ -57,6 +57,7 @@ export default function Page() {
   const [tutors, setTutors] = useState<TutorListItem[]>([]);
   const [subjectFacets, setSubjectFacets] = useState<TutorSubjectFacet[]>([]);
   const [allCount, setAllCount] = useState(0);
+  const [facetsReady, setFacetsReady] = useState(false);
   const [pagination, setPagination] = useState({ page, limit, totalCount: 0 });
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
 
@@ -77,48 +78,58 @@ export default function Page() {
   ].join("|");
   const isLoading = loadedKey !== fetchKey;
 
+  // Subject chips are catalog data — load once; don't shimmer them on every filter change.
   useEffect(() => {
     let cancelled = false;
 
     void (async () => {
-      // Fetch in parallel and commit once — avoids chips painting before cards.
-      const [subjectsResult, tutorsResult] = await Promise.all([
-        fetchTutorSubjects(),
-        fetchTutors({
-          q: query,
-          subjectId,
-          page,
-          limit,
-          sortBy,
-          mode: filters.mode,
-          experience: filters.experience,
-          minPrice: filters.minPrice,
-          maxPrice: filters.maxPrice,
-          minRating: filters.minRating,
-        }),
-      ]);
+      const subjectsResult = await fetchTutorSubjects();
       if (cancelled) return;
 
-      const facets = subjectsResult.ok ? subjectsResult.data.subjects : [];
-      let nextAllCount = 0;
-      if (subjectsResult.ok && !query) {
-        nextAllCount = subjectsResult.data.allTutorCount;
+      if (subjectsResult.ok) {
+        setSubjectFacets(subjectsResult.data.subjects);
+        if (!query) setAllCount(subjectsResult.data.allTutorCount);
+      } else {
+        setSubjectFacets([]);
       }
+      setFacetsReady(true);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [query]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void (async () => {
+      const tutorsResult = await fetchTutors({
+        q: query,
+        subjectId,
+        page,
+        limit,
+        sortBy,
+        mode: filters.mode,
+        experience: filters.experience,
+        minPrice: filters.minPrice,
+        maxPrice: filters.maxPrice,
+        minRating: filters.minRating,
+      });
+      if (cancelled) return;
 
       if (tutorsResult.ok) {
         const totalCount =
           tutorsResult.data.pagination?.totalCount ?? tutorsResult.data.data.length;
         setTutors(tutorsResult.data.data);
         setPagination((prev) => ({ ...prev, totalCount }));
-        if (subjectId === undefined) nextAllCount = totalCount;
+        if (subjectId === undefined) setAllCount(totalCount);
       } else {
         setTutors([]);
         setPagination((prev) => ({ ...prev, totalCount: 0 }));
-        if (subjectId === undefined) nextAllCount = 0;
+        if (subjectId === undefined) setAllCount(0);
       }
 
-      setSubjectFacets(facets);
-      setAllCount(nextAllCount);
       setLoadedKey(fetchKey);
     })();
 
@@ -187,7 +198,7 @@ export default function Page() {
         }
       />
 
-      {isLoading ? (
+      {!facetsReady ? (
         <DirectoryFacetSkeleton />
       ) : (
         <DirectoryFacetFilter

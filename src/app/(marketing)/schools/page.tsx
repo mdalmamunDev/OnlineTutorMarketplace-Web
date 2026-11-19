@@ -55,6 +55,7 @@ export default function Page() {
   const [schools, setSchools] = useState<ProviderProfile[]>([]);
   const [levelFacets, setLevelFacets] = useState<OrgEducationLevelFacet[]>([]);
   const [allCount, setAllCount] = useState(0);
+  const [facetsReady, setFacetsReady] = useState(false);
   const [pagination, setPagination] = useState({ page, limit, totalCount: 0 });
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
 
@@ -73,47 +74,57 @@ export default function Page() {
   ].join("|");
   const isLoading = loadedKey !== fetchKey;
 
+  // Education-level chips are catalog data — keep them mounted across filter changes.
   useEffect(() => {
     let cancelled = false;
 
     void (async () => {
-      // Fetch in parallel and commit once — avoids chips painting before cards.
-      const [levelsResult, result] = await Promise.all([
-        fetchOrganizationEducationLevels(),
-        fetchOrganizations({
-          kind: "school",
-          q: query,
-          page,
-          limit,
-          sortBy,
-          country: filters.country,
-          city: filters.city,
-          educationLevelId,
-          facilityId: filters.facilityId,
-        }),
-      ]);
+      const levelsResult = await fetchOrganizationEducationLevels();
       if (cancelled) return;
 
-      const facets = levelsResult.ok ? levelsResult.data.educationLevels : [];
-      let nextAllCount = 0;
-      if (levelsResult.ok && !query) {
-        nextAllCount = levelsResult.data.allSchoolCount;
+      if (levelsResult.ok) {
+        setLevelFacets(levelsResult.data.educationLevels);
+        if (!query) setAllCount(levelsResult.data.allSchoolCount);
+      } else {
+        setLevelFacets([]);
       }
+      setFacetsReady(true);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [query]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void (async () => {
+      const result = await fetchOrganizations({
+        kind: "school",
+        q: query,
+        page,
+        limit,
+        sortBy,
+        country: filters.country,
+        city: filters.city,
+        educationLevelId,
+        facilityId: filters.facilityId,
+      });
+      if (cancelled) return;
 
       if (result.ok) {
         const totalCount =
           result.data.pagination?.totalCount ?? result.data.data.length;
         setSchools(result.data.data);
         setPagination({ page, limit, totalCount });
-        if (educationLevelId === undefined) nextAllCount = totalCount;
+        if (educationLevelId === undefined) setAllCount(totalCount);
       } else {
         setSchools([]);
         setPagination((prev) => ({ ...prev, totalCount: 0 }));
-        if (educationLevelId === undefined) nextAllCount = 0;
+        if (educationLevelId === undefined) setAllCount(0);
       }
 
-      setLevelFacets(facets);
-      setAllCount(nextAllCount);
       setLoadedKey(fetchKey);
     })();
 
@@ -180,7 +191,7 @@ export default function Page() {
         }
       />
 
-      {isLoading ? (
+      {!facetsReady ? (
         <DirectoryFacetSkeleton />
       ) : (
         <DirectoryFacetFilter
