@@ -11,7 +11,6 @@ import {
 } from "@/store/tutor-profile-slice";
 import type { Result } from "@/types/common";
 import type { TutorExperience, TutorMode } from "../data/tutor-expertise-options";
-import type { AvailabilitySlotInput, ServiceMode } from "../data/tutor-service-options";
 import type {
   CatalogOption,
   MyTutorProfileResponse,
@@ -481,55 +480,4 @@ export async function uploadIntroVideo(file: File): Promise<Result<string>> {
 /** `POST /upload/file` → relative path for ID / certificate documents. */
 export async function uploadTutorDocument(file: File): Promise<Result<string>> {
   return uploadAuthenticatedFile("/upload/file", file);
-}
-
-export interface TutorServiceInput {
-  title: string;
-  description?: string;
-  mode: ServiceMode;
-  durationHours: number;
-  pricePerHour: string;
-}
-
-/** `POST /tutor-services` — creates the first bookable service and sets the flag. */
-export async function createTutorService(
-  input: TutorServiceInput,
-): Promise<Result<unknown>> {
-  const result = await authApiRequest("/tutor-services", {
-    method: "POST",
-    body: input,
-  });
-  if (result.ok) {
-    invalidateMyTutorProfileCache();
-  }
-  return result;
-}
-
-/** `PUT /tutor-services/:id` — update an existing service when revisiting step 3. */
-export async function updateTutorService(
-  serviceId: number,
-  input: TutorServiceInput,
-): Promise<Result<unknown>> {
-  const result = await authApiRequest(`/tutor-services/${serviceId}`, {
-    method: "PUT",
-    body: input,
-  });
-  if (result.ok) {
-    invalidateMyTutorProfileCache();
-  }
-  return result;
-}
-
-/** `PUT /availability/mine` — replace weekly availability slots. */
-export async function saveTutorAvailability(
-  slots: AvailabilitySlotInput[],
-): Promise<Result<unknown>> {
-  const result = await authApiRequest("/availability/mine", {
-    method: "PUT",
-    body: { slots },
-  });
-  if (result.ok) {
-    invalidateMyTutorProfileCache();
-  }
-  return result;
 }

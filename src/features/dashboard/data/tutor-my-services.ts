@@ -1,71 +1,27 @@
 /**
- * Service listings behind the tutor dashboard's "My Services" screen, taken
- * from `docs/design/tutor-dashboard/my-services.svg`.
+ * Service listings behind the tutor dashboard's "My Services" screen.
+ * Shape mirrors `TutorServiceSnapshot` from `GET /tutors/me/profile`.
  */
+
+import type { ServiceMode } from "@/features/tutor-services";
 
 /** Publication state of a service, shown as the pill beside its title. */
 export type TutorServiceStatus = "active" | "paused";
 
 export interface TutorService {
-  id: string;
-  /** Subject name shown as the row heading. */
+  id: number;
   title: string;
-  /** Session length collected by the create form; the row design doesn't show it. */
-  duration: string;
-  /** Hourly rate in whole dollars, rendered on the row as "$30/hr". */
-  pricePerHour: number;
-  /** Long-form copy collected by the create form; the row design doesn't show it. */
   description: string;
-  /** Bookings gathered so far - newly created services start at zero. */
+  mode: ServiceMode | "";
+  durationHours: number;
+  /** Hourly rate; rendered on the row as "$30/hr". */
+  pricePerHour: number;
+  /** Bookings gathered so far — not yet returned by the me-profile API. */
   bookings: number;
   status: TutorServiceStatus;
 }
 
-/** Raw values from the create/edit form, before they become a `TutorService`. */
-export interface TutorServiceDraft {
-  /** "Subject Name" input. */
-  subjectName: string;
-  /** "Subject Time" input. */
-  subjectTime: string;
-  /** "Service Price" input, kept as typed so currency decoration survives. */
-  price: string;
-  /** "Services Descriptions" textarea. */
-  description: string;
+export function pricePerHourNumber(value: string | number | null | undefined): number {
+  const parsed = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
 }
-
-export const EMPTY_TUTOR_SERVICE_DRAFT: TutorServiceDraft = {
-  subjectName: "",
-  subjectTime: "",
-  price: "",
-  description: "",
-};
-
-export const TUTOR_SERVICES: readonly TutorService[] = [
-  {
-    id: "sat-math-preparation",
-    title: "SAT Math Preparation",
-    duration: "60 min",
-    pricePerHour: 30,
-    description: "Week-by-week SAT math prep covering algebra, geometry, and data analysis.",
-    bookings: 23,
-    status: "active",
-  },
-  {
-    id: "calculus-fundamentals",
-    title: "Calculus Fundamentals",
-    duration: "60 min",
-    pricePerHour: 28,
-    description: "Limits, derivatives, and integrals explained with worked examples.",
-    bookings: 17,
-    status: "active",
-  },
-  {
-    id: "ap-physics-review",
-    title: "AP Physics Review",
-    duration: "90 min",
-    pricePerHour: 35,
-    description: "Exam-focused review of mechanics and electromagnetism for the AP Physics exam.",
-    bookings: 4,
-    status: "paused",
-  },
-];

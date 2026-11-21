@@ -1,16 +1,52 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { FiPlus } from "react-icons/fi";
 import { Button } from "@/components/ui";
+import { fetchMyTutorProfile } from "@/features/onboarding";
+import { asServiceMode } from "@/features/tutor-services";
 import { cn } from "@/lib/utils";
 import {
-  TUTOR_SERVICES,
+  pricePerHourNumber,
   type TutorService,
-  type TutorServiceDraft,
   type TutorServiceStatus,
 } from "../data/tutor-my-services";
 import { TutorCreateServiceModal } from "./tutor-create-service-modal";
+
+function Shimmer({ className }: { className?: string }): ReactNode {
+  return <div className={cn("directory-shimmer rounded-md", className)} aria-hidden="true" />;
+}
+
+function ServiceRowSkeleton(): ReactNode {
+  return (
+    <li
+      aria-hidden="true"
+      className="flex min-h-[5.625rem] flex-col justify-between gap-4 rounded-card border border-border bg-surface px-5 py-4 shadow-card sm:flex-row sm:items-center sm:gap-5 sm:px-6 sm:py-5"
+    >
+      <div className="min-w-0 flex-1 space-y-2.5">
+        <div className="flex flex-wrap items-center gap-3">
+          <Shimmer className="h-5 w-48" />
+          <Shimmer className="h-6 w-16 rounded-full" />
+        </div>
+        <Shimmer className="h-4 w-40" />
+      </div>
+      <div className="flex shrink-0 items-center gap-2.5">
+        <Shimmer className="h-8 w-[4.75rem] rounded-full" />
+        <Shimmer className="h-8 w-14 rounded-full" />
+      </div>
+    </li>
+  );
+}
+
+function ServicesListSkeleton({ count = 3 }: { count?: number }): ReactNode {
+  return (
+    <ul className="mt-8 space-y-5" aria-busy="true" aria-label="Loading services">
+      {Array.from({ length: count }, (_, index) => (
+        <ServiceRowSkeleton key={index} />
+      ))}
+    </ul>
+  );
+}
 
 /** Badge tints per status, reusing the booking-status tones. */
 const STATUS_STYLES: Record<TutorServiceStatus, string> = {
@@ -23,59 +59,65 @@ const STATUS_LABELS: Record<TutorServiceStatus, string> = {
   paused: "Paused",
 };
 
-/** Reads the price box back into a whole-dollar rate, ignoring decoration. */
-function parseServicePrice(price: string): number {
-  const parsed = Number(price.replace(/[^0-9.]/g, ""));
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
-function serviceFromDraft(draft: TutorServiceDraft, existing?: TutorService): TutorService {
-  return {
-    id: existing?.id ?? `service-${Date.now()}`,
-    title: draft.subjectName.trim(),
-    duration: draft.subjectTime.trim(),
-    pricePerHour: parseServicePrice(draft.price),
-    description: draft.description.trim(),
-    bookings: existing?.bookings ?? 0,
-    status: existing?.status ?? "active",
-  };
-}
-
 /**
- * "My Services" screen, implemented from
- * `docs/design/tutor-dashboard/my-services.svg`.
- *
- * The shared dashboard shell already supplies the sidebar, top bar, and page
- * gutters; the create form lives in a dialog built from
- * `docs/design/tutor-dashboard/my-services-create-modal.svg`.
+ * "My Services" screen — loads services from `GET /tutors/me/profile` and
+ * creates/edits through the shared tutor-services form + API.
  */
 export function TutorMyServices(): ReactNode {
-  const [services, setServices] = useState<readonly TutorService[]>(TUTOR_SERVICES);
+  const [services, setServices] = useState<readonly TutorService[]>([]);
+  const [statusOverrides, setStatusOverrides] = useState<
+    Record<number, TutorServiceStatus>
+  >({});
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  /** Set while the dialog edits a saved service; undefined means creating. */
   const [editing, setEditing] = useState<TutorService | undefined>(undefined);
+
+  const loadServices = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+
+    const result = await fetchMyTutorProfile({ force: true });
+    if (!result.ok) {
+      setLoadError(result.error.message);
+      setServices([]);
+      setIsLoading(false);
+      return;
+    }
+
+    const rows = result.data.profile?.services ?? [];
+    setServices(
+      rows.map((service) => ({
+        id: service.id,
+        title: service.title,
+        description: service.description?.trim() || "",
+        mode: asServiceMode(service.mode),
+        durationHours: service.durationHours,
+        pricePerHour: pricePerHourNumber(service.pricePerHour),
+        bookings: 0,
+        status: statusOverrides[service.id] ?? "active",
+      })),
+    );
+    setIsLoading(false);
+  }, [statusOverrides]);
+
+  useEffect(() => {
+    void loadServices();
+    // Initial load only; refreshes go through onSaved / explicit reload.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only
+  }, []);
 
   function closeModal(): void {
     setCreateOpen(false);
     setEditing(undefined);
   }
 
-  function handleSubmit(draft: TutorServiceDraft): void {
-    /*
-     * TODO: persist through the services API. Until that lands the list is
-     * local state, so a created service appears immediately but does not
-     * survive a reload. The dialog dismisses itself once submitted.
-     */
-    const service = serviceFromDraft(draft, editing);
-
-    setServices((current) =>
-      editing
-        ? current.map((entry) => (entry.id === editing.id ? service : entry))
-        : [service, ...current],
-    );
-  }
-
-  function toggleStatus(id: string): void {
+  function toggleStatus(id: number): void {
+    setStatusOverrides((current) => {
+      const nextStatus: TutorServiceStatus =
+        (current[id] ?? "active") === "active" ? "paused" : "active";
+      return { ...current, [id]: nextStatus };
+    });
     setServices((current) =>
       current.map((entry) =>
         entry.id === id
@@ -104,31 +146,49 @@ export function TutorMyServices(): ReactNode {
         </Button>
       </div>
 
-      <ul className="mt-8 space-y-5">
-        {services.map((service) => (
-          <ServiceRow
-            key={service.id}
-            service={service}
-            onToggle={() => toggleStatus(service.id)}
-            onEdit={() => {
-              setEditing(service);
-              setCreateOpen(true);
-            }}
-          />
-        ))}
-      </ul>
+      {isLoading ? <ServicesListSkeleton /> : null}
 
-      {/*
-        The key remounts the dialog whenever it flips between creating and
-        editing, so the form re-seeds its draft from `service` and never shows
-        values left over from the previous session.
-      */}
+      {loadError ? (
+        <div className="mt-8 flex flex-col items-start gap-3">
+          <p role="alert" className="text-sm text-danger">
+            {loadError}
+          </p>
+          <Button variant="secondary" size="sm" onClick={() => void loadServices()}>
+            Try again
+          </Button>
+        </div>
+      ) : null}
+
+      {!isLoading && !loadError && services.length === 0 ? (
+        <p className="mt-8 text-sm text-muted">
+          You have not created any services yet. Create one to start getting bookings.
+        </p>
+      ) : null}
+
+      {!isLoading && services.length > 0 ? (
+        <ul className="mt-8 space-y-5">
+          {services.map((service) => (
+            <ServiceRow
+              key={service.id}
+              service={service}
+              onToggle={() => toggleStatus(service.id)}
+              onEdit={() => {
+                setEditing(service);
+                setCreateOpen(true);
+              }}
+            />
+          ))}
+        </ul>
+      ) : null}
+
       <TutorCreateServiceModal
         key={editing?.id ?? "create"}
         open={createOpen}
         service={editing}
         onClose={closeModal}
-        onSubmit={handleSubmit}
+        onSaved={() => {
+          void loadServices();
+        }}
       />
     </section>
   );
@@ -136,7 +196,6 @@ export function TutorMyServices(): ReactNode {
 
 interface ServiceRowProps {
   service: TutorService;
-  /** Flips the service between active and paused. */
   onToggle: () => void;
   onEdit: () => void;
 }
@@ -157,7 +216,8 @@ function ServiceRow({ service, onToggle, onEdit }: ServiceRowProps): ReactNode {
           </span>
         </div>
         <p className="mt-1.5 text-sm text-muted">
-          ${service.pricePerHour}/hr · {service.bookings} bookings
+          ${service.pricePerHour}/hr · {service.durationHours}h ·{" "}
+          {service.mode || "mode TBD"}
         </p>
       </div>
 
