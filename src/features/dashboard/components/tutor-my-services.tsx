@@ -3,8 +3,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { FiPlus } from "react-icons/fi";
 import { Button } from "@/components/ui";
-import { fetchMyTutorProfile } from "@/features/onboarding";
-import { asServiceMode } from "@/features/tutor-services";
+import {
+  asServiceMode,
+  fetchMyTutorServices,
+  updateTutorService,
+  type ServiceStatus,
+} from "@/features/tutor-services";
 import { cn } from "@/lib/utils";
 import {
   pricePerHourNumber,
@@ -60,16 +64,15 @@ const STATUS_LABELS: Record<TutorServiceStatus, string> = {
 };
 
 /**
- * "My Services" screen — loads services from `GET /tutors/me/profile` and
+ * "My Services" screen — loads via `GET /tutor-services/mine` and
  * creates/edits through the shared tutor-services form + API.
  */
 export function TutorMyServices(): ReactNode {
   const [services, setServices] = useState<readonly TutorService[]>([]);
-  const [statusOverrides, setStatusOverrides] = useState<
-    Record<number, TutorServiceStatus>
-  >({});
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState<string | null>(null);
+  const [pendingStatusId, setPendingStatusId] = useState<number | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<TutorService | undefined>(undefined);
 
@@ -77,7 +80,7 @@ export function TutorMyServices(): ReactNode {
     setIsLoading(true);
     setLoadError(null);
 
-    const result = await fetchMyTutorProfile({ force: true });
+    const result = await fetchMyTutorServices();
     if (!result.ok) {
       setLoadError(result.error.message);
       setServices([]);
@@ -85,46 +88,50 @@ export function TutorMyServices(): ReactNode {
       return;
     }
 
-    const rows = result.data.profile?.services ?? [];
     setServices(
-      rows.map((service) => ({
+      result.data.map((service) => ({
         id: service.id,
         title: service.title,
         description: service.description?.trim() || "",
         mode: asServiceMode(service.mode),
         durationHours: service.durationHours,
         pricePerHour: pricePerHourNumber(service.pricePerHour),
-        bookings: 0,
-        status: statusOverrides[service.id] ?? "active",
+        status: service.status,
       })),
     );
     setIsLoading(false);
-  }, [statusOverrides]);
+  }, []);
 
   useEffect(() => {
     void loadServices();
-    // Initial load only; refreshes go through onSaved / explicit reload.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only
-  }, []);
+  }, [loadServices]);
 
   function closeModal(): void {
     setCreateOpen(false);
     setEditing(undefined);
   }
 
-  function toggleStatus(id: number): void {
-    setStatusOverrides((current) => {
-      const nextStatus: TutorServiceStatus =
-        (current[id] ?? "active") === "active" ? "paused" : "active";
-      return { ...current, [id]: nextStatus };
-    });
+  async function toggleStatus(service: TutorService): Promise<void> {
+    const nextStatus: ServiceStatus = service.status === "active" ? "paused" : "active";
+    setStatusError(null);
+    setPendingStatusId(service.id);
     setServices((current) =>
       current.map((entry) =>
-        entry.id === id
-          ? { ...entry, status: entry.status === "active" ? "paused" : "active" }
-          : entry,
+        entry.id === service.id ? { ...entry, status: nextStatus } : entry,
       ),
     );
+
+    const result = await updateTutorService(service.id, { status: nextStatus });
+    setPendingStatusId(null);
+
+    if (!result.ok) {
+      setServices((current) =>
+        current.map((entry) =>
+          entry.id === service.id ? { ...entry, status: service.status } : entry,
+        ),
+      );
+      setStatusError(result.error.message);
+    }
   }
 
   return (
@@ -159,6 +166,12 @@ export function TutorMyServices(): ReactNode {
         </div>
       ) : null}
 
+      {statusError ? (
+        <p role="alert" className="mt-4 text-sm text-danger">
+          {statusError}
+        </p>
+      ) : null}
+
       {!isLoading && !loadError && services.length === 0 ? (
         <p className="mt-8 text-sm text-muted">
           You have not created any services yet. Create one to start getting bookings.
@@ -171,7 +184,10 @@ export function TutorMyServices(): ReactNode {
             <ServiceRow
               key={service.id}
               service={service}
-              onToggle={() => toggleStatus(service.id)}
+              isToggling={pendingStatusId === service.id}
+              onToggle={() => {
+                void toggleStatus(service);
+              }}
               onEdit={() => {
                 setEditing(service);
                 setCreateOpen(true);
@@ -196,11 +212,17 @@ export function TutorMyServices(): ReactNode {
 
 interface ServiceRowProps {
   service: TutorService;
+  isToggling: boolean;
   onToggle: () => void;
   onEdit: () => void;
 }
 
-function ServiceRow({ service, onToggle, onEdit }: ServiceRowProps): ReactNode {
+function ServiceRow({
+  service,
+  isToggling,
+  onToggle,
+  onEdit,
+}: ServiceRowProps): ReactNode {
   return (
     <li className="flex min-h-[5.625rem] flex-col justify-between gap-4 rounded-card border border-border bg-surface px-5 py-4 shadow-card sm:flex-row sm:items-center sm:gap-5 sm:px-6 sm:py-5">
       <div className="min-w-0">
@@ -222,7 +244,12 @@ function ServiceRow({ service, onToggle, onEdit }: ServiceRowProps): ReactNode {
       </div>
 
       <div className="flex shrink-0 items-center gap-2.5">
-        <Button variant="secondary" size="sm" onClick={onToggle}>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={isToggling}
+          onClick={onToggle}
+        >
           {service.status === "active" ? "Pause" : "Activate"}
         </Button>
         <Button variant="secondary" size="sm" onClick={onEdit}>
