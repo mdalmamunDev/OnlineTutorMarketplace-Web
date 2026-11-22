@@ -79,7 +79,7 @@ export interface Tutor {
   introVideo: string | null;
   /** Headline subjects, set beside the rating - e.g. "Mathematics, SAT". */
   subjects: string;
-  /** Headline exams, set beside subjects - e.g. "GCSE, IELTS". */
+  /** Headline exams shown as pills under "Exams" - e.g. "A Level, GCSE". */
   exams: string;
   /** Average rating out of 5, one decimal. */
   rating: number;

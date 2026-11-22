@@ -6,7 +6,7 @@ export type ServiceMode = (typeof SERVICE_MODES)[number];
 export const SERVICE_MODE_OPTIONS: readonly { value: ServiceMode; label: string }[] = [
   { value: "online", label: "Online" },
   { value: "in-person", label: "In-person" },
-  // { value: "both", label: "Both" },
+  { value: "both", label: "Both" },
 ];
 
 export const SERVICE_STATUSES = ["active", "paused"] as const;

@@ -10,6 +10,7 @@ import {
   fetchTutorById,
   TutorAboutCard,
   TutorBookingCard,
+  TutorExamsCard,
   TutorReviewList,
   TutorServiceList,
   TutorSummaryCard,
@@ -94,9 +95,10 @@ export default function Page() {
       ) : (
         <div className="mt-6 flex flex-col gap-y-7 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-10">
           <TutorSummaryCard tutor={tutor} />
-          <TutorBookingCard tutor={tutor} className="lg:col-start-2 lg:row-span-4" />
+          <TutorBookingCard tutor={tutor} className="lg:col-start-2 lg:row-span-5" />
           <TutorAboutCard tutor={tutor} />
           <TutorServiceList services={tutor.services} />
+          <TutorExamsCard tutor={tutor} />
           <TutorReviewList reviews={tutor.reviews} reviewCount={tutor.reviewCount} />
         </div>
       )}

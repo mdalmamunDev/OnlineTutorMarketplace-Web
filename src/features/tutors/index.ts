@@ -6,6 +6,7 @@
  */
 export { TutorAboutCard } from "./components/tutor-about-card";
 export { TutorBookingCard } from "./components/tutor-booking-card";
+export { TutorExamsCard } from "./components/tutor-exams-card";
 export { TutorFiltersSidebar } from "./components/tutor-filters-sidebar";
 export { TutorResultCard } from "./components/tutor-result-card";
 export { TutorReviewList } from "./components/tutor-review-list";

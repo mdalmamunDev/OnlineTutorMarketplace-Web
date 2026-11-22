@@ -86,7 +86,7 @@ export const TUTORS: readonly Tutor[] = [
     profileImage: "/images/home/avatar-student.jpg",
     introVideo: null,
     subjects: "Physics, Chemistry",
-    exams: "GCSE",
+    exams: "A Level, GCSE",
     rating: 4.8,
     reviewCount: 86,
     verified: true,

@@ -59,7 +59,6 @@ export function TutorSummaryCard({ tutor }: TutorSummaryCardProps): ReactNode {
             <span>
               {tutor.rating} &bull; {tutor.reviewCount} reviews
               {tutor.subjects ? <> &bull; {tutor.subjects}</> : null}
-              {tutor.exams ? <> &bull; {tutor.exams}</> : null}
             </span>
           </p>
 
