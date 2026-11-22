@@ -36,6 +36,7 @@ export function DashboardShell({ role, children, sidebarFooter }: DashboardShell
     isTestCenterSection("profile") ||
     isTestCenterSection("admissions") ||
     isTestCenterSection("programs") ||
+    isTestCenterSection("exams") ||
     isTestCenterSection("analytics");
 
   /** Pages that render their own heading and use the wider content gutter. */

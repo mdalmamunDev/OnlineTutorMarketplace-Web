@@ -1,5 +1,6 @@
 import { authApiRequest, authService, getAccessToken } from "@/features/auth";
 import { uploadFile } from "@/lib/http/upload-client";
+import { ensureIntroVideoDuration } from "@/lib/media/intro-video";
 import type { Result } from "@/types/common";
 import type { CatalogOption, MyOrganizationProfileResponse } from "../types";
 
@@ -186,7 +187,9 @@ export async function uploadOrgLogo(file: File): Promise<Result<string>> {
   return uploadAuthenticatedFile("/upload/image", file);
 }
 
-/** `POST /upload/video` → relative path for `introVideo`. */
+/** `POST /upload/video` → relative path for `introVideo` (≤30s, checked client-side). */
 export async function uploadOrgIntroVideo(file: File): Promise<Result<string>> {
+  const duration = await ensureIntroVideoDuration(file);
+  if (!duration.ok) return duration;
   return uploadAuthenticatedFile("/upload/video", file);
 }

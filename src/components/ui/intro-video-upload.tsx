@@ -1,7 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { PlayIcon } from "@/components/icons";
+import {
+  ensureIntroVideoDuration,
+  MAX_INTRO_VIDEO_SECONDS,
+} from "@/lib/media/intro-video";
 import { resolveUploadUrl } from "@/lib/media/upload-url";
 import { cn } from "@/lib/utils";
 import { describedBy } from "./form-field";
@@ -21,27 +25,56 @@ export interface IntroVideoUploadProps {
   className?: string;
   /** Visible field label above the control. */
   label?: string;
+  /** Max clip length in seconds (default 30). */
+  maxDurationSeconds?: number;
 }
 
 /**
  * Aspect-video intro clip picker with preview, change overlay, and hint/error text.
+ * Rejects files longer than `maxDurationSeconds` before calling `onFileChange`.
  */
 export function IntroVideoUpload({
   id,
   value,
   error,
-  hint = "Tap to upload a short video (max 40MB)",
+  hint,
   disabled = false,
   uploading = false,
   fileName = null,
   onFileChange,
   className,
   label = "Intro Video",
+  maxDurationSeconds = MAX_INTRO_VIDEO_SECONDS,
 }: IntroVideoUploadProps): ReactNode {
   const path = value.trim();
   const previewUrl = path ? resolveUploadUrl(path, "") : null;
-  const busy = disabled || uploading;
-  const showHint = !(fileName && !uploading);
+  const [checkingDuration, setCheckingDuration] = useState(false);
+  const [durationError, setDurationError] = useState<string | null>(null);
+  const busy = disabled || uploading || checkingDuration;
+  const displayError = durationError ?? error;
+  const defaultHint = `Tap to upload a short video (max ${maxDurationSeconds}s, 40MB)`;
+  const hintText = hint ?? defaultHint;
+  const showHint = !(fileName && !uploading) && !displayError;
+  const busyLabel = checkingDuration ? "Checking…" : "Uploading…";
+
+  async function handlePick(file: File | null): Promise<void> {
+    setDurationError(null);
+    if (!file) {
+      onFileChange(null);
+      return;
+    }
+
+    setCheckingDuration(true);
+    const check = await ensureIntroVideoDuration(file, maxDurationSeconds);
+    setCheckingDuration(false);
+
+    if (!check.ok) {
+      setDurationError(check.error.message);
+      return;
+    }
+
+    onFileChange(file);
+  }
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
@@ -53,11 +86,11 @@ export function IntroVideoUpload({
           type="file"
           accept="video/*"
           disabled={busy}
-          aria-describedby={describedBy(id, Boolean(error), Boolean(hint))}
+          aria-describedby={describedBy(id, Boolean(displayError), Boolean(hintText))}
           onChange={(event) => {
             const file = event.target.files?.[0] ?? null;
-            onFileChange(file);
             event.target.value = "";
+            void handlePick(file);
           }}
           className="sr-only"
         />
@@ -86,11 +119,14 @@ export function IntroVideoUpload({
                 busy ? "pointer-events-none opacity-70" : null,
               )}
             >
-              {uploading ? "Uploading…" : "Change video"}
+              {uploading || checkingDuration ? busyLabel : "Change video"}
             </label>
-            {uploading ? (
+            {uploading || checkingDuration ? (
               <span className="absolute inset-0 flex items-center justify-center bg-surface/50">
-                <Spinner className="size-6" label="Uploading video" />
+                <Spinner
+                  className="size-6"
+                  label={checkingDuration ? "Checking video length" : "Uploading video"}
+                />
               </span>
             ) : null}
           </div>
@@ -111,22 +147,25 @@ export function IntroVideoUpload({
               <span className="text-sm font-medium">Add intro video</span>
             </span>
             <span className="absolute inset-x-0 bottom-0 bg-ink/55 py-1.5 text-center text-xs font-medium text-white">
-              {uploading ? "Uploading…" : "Upload video"}
+              {uploading || checkingDuration ? busyLabel : "Upload video"}
             </span>
-            {uploading ? (
+            {uploading || checkingDuration ? (
               <span className="absolute inset-0 flex items-center justify-center bg-surface/50">
-                <Spinner className="size-6" label="Uploading video" />
+                <Spinner
+                  className="size-6"
+                  label={checkingDuration ? "Checking video length" : "Uploading video"}
+                />
               </span>
             ) : null}
           </label>
         )}
-        {error ? (
+        {displayError ? (
           <p id={`${id}-error`} role="alert" className="text-center text-sm text-danger">
-            {error}
+            {displayError}
           </p>
-        ) : hint && showHint ? (
+        ) : hintText && showHint ? (
           <p id={`${id}-hint`} className="text-center text-sm text-muted">
-            {hint}
+            {hintText}
           </p>
         ) : null}
       </div>

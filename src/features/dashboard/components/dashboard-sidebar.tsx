@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { FiArrowLeft } from "react-icons/fi";
 import { LogoLg } from "@/components/ui/logo";
 import { ROUTES, type DashboardRole } from "@/config";
+import { useAuthSession } from "@/features/auth";
 import { cn } from "@/lib/utils";
 import { getDashboardRoleConfig } from "../data/dashboard-navigation";
 
@@ -10,16 +11,23 @@ interface SidebarContentProps {
   role: DashboardRole;
   pathname: string | null;
   onNavigate?: () => void;
-  /**
-   * Bottom-of-sidebar actions (e.g. Log out). Passed in from the app layout so
-   * this feature never imports `@/features/auth`.
-   */
+  /** Bottom-of-sidebar actions (e.g. Log out). */
   footer?: ReactNode;
 }
 
 /** Sidebar navigation shared by desktop and mobile dashboard shells. */
 export function SidebarContent({ role, pathname, onNavigate, footer }: SidebarContentProps) {
   const config = getDashboardRoleConfig(role);
+  const { session } = useAuthSession();
+  const roles = session?.roles ?? [];
+
+  const navigation = config.navigation.filter((item) => {
+    if (role !== "test-center") return true;
+    // Programs = school only; Exams = center only; both roles see both.
+    if (item.slug === "programs") return roles.includes("school");
+    if (item.slug === "exams") return roles.includes("center");
+    return true;
+  });
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
@@ -42,11 +50,12 @@ export function SidebarContent({ role, pathname, onNavigate, footer }: SidebarCo
 
       <nav aria-label={`${config.details.label} dashboard`} className="min-h-0 flex-1 overflow-y-auto px-5">
         <ul className="space-y-1.5">
-          {config.navigation.map((item) => {
+          {navigation.map((item) => {
             const Icon = item.icon;
-            const active = item.slug === "dashboard"
-              ? pathname === item.href
-              : pathname === item.href || pathname?.startsWith(`${item.href}/`) === true;
+            const active =
+              item.slug === "dashboard"
+                ? pathname === item.href
+                : pathname === item.href || pathname?.startsWith(`${item.href}/`) === true;
 
             return (
               <li key={item.slug}>

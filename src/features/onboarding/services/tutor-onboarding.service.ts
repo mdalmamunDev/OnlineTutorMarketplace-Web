@@ -2,6 +2,7 @@ import { authApiRequest, authService, getAccessToken } from "@/features/auth";
 import { apiRequestEnvelope } from "@/lib/http/api-client";
 import { cachedGet } from "@/lib/http/client-get-cache";
 import { uploadFile } from "@/lib/http/upload-client";
+import { ensureIntroVideoDuration } from "@/lib/media/intro-video";
 import { store } from "@/store";
 import {
   clearTutorProfile,
@@ -472,8 +473,10 @@ export async function uploadProfileImage(file: File): Promise<Result<string>> {
   return uploadAuthenticatedFile("/upload/image", file);
 }
 
-/** `POST /upload/video` → relative path for `introVideo`. */
+/** `POST /upload/video` → relative path for `introVideo` (≤30s, checked client-side). */
 export async function uploadIntroVideo(file: File): Promise<Result<string>> {
+  const duration = await ensureIntroVideoDuration(file);
+  if (!duration.ok) return duration;
   return uploadAuthenticatedFile("/upload/video", file);
 }
 

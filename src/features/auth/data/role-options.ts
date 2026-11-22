@@ -1,13 +1,10 @@
 import type { UserRole } from "../types";
 
-export type RoleOptionGroup = "individual" | "organization";
-
 export interface RoleOption {
   /** Stable key for React lists and lookups. */
   id: string;
   /** Roles attached to the new account for this path. */
   roles: readonly UserRole[];
-  group: RoleOptionGroup;
   /** Glyph shown in the tinted tile. */
   glyph: string;
   title: string;
@@ -17,34 +14,15 @@ export interface RoleOption {
   signUpAsText: string;
 }
 
-export const ROLE_OPTION_GROUPS: readonly {
-  id: RoleOptionGroup;
-  label: string;
-  hint: string;
-}[] = [
-  {
-    id: "individual",
-    label: "For individuals",
-    hint: "Learn, teach, or both with one account.",
-  },
-  {
-    id: "organization",
-    label: "For organizations",
-    hint: "List as a school, a test center, or both.",
-  },
-];
-
 /**
  * Valid signup paths on `/register/choose-role`.
  *
- * Individual roles (student / tutor) and organization roles (school / center)
- * do not mix. Within each group, single roles and the "both" combo are allowed.
+ * Four single-role paths: student, tutor, school, and test center.
  */
 export const ROLE_OPTIONS: readonly RoleOption[] = [
   {
     id: "student",
     roles: ["student"],
-    group: "individual",
     glyph: "🎓",
     title: "I'm a Student",
     description: "Search for tutors, message them, and book sessions.",
@@ -54,7 +32,6 @@ export const ROLE_OPTIONS: readonly RoleOption[] = [
   {
     id: "tutor",
     roles: ["tutor"],
-    group: "individual",
     glyph: "📚",
     title: "I'm a Tutor",
     description: "List subjects and lessons, receive messages, and take bookings.",
@@ -62,19 +39,8 @@ export const ROLE_OPTIONS: readonly RoleOption[] = [
     signUpAsText: "Sign up as a Tutor.",
   },
   {
-    id: "student-tutor",
-    roles: ["student", "tutor"],
-    group: "individual",
-    glyph: "🎓",
-    title: "I'm a Student & Tutor",
-    description: "Book sessions as a student and offer your own lessons as a tutor.",
-    signupHint: "After signing up you can book sessions and build a tutor profile.",
-    signUpAsText: "Sign up as a Student & Tutor.",
-  },
-  {
     id: "school",
     roles: ["school"],
-    group: "organization",
     glyph: "🏫",
     title: "I'm a School",
     description: "Publish programs, recruit students, and manage admissions.",
@@ -84,22 +50,11 @@ export const ROLE_OPTIONS: readonly RoleOption[] = [
   {
     id: "center",
     roles: ["center"],
-    group: "organization",
     glyph: "📝",
     title: "I'm a Test Center",
     description: "List exams, share facilities, and take testing bookings.",
     signupHint: "After signing up you will add your test center details and exams.",
     signUpAsText: "Sign up as a Test Center.",
-  },
-  {
-    id: "school-center",
-    roles: ["school", "center"],
-    group: "organization",
-    glyph: "🏫",
-    title: "I'm a School & Test Center",
-    description: "Offer both academic programs and certified exams from one profile.",
-    signupHint: "After signing up you will add organization details, programs, and exams.",
-    signUpAsText: "Sign up as a School & Test Center.",
   },
 ];
 

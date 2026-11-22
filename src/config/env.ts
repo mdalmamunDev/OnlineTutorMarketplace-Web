@@ -18,6 +18,16 @@ function withDefault(value: string | undefined, fallback: string): string {
   return trimmed && trimmed.length > 0 ? trimmed : fallback;
 }
 
+function withDefaultPositiveInt(value: string | undefined, fallback: number): number {
+  const trimmed = value?.trim();
+  if (!trimmed) return fallback;
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 1) {
+    return fallback;
+  }
+  return parsed;
+}
+
 export const publicEnv = {
   /** Absolute origin the app is served from (port 3004 in development). */
   appUrl: withDefault(process.env.NEXT_PUBLIC_APP_URL, DEFAULT_APP_URL),
@@ -39,6 +49,13 @@ export const publicEnv = {
    * Defaults to off (`false` / unset).
    */
   authMockEnabled: withDefault(process.env.NEXT_PUBLIC_AUTH_MOCK, "false") !== "false",
+  /**
+   * Max intro video length in seconds (tutor / org onboarding uploads).
+   * Client-enforced from video metadata before upload.
+   */
+  introVideoMaxSeconds: withDefaultPositiveInt(
+    process.env.NEXT_PUBLIC_INTRO_VIDEO_MAX_SECONDS,
+    30,
+  ),
 } as const;
-
 export type PublicEnv = typeof publicEnv;

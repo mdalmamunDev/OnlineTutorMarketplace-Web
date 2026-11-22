@@ -22,10 +22,8 @@ export { VerifyEmailForm } from "./components/verify-email-form";
 export { useAuthSession } from "./hooks/use-auth-session";
 export {
   findRoleOption,
-  ROLE_OPTION_GROUPS,
   ROLE_OPTIONS,
   type RoleOption,
-  type RoleOptionGroup,
 } from "./data/role-options";
 export {
   isUserRole,

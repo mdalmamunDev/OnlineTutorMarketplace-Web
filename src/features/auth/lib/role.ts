@@ -11,12 +11,12 @@ export function normalizeUserRoles(roles: readonly UserRole[]): UserRole[] {
   return USER_ROLES.filter((role) => roles.includes(role));
 }
 
-/** True when the set is one of the six allowed signup paths. */
+/** True when the set is one of the four allowed signup paths. */
 export function isValidRoleSelection(roles: readonly UserRole[]): boolean {
   return findRoleOption(normalizeUserRoles(roles)) !== null;
 }
 
-/** Serializes roles for `?role=` (`student`, `student,tutor`, …). */
+/** Serializes roles for `?role=` (`student`, `tutor`, …). */
 export function serializeUserRoles(roles: readonly UserRole[]): string {
   return normalizeUserRoles(roles).join(",");
 }
@@ -24,9 +24,9 @@ export function serializeUserRoles(roles: readonly UserRole[]): string {
 /**
  * Reads roles from a `?role=` query parameter.
  *
- * Accepts a single role (`student`), a comma-separated combo (`student,tutor`),
- * or a repeated param list. Unknown or disallowed combinations resolve to `[]`
- * instead of throwing: a bad URL should never crash a page.
+ * Accepts a single role (`student`) or a repeated param list. Unknown or
+ * disallowed values resolve to `[]` instead of throwing: a bad URL should
+ * never crash a page.
  */
 export function parseUserRoles(value: string | string[] | undefined): UserRole[] {
   const rawParts = Array.isArray(value)
