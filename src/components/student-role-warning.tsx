@@ -26,7 +26,7 @@ export function StudentRoleWarning(): ReactNode {
     >
       <IoAlertCircleOutline className="mt-0.5 size-5 shrink-0" />
       <p className="leading-relaxed">
-        You are not a student, so you cannot browse this page but cannot take any actions.
+        You are not a student, so you can browse this page but cannot take any actions.
       </p>
     </div>
   );
